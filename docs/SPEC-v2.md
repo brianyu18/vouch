@@ -1,9 +1,9 @@
 ---
 title: Vouch — Product Spec v2
 status: current
-revision: 9
+revision: 10
 supersedes: CLAUDE.md @ 06b8b89 (v1, 2026-04-23)
-updated: 2026-09-19
+updated: 2026-09-20
 ---
 
 # Vouch — Product Spec v2
@@ -100,6 +100,13 @@ revision 2 except symmetry, swiper-only accounts, v1 carry-over and lifecycle.
 | 39 | The call is **Ring** — "ring your crush" | Resolves §10.10 |
 | 40 | **Ring is core, not premium-only:** free 1/month, **premium 3/month**, more purchasable | Resolves §10.9; revises §8.3 A |
 | 41 | **Spec declared sufficient for MVP.** Next: design mockups → approval → build | — |
+
+**Revision 10 (2026-09-20)** — GATE 1 design direction locked; two deltas from the mockup rounds.
+
+| # | Change | Effect |
+|---|---|---|
+| 42 | **Control row reordered: `undo · Pass · DATE · Kiss · send`** — Date dead-centre as the scarce choice | Revises §5.2 |
+| 43 | **Palette locked:** white ground, ink text, Stone lines, **Indigo gradient accent** (#645BF5→#9A66F5); lineless profile photos, floating outlined cards | Revises §11; `presto/DESIGN_SPEC.md` is canonical |
 
 ---
 
@@ -336,13 +343,15 @@ Gestures do the primary work. Buttons are the **visible, accessible mirror** of 
 gestures — de-emphasised, line-art, never the main event. Minimal chrome, maximum
 fluidity.
 
-### 5.2 Controls
+### 5.2 Controls — in this order, left to right
 
-- **Undo last action** — rewind the previous swipe
-- **Pass** (mirrors swipe left)
-- **Kiss / like** (mirrors swipe right)
-- **Date** (mirrors swipe up)
-- **Send message** — attach a first message to this swipe
+`undo · PASS · DATE · KISS · send`
+
+- **Pass** (left) and **Kiss** (right) — the everyday pair, full-size outline circles flanking centre
+- **Date** — **dead-centre**, a few px larger, visibly the limited choice: gradient ring, dashed outer ring, "N left" badge. Never a fill, never a glow
+- **Undo** and **Send message** — secondary, smaller, at the two ends
+
+*(Revision 10 — Brian's placement revision from the design rounds. The original list order was undo·pass·kiss·date·send.)*
 
 ## 6. Trust, review and messages
 
@@ -656,6 +665,7 @@ cut, referral notifications pruned, everything else kept or folded.
 - **Reference:** Hinge for structure. A Tinder-style dark/neon concept board was
   reviewed 2026-08-25 as a *layout* reference only — **its colour scheme and visual
   style are explicitly not adopted.** Vouch uses its own palette.
+- **Palette — LOCKED (revision 10).** White ground (#FFFFFF). **Text is always ink** (#17140F). **Lines are Stone** (#7A746B) at 1.25px. **One accent, Indigo, in gradient form** (#645BF5 → #9A66F5) on bar fills, the Date ring and badge, active labels and Alex's pie arc; solid #645BF5 on dashed strokes. **Profile photos are lineless; swipe and match cards float with their outline.** **Each crew member owns one colour** (realising §1.3's "consistent accent per friend"): Alex Indigo, Sam teal #2E9E86, Jordan coral #E07A45 — on the HUD pie and legend and on their group-chat bubble outlines and avatar rings. **The user's own chat bubbles are filled with the accent gradient in white text; everyone else's are outlined.** Full token sheet and component rules: `presto/DESIGN_SPEC.md`. *(Supersedes "own palette" above and the earlier no-purple note — Brian chose this gradient from a reference; the neon board stays layout-only.)*
 - **One attribution chip.** All swiper metadata — avatar, count, Date/Kiss tag, who
   swiped — rides in a single reusable component in a consistent position across the
   match card, review queue, group chat and match header.

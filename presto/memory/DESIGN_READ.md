@@ -1,0 +1,1 @@
+Reading this as: a mobile dating app (iOS/Android) for adults 22–35 and the trusted friends who swipe for them, with a line-art / restrained-editorial language, leaning toward hairline strokes, one accent colour, and Hinge-style prompt-first structure — never Tinder neon, never AI-purple.

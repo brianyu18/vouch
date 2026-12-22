@@ -1,0 +1,7 @@
+{
+  "read": "Reading this as: a mobile dating app (iOS/Android) for adults 22–35 and the trusted friends who swipe for them, with a line-art / restrained-editorial language, leaning toward hairline strokes, one accent colour, and Hinge-style prompt-first structure — never Tinder neon, never AI-purple.",
+  "kind": "app",
+  "audience": "Adults 22–35 dating, plus their trusted friends (swipers) acting on their behalf — two roles, one app, phone-first",
+  "vibe": "Line art. Simple, clean, restrained, fluid. Warm and human; profile, photos and prompts first; gestures lead and buttons mirror quietly.",
+  "stack_hint": "Target is React Native + Expo. GATE-1 mockups are static, self-contained HTML at fixed 390×844 phone frames. Hairline strokes, one accent, a quiet system-ish sans plus one characterful display face; placeholders instead of photos; no external JS."
+}

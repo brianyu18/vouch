@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vouch — Variant 7 · Etch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     VOUCH — variant 7 · ETCH  ("Ink, inverted")
+     Ink's two-column HUD / edge-to-edge card IA, redrawn on a true
+     white ground. The charcoal becomes the INK — never the ground.
+     One accent (ember-coral) does the structural work fills did in
+     round 1: it lives in section rules, the card border, the pie's
+     strokes, the bar tracks — never in a filled block.
+     ============================================================ */
+
+  :root{
+    /* ---- ground: true/near-true white, chroma ≈ 0 ---- */
+    --ground:      #FFFFFF;   /* screen background */
+    --surface:     #FAFAF8;   /* photo-placeholder fill — neutral, not colour */
+    --surface-2:   #F3F2EF;   /* secondary neutral fill (thumbnails) */
+
+    /* ---- ink: the charcoal, now the line/text colour, never the ground ---- */
+    --ink:         #17140F;
+    --ink-70:      rgba(23,20,15,.70);
+    --ink-52:      rgba(23,20,15,.52);
+    --ink-32:      rgba(23,20,15,.32);
+    --hairline:    rgba(23,20,15,.14);
+    --hairline-2:  rgba(23,20,15,.09);
+
+    /* ---- the one accent: ember-coral. Structure + scarcity, never fill. ---- */
+    --accent:      #E4572E;
+    --accent-85:   rgba(228,87,46,.85);
+    --accent-55:   rgba(228,87,46,.55);
+    --accent-32:   rgba(228,87,46,.32);
+    --accent-18:   rgba(228,87,46,.18);
+    --accent-10:   rgba(228,87,46,.10);
+
+    /* dial-only: same ember hue/sat, real lightness ramp (not opacity) —
+       Alex L45 / Sam L58 / Jordan L70 — so slices separate at real size
+       and in greyscale (paired with solid/dashed/dotted stroke patterns) */
+    --accent-l45:  #CB421A;
+    --accent-l58:  #E66741;
+    --accent-l70:  #ED9278;
+
+    /* page canvas — the table the phones sit on, not the design */
+    --canvas:      #F4F3EE;
+    --canvas-ink:  #221F1A;
+    --canvas-dim:  #7C7669;
+
+    --ease-out:     cubic-bezier(.23,1,.32,1);
+    --ease-in-out:  cubic-bezier(.77,0,.175,1);
+    --ease-press:   cubic-bezier(.32,.72,0,1);
+
+    --line: 1px;        /* the Etch weight — 1px, never heavier than 1.5 on app UI */
+    --line-b: 1.25px;   /* the one permitted step up: card border, control rings */
+    --radius-pill: 999px;
+    --radius-card: 14px;
+    --radius-device: 44px;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--canvas);
+    font-family:'Manrope',-apple-system,sans-serif;
+    color:var(--canvas-ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  svg{ display:block; }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  .mono{ font-family:'IBM Plex Mono',ui-monospace,monospace; }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Page chrome */
+  /* ---------------------------------------------------------------- */
+  .page-head{
+    max-width:1280px;
+    margin:0 auto;
+    padding:40px 28px 8px;
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:20px 40px;
+    border-bottom:1.5px solid var(--canvas-ink);
+    margin-bottom:8px;
+  }
+  .page-head__id{ display:flex; align-items:baseline; gap:12px; }
+  .page-head__num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--accent);
+    border:1.25px dashed var(--accent);
+    border-radius:var(--radius-pill);
+    padding:3px 10px;
+    display:inline-block;
+  }
+  .page-head h1{
+    font-size:28px; font-weight:800; letter-spacing:-.02em; margin:0;
+  }
+  .page-head p{
+    flex:1 1 440px; max-width:64ch;
+    font-size:14px; line-height:1.55; color:var(--canvas-dim); margin:0;
+  }
+  .page-head .dials{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; color:var(--canvas-ink);
+    display:flex; gap:16px;
+  }
+  .page-head .dials div{ text-align:center; min-width:60px; }
+  .page-head .dials dt{ font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--canvas-dim); margin:0; }
+  .page-head .dials dd{ margin:2px 0 0; font-size:17px; font-weight:700; color:var(--canvas-ink); }
+
+  main.frame-row{
+    max-width:1320px;
+    margin:0 auto;
+    padding:28px 28px 64px;
+    display:flex; flex-wrap:wrap; gap:40px; align-items:flex-start;
+  }
+  .frame-wrap{ flex:0 0 auto; }
+  .frame-label{
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:.02em; color:var(--canvas-dim);
+    margin:14px 0 0;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Device frame */
+  /* ---------------------------------------------------------------- */
+  .phone{
+    position:relative;
+    width:390px; height:844px;
+    background:var(--ground);
+    border:1.5px solid var(--ink);   /* device outline — exempt from the 1.5px app-UI ceiling */
+    border-radius:var(--radius-device);
+    overflow:hidden;
+    box-shadow:0 30px 60px -24px rgba(23,20,15,.22), 0 2px 4px rgba(23,20,15,.06);
+    isolation:isolate;
+  }
+  .status-bar{
+    position:relative; z-index:4;
+    height:47px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px;
+    color:var(--ink);
+    background:var(--ground);
+  }
+  .status-bar .time{ font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:500; }
+  .status-glyphs{ display:flex; align-items:center; gap:6px; }
+  .status-glyphs svg{ display:block; }
+
+  .home-indicator{
+    position:absolute; bottom:9px; left:50%;
+    transform:translateX(-50%);
+    width:134px; height:4px;
+    border-radius:3px;
+    background:var(--ink);
+    opacity:.6;
+    z-index:6;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Shared: attribution chip — THREE STATES                          */
+  /* 1. byline (solid ink) · 2. ghost-hint (dashed accent) ·          */
+  /* 3. ×N agreement (solid ink + accent multiplier)                  */
+  /* ---------------------------------------------------------------- */
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:5px 10px 5px 5px;
+    background:var(--ground);
+    border:var(--line) solid var(--ink);
+    border-radius:var(--radius-pill);
+    max-width:max-content;
+  }
+  .chip .chip-avatar{
+    width:20px; height:20px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:600;
+    color:var(--ink); background:var(--ground);
+    border:var(--line) solid var(--ink);
+    flex:0 0 auto;
+  }
+  .chip .chip-name{ font-size:12.5px; font-weight:600; color:var(--ink); white-space:nowrap; }
+  .chip .chip-tag{
+    font-size:10.5px; font-family:'IBM Plex Mono',monospace;
+    color:var(--ink-70);
+    border:var(--line) solid var(--hairline);
+    border-radius:var(--radius-pill);
+    padding:2px 7px; white-space:nowrap;
+  }
+  .chip .chip-tag.tag-date{ color:var(--accent); border-color:var(--accent-55); }
+  .chip .chip-x{ font-size:11px; font-family:'IBM Plex Mono',monospace; color:var(--accent); font-weight:600; }
+
+  /* state 2 — ghost-hint: dashed ACCENT border, faded, on the deck */
+  .chip.chip--ghost{
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(3px);
+    border:var(--line) dashed var(--accent-55);
+    opacity:.9;
+  }
+  .chip.chip--ghost .chip-avatar{ border-color:var(--accent-55); color:var(--accent-85); }
+  .chip.chip--ghost .chip-name{ color:var(--ink-70); font-weight:500; }
+
+  /* ---------------------------------------------------------------- */
+  /* Shared: quiet outline button (gestures lead, buttons mirror)     */
+  /* ---------------------------------------------------------------- */
+  .ghost-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    border:var(--line) solid var(--ink);
+    color:var(--ink-70);
+    background:var(--ground);
+    border-radius:var(--radius-pill);
+    padding:11px 18px;
+    font-family:'Manrope',sans-serif;
+    font-size:13px; font-weight:600;
+    min-height:44px;
+    transition:transform 140ms var(--ease-press), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .ghost-btn:active{ transform:scale(.97); border-color:var(--ink); color:var(--ink); }
+  .ghost-btn svg{ width:15px; height:15px; stroke:currentColor; }
+
+  /* ---------------------------------------------------------------- */
+  /* Shared: tab bar (profile + HUD only — never on swipe)            */
+  /* ---------------------------------------------------------------- */
+  .tab-bar{
+    position:absolute; left:0; right:0; bottom:0; z-index:6;
+    height:78px; padding-top:10px;
+    display:flex;
+    background:var(--ground);
+    border-top:var(--line) solid var(--hairline);
+  }
+  .tab-bar .tab{
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    min-height:44px;
+    color:var(--ink-32);
+    font-family:'Manrope',sans-serif; font-size:11px; font-weight:600;
+    position:relative;
+  }
+  .tab svg{ width:20px; height:20px; stroke:currentColor; }
+  .tab.active{ color:var(--ink); }
+  .tab.active::before{
+    /* thin accent underline — never a filled pill */
+    content:"";
+    position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    width:18px; height:1.5px; background:var(--accent);
+    border-radius:1px;
+  }
+
+  /* ================================================================ */
+  /* SCREEN 1 — PROFILE                                                */
+  /* ================================================================ */
+  .screen-profile{
+    position:absolute; top:47px; bottom:78px; left:0; right:0;
+    overflow-y:auto; background:var(--ground);
+  }
+  .profile-name{ padding:16px 20px 14px; }
+  .profile-name .kicker{
+    display:flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--ink-52);
+    margin-bottom:8px;
+  }
+  .profile-name .kicker::before{
+    content:""; display:block; width:14px; height:var(--line); background:var(--accent);
+  }
+  .profile-name h1{
+    margin:0; font-size:30px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
+  }
+  .profile-name h1 span{ color:var(--ink-52); font-weight:500; }
+
+  .ph-photo{
+    position:relative; width:100%; height:296px;
+    background:var(--surface);
+    border-top:var(--line) solid var(--hairline);
+    border-bottom:var(--line) solid var(--hairline);
+    overflow:hidden;
+  }
+  .ph-photo::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(68deg, var(--hairline-2) 0 1px, transparent 1px 11px);
+  }
+  .ph-photo.tone-b::before{ background-image:repeating-linear-gradient(-62deg, var(--hairline-2) 0 1px, transparent 1px 11px); }
+  .ph-photo .figure{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:72px; height:72px; opacity:.34; stroke:var(--ink);
+  }
+  .ph-photo .chip{ position:absolute; left:14px; bottom:14px; }
+
+  .prompt-block{ padding:22px 20px 24px; border-bottom:var(--line) solid var(--hairline); }
+  .prompt-block .q{ font-size:12.5px; color:var(--ink-52); margin:0 0 8px; font-weight:500; }
+  .prompt-block .a{ font-size:18.5px; line-height:1.42; font-weight:600; color:var(--ink); margin:0; letter-spacing:-.01em; }
+
+  .suggest-row{ padding:22px 20px 30px; }
+
+  /* ================================================================ */
+  /* SCREEN 2 — SWIPE  (edge-to-edge card, accent hairline border,     */
+  /* no tab bar)                                                       */
+  /* ================================================================ */
+  .swipe-header{
+    position:relative; z-index:4;
+    padding:8px 20px 14px;
+    background:var(--ground);
+    border-bottom:var(--line) solid var(--hairline);
+  }
+  .swipe-context{ display:flex; align-items:center; gap:9px; margin-bottom:12px; }
+  .swipe-context .av{
+    width:26px; height:26px; border-radius:50%;
+    border:var(--line) solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink); font-weight:600;
+    background:var(--ground);
+  }
+  .swipe-context .label{ font-size:13px; color:var(--ink-52); }
+  .swipe-context .label strong{ color:var(--ink); font-weight:700; }
+
+  .bar-row{ display:flex; align-items:center; gap:10px; }
+  .bar-row .bar-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-52); flex:0 0 auto; width:44px; }
+  .bar-track{
+    position:relative; flex:1; height:5px;
+    border:var(--line) solid var(--accent-32);
+    border-radius:var(--radius-pill);
+    overflow:hidden; background:var(--ground);
+  }
+  .bar-fill{
+    position:absolute; left:0; top:0; bottom:0;
+    transform-origin:left center; width:100%; transform:scaleX(0);
+    background:var(--accent);
+    border-radius:var(--radius-pill);
+    animation:fillbar .8s var(--ease-out) .15s forwards;
+  }
+  @keyframes fillbar{ to{ transform:scaleX(var(--pct)); } }
+  .bar-pct{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-52); flex:0 0 auto; width:36px; text-align:right; }
+
+  .card-zone{ position:absolute; top:112px; bottom:0; left:0; right:0; z-index:1; background:var(--ground); }
+  .swipe-card{
+    position:absolute; inset:0;
+    background:var(--surface);
+    overflow:hidden;
+  }
+  .swipe-card.peek{
+    inset:-8px 12px 44px 12px;
+    border:var(--line) solid var(--hairline);
+    border-radius:var(--radius-card);
+    transform:scale(.965) rotate(-1.6deg);
+    z-index:1; opacity:0;
+    animation:settle-peek .6s var(--ease-out) .05s forwards;
+  }
+  .swipe-card.top{
+    border:var(--line-b) solid var(--accent);   /* the edge-to-edge card's accent hairline */
+    z-index:2; opacity:0; transform:translateY(14px);
+    animation:settle-top .55s var(--ease-out) .18s forwards;
+  }
+  @keyframes settle-peek{ from{opacity:0; transform:scale(.94) rotate(-2.6deg);} to{opacity:.7; transform:scale(.965) rotate(-1.6deg);} }
+  @keyframes settle-top{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+  .swipe-card::before{
+    content:""; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(68deg, var(--hairline-2) 0 1px, transparent 1px 11px);
+  }
+  .swipe-card .figure{
+    position:absolute; left:50%; top:40%; transform:translate(-50%,-50%);
+    width:104px; height:104px; opacity:.26; stroke:var(--ink);
+  }
+  .swipe-card .scrim{
+    position:absolute; left:0; right:0; bottom:0; height:50%;
+    background:linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.94) 88%);
+  }
+  .swipe-card .id-pill{
+    position:absolute; top:14px; left:14px;
+    background:var(--ground);
+    border:var(--line) solid var(--ink);
+    border-radius:var(--radius-pill);
+    padding:6px 12px;
+    font-size:13px; font-weight:700; color:var(--ink);
+  }
+  .swipe-card .hint-chip{ position:absolute; right:12px; bottom:126px; }
+  .swipe-card .prompt-overlay{ position:absolute; left:18px; right:18px; bottom:94px; }
+  .swipe-card .prompt-overlay .q{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 6px; font-weight:600;
+  }
+  .swipe-card .prompt-overlay .a{ font-size:18px; line-height:1.35; font-weight:600; color:var(--ink); margin:0; letter-spacing:-.01em; }
+
+  /* ---- control row: undo · PASS · DATE · KISS · send ---- */
+  .swipe-controls{
+    position:absolute; left:0; right:0; bottom:38px; z-index:5;
+    display:flex; align-items:flex-end; justify-content:center; gap:13px;
+  }
+  .sw-btn{
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    background:var(--ground);
+    border:var(--line-b) solid var(--ink);
+    color:var(--ink);
+    box-shadow:0 6px 14px -8px rgba(23,20,15,.28);
+    transition:transform 140ms var(--ease-press);
+  }
+  .sw-btn:active{ transform:scale(.92); }
+  .sw-btn.minor{ width:44px; height:44px; color:var(--ink-52); border-width:var(--line); box-shadow:none; }
+  .sw-btn.minor svg{ width:16px; height:16px; }
+  .sw-btn.major{ width:56px; height:56px; }
+  .sw-btn.major svg{ width:23px; height:23px; }
+  .sw-btn.pass{ color:var(--ink); }
+  .sw-btn.kiss{ color:var(--ink); }
+
+  /* Date: dead-centre, a few px larger, accent ring + hairline second ring,
+     "2 left" mono label — no fill, no glow */
+  .sw-btn.date{
+    width:64px; height:64px;
+    border:var(--line-b) solid var(--accent);
+    color:var(--accent);
+    position:relative;
+  }
+  .sw-btn.date::before{
+    content:"";
+    position:absolute; inset:-5px;
+    border-radius:50%;
+    border:var(--line) solid var(--accent-32);
+  }
+  .sw-btn.date svg{ width:25px; height:25px; }
+  .sw-btn.date .date-left{
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    margin-top:7px;
+    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; color:var(--accent);
+    white-space:nowrap;
+  }
+
+  /* ================================================================ */
+  /* SCREEN 3 — DASHBOARD / HUD  (two-column grid)                     */
+  /* ================================================================ */
+  .hud-body{
+    position:absolute; top:47px; bottom:78px; left:0; right:0;
+    display:flex; flex-direction:column;
+    background:var(--ground);
+  }
+  .hud-header{ flex:0 0 auto; padding:10px 20px 14px; border-bottom:var(--line) solid var(--hairline); background:var(--ground); }
+  .hud-toprow{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .hud-toprow h1{ font-size:20px; font-weight:800; color:var(--ink); margin:0; letter-spacing:-.01em; }
+  .mode-toggle{ display:flex; border:var(--line) solid var(--ink); border-radius:var(--radius-pill); padding:3px; gap:2px; }
+  .mode-toggle button{
+    border:none; background:none; font-size:12px; font-weight:600; color:var(--ink-52);
+    padding:6px 14px; border-radius:var(--radius-pill); min-height:44px;
+  }
+  .mode-toggle button.active{ color:var(--ground); background:var(--ink); }
+
+  .hud-content{
+    flex:1 1 auto; min-height:0;
+    overflow-y:auto; padding:18px 20px 24px; background:var(--ground);
+  }
+  .hud-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .hud-block{ min-width:0; }
+  .hud-block .label{
+    display:flex; align-items:center; gap:7px;
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase;
+    color:var(--ink-52); margin:0 0 10px;
+  }
+  .hud-block .label::before{ content:""; display:block; width:12px; height:var(--line); background:var(--accent); }
+
+  /* depleting bar block */
+  .bar-block .figure-row{ display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .bar-block .pct{ font-family:'IBM Plex Mono',monospace; font-size:28px; font-weight:700; color:var(--ink); line-height:1; }
+  .bar-block .sub{ font-size:11.5px; color:var(--ink-52); }
+  .hud-bar-track{
+    position:relative; height:7px; border-radius:var(--radius-pill);
+    border:var(--line) solid var(--accent-32); overflow:hidden; background:var(--ground);
+  }
+
+  /* dates-this-week */
+  .dates-block{ margin-top:20px; }
+  .dates-ticks{ display:flex; gap:7px; align-items:center; }
+  .tick{ width:10px; height:10px; transform:rotate(45deg); border:var(--line) solid var(--ink-32); }
+  .tick.filled{ border-color:var(--accent); background:var(--accent); }
+  .dates-block .sub{ font-size:11.5px; color:var(--ink-52); margin-top:8px; }
+
+  /* allocation dial — a STROKED RING, not a filled pie: colour lives
+     in the arc, never a solid wedge */
+  .dial-wrap{ display:flex; flex-direction:column; align-items:center; padding-top:2px; }
+  .dial{ position:relative; width:148px; height:148px; opacity:0; transform:scale(.9); animation:dial-in .6s var(--ease-out) .2s forwards; }
+  @keyframes dial-in{ to{ opacity:1; transform:scale(1); } }
+  .dial svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .dial .ring-track{ fill:none; stroke:var(--hairline); stroke-width:1.5; }
+  .dial .ring-seg{ fill:none; stroke-linecap:round; stroke-width:1.5; }
+  /* Maya's own remainder — categorically hers: ink, solid, never accent */
+  .dial .ring-seg--maya{ stroke:var(--ink); }
+  /* crew arcs: lightness ramp + stroke pattern, both signals, so they
+     separate at real size and in greyscale */
+  .dial .ring-seg--alex{ stroke:var(--accent-l45); }
+  .dial .ring-seg--sam{ stroke:var(--accent-l58); }
+  .dial .ring-seg--jordan{ stroke:var(--accent-l70); }
+  .dial .hole{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:92px; height:92px; border-radius:50%;
+    border:var(--line) solid var(--hairline);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--ground);
+  }
+  .dial .hole .n{ font-family:'IBM Plex Mono',monospace; font-size:21px; font-weight:700; color:var(--accent); line-height:1; }
+  .dial .hole .t{ font-size:10.5px; color:var(--ink-52); margin-top:4px; }
+
+  .legend{ margin-top:16px; width:100%; }
+  .legend-row{ display:flex; align-items:center; gap:8px; padding:5px 0; font-size:12px; }
+  .legend-row .sw{ width:16px; height:0; border-top:1.5px solid; flex:0 0 auto; }
+  .legend-row .sw--maya{ border-color:var(--ink); border-top-style:solid; }
+  .legend-row .sw--alex{ border-color:var(--accent-l45); border-top-style:solid; }
+  .legend-row .sw--sam{ border-color:var(--accent-l58); border-top-style:dashed; }
+  .legend-row .sw--jordan{ border-color:var(--accent-l70); border-top-style:dotted; }
+  .legend-row .nm{ color:var(--ink-52); flex:1; }
+  .legend-row .pc{ font-family:'IBM Plex Mono',monospace; color:var(--ink); font-weight:600; }
+
+  /* roster */
+  .roster-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:var(--line) solid var(--hairline); }
+  .roster-row:last-child{ border-bottom:none; }
+  .roster-row .av{
+    width:32px; height:32px; border-radius:50%;
+    border:var(--line) solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; color:var(--ink);
+    background:var(--ground); flex:0 0 auto;
+  }
+  .roster-row .meta{ flex:1; min-width:0; }
+  .roster-row .meta .nm{ font-size:13px; color:var(--ink); font-weight:700; }
+  .roster-row .meta .bar-track{ height:4px; margin-top:6px; }
+  .roster-row .pc{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-52); flex:0 0 auto; }
+
+  /* picks — ×N agreement chip state lives here */
+  .picks-block{ grid-column:1 / -1; margin-top:2px; }
+  .picks-count{ display:flex; align-items:baseline; gap:8px; margin-bottom:12px; }
+  .picks-count .n{ font-family:'IBM Plex Mono',monospace; font-size:21px; color:var(--ink); font-weight:700; }
+  .picks-count .t{ font-size:13px; color:var(--ink-52); }
+  .picks-list{ display:flex; flex-direction:column; gap:8px; }
+  .pick-item{
+    display:flex; align-items:center; justify-content:space-between;
+    border:var(--line) solid var(--hairline);
+    border-radius:14px; padding:9px 10px 9px 9px;
+  }
+  .pick-item .who{ display:flex; align-items:center; gap:8px; }
+  .pick-item .thumb{
+    width:34px; height:34px; border-radius:9px;
+    border:var(--line) solid var(--hairline);
+    background:var(--surface);
+    position:relative; overflow:hidden;
+  }
+  .pick-item .thumb .figure{ position:absolute; inset:0; margin:auto; width:20px; height:20px; opacity:.34; stroke:var(--ink); }
+  .pick-item .name{ font-size:13px; color:var(--ink); font-weight:600; }
+  .pick-item .name span{ color:var(--ink-52); display:block; font-size:11px; margin-top:1px; font-weight:400; }
+
+  .chat-teaser{
+    grid-column:1 / -1;
+    display:flex; align-items:center; gap:10px; margin-top:4px;
+    padding:12px 14px;
+    border:var(--line) solid var(--hairline);
+    border-radius:16px; color:var(--ink-52); font-size:12px;
+  }
+  .chat-teaser svg{ flex:0 0 auto; width:16px; height:16px; stroke:var(--ink-32); }
+  .chat-teaser strong{ color:var(--ink); font-weight:700; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head__id">
+    <span class="page-head__num mono">7</span>
+    <h1>Etch</h1>
+  </div>
+  <p>Ink, inverted. A true white ground — the charcoal that grounded Ink now lives only in the
+  strokes and text. One ember-coral accent does the structural work fills did in round 1: the
+  card's hairline border, the pie's arcs, the bar tracks, the ghost-hint chip's dashed edge.
+  Nothing on this page is a filled colour block.</p>
+  <dl class="dials">
+    <div><dt>Variance</dt><dd>5 <span style="font-weight:400;color:var(--canvas-dim)">(+1)</span></dd></div>
+    <div><dt>Motion</dt><dd>5</dd></div>
+    <div><dt>Density</dt><dd>4</dd></div>
+  </dl>
+</header>
+
+<main class="frame-row">
+
+  <!-- ============================================================ -->
+  <!-- FRAME 1 — PROFILE -->
+  <!-- ============================================================ -->
+  <div class="frame-wrap">
+    <div class="phone" aria-label="Profile screen — Maya's pitched profile">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="status-glyphs" aria-hidden="true">
+          <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="6" width="2.4" height="5" fill="currentColor"/><rect x="3.6" y="4" width="2.4" height="7" fill="currentColor"/><rect x="7.2" y="2" width="2.4" height="9" fill="currentColor"/><rect x="10.8" y="0" width="2.4" height="11" fill="currentColor"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.4a1 1 0 100-2 1 1 0 000 2zM4 6.2a5 5 0 017 0M1.5 3.4a9 9 0 0112 0" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          <svg width="23" height="11" viewBox="0 0 23 11"><rect x=".75" y=".75" width="19.5" height="9.5" rx="2.3" stroke="currentColor" stroke-width="1.1" fill="none"/><rect x="2.3" y="2.3" width="14.5" height="6.4" rx="1.1" fill="currentColor"/><rect x="21" y="3.4" width="1.6" height="4.2" rx="0.8" fill="currentColor"/></svg>
+        </span>
+      </div>
+
+      <div class="screen-profile">
+        <div class="profile-name">
+          <span class="kicker">Pitched profile</span>
+          <h1>Maya<span>, 29</span></h1>
+        </div>
+
+        <div class="ph-photo" role="img" aria-label="Photo placeholder of Maya, outdoors">
+          <svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+          <div class="chip">
+            <span class="chip-avatar">A</span>
+            <span class="chip-name">Pitched by Alex</span>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <p class="q">The way to my heart is</p>
+          <p class="a">a well-timed dog photo and a plan for Sunday</p>
+        </div>
+
+        <div class="ph-photo tone-b" role="img" aria-label="Photo placeholder of Maya, portrait">
+          <svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+        </div>
+
+        <div class="prompt-block">
+          <p class="q">I'm weirdly good at</p>
+          <p class="a">parallel parking and remembering birthdays</p>
+        </div>
+
+        <div class="ph-photo" role="img" aria-label="Photo placeholder of Maya, with friends">
+          <svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+        </div>
+
+        <div class="prompt-block" style="border-bottom:none;">
+          <p class="q">Two truths and a lie</p>
+          <p class="a">I've run a marathon, I've met a president, I can't whistle</p>
+        </div>
+
+        <div class="ph-photo tone-b" role="img" aria-label="Photo placeholder of Maya, closing photo">
+          <svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+        </div>
+
+        <div class="suggest-row">
+          <button class="ghost-btn" aria-label="Suggest an edit to this profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5 19 8.5 8.5 19 4 20z"/><path d="M13.5 6.5l4 4"/></svg>
+            Suggest an edit
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab" aria-label="Swipe tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="6.5" width="11" height="14" rx="2"/><rect x="8.5" y="3.5" width="11" height="14" rx="2"/></svg>
+          Swipe
+        </button>
+        <button class="tab" aria-label="Picks tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.4 5.9.5-4.4 3.9 1.3 5.8L12 15.5l-5.2 3.1 1.3-5.8-4.4-3.9 5.9-.5L12 3z"/></svg>
+          Picks
+        </button>
+        <button class="tab" aria-label="Crew tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="2.6"/><circle cx="16.5" cy="9.2" r="2.1"/><path d="M4 19c.9-3.4 3.3-5 5-5s4.1 1.6 5 5"/><path d="M14.5 19c.6-2.2 1.9-3.5 3.1-3.9"/></svg>
+          Crew
+        </button>
+        <button class="tab active" aria-label="Profile tab, current">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+          Profile
+        </button>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+    <p class="frame-label">① Profile</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FRAME 2 — SWIPE -->
+  <!-- ============================================================ -->
+  <div class="frame-wrap">
+    <div class="phone" aria-label="Swipe screen — swiping for Maya">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="status-glyphs" aria-hidden="true">
+          <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="6" width="2.4" height="5" fill="currentColor"/><rect x="3.6" y="4" width="2.4" height="7" fill="currentColor"/><rect x="7.2" y="2" width="2.4" height="9" fill="currentColor"/><rect x="10.8" y="0" width="2.4" height="11" fill="currentColor"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.4a1 1 0 100-2 1 1 0 000 2zM4 6.2a5 5 0 017 0M1.5 3.4a9 9 0 0112 0" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          <svg width="23" height="11" viewBox="0 0 23 11"><rect x=".75" y=".75" width="19.5" height="9.5" rx="2.3" stroke="currentColor" stroke-width="1.1" fill="none"/><rect x="2.3" y="2.3" width="14.5" height="6.4" rx="1.1" fill="currentColor"/><rect x="21" y="3.4" width="1.6" height="4.2" rx="0.8" fill="currentColor"/></svg>
+        </span>
+      </div>
+
+      <div class="swipe-header">
+        <div class="swipe-context">
+          <span class="av">M</span>
+          <span class="label">Swiping for <strong>Maya</strong></span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label mono">TODAY</span>
+          <div class="bar-track"><div class="bar-fill" style="--pct:.74"></div></div>
+          <span class="bar-pct mono">74%</span>
+        </div>
+      </div>
+
+      <div class="card-zone">
+        <div class="swipe-card peek" aria-hidden="true">
+          <svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+        </div>
+        <div class="swipe-card top" role="img" aria-label="Photo placeholder of Theo, 31, with his prompt">
+          <svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+          <span class="id-pill">Theo, 31</span>
+          <div class="chip chip--ghost hint-chip">
+            <span class="chip-avatar">A</span>
+            <span class="chip-name">Alex</span>
+            <span class="chip-tag">Kiss</span>
+          </div>
+          <div class="scrim"></div>
+          <div class="prompt-overlay">
+            <p class="q">My simple pleasures</p>
+            <p class="a">late trains home, crosswords in pen, the first cold day of autumn</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- undo · PASS · DATE · KISS · send -->
+      <div class="swipe-controls">
+        <button class="sw-btn minor" aria-label="Undo last swipe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10a6 6 0 010 12h-3"/><path d="M4 9l5-5"/><path d="M4 9l5 5"/></svg>
+        </button>
+        <button class="sw-btn major pass" aria-label="Pass — swipe left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <button class="sw-btn date" aria-label="Date — swipe up, the super like, 2 left this week">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 16.9 6.4 20.1l1.4-6.3L3 9.5l6.4-.6L12 3z"/></svg>
+          <span class="date-left mono">2 left</span>
+        </button>
+        <button class="sw-btn major kiss" aria-label="Kiss — swipe right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.5-9.5-9A5.3 5.3 0 0112 6.4 5.3 5.3 0 0121.5 11c-2.3 4.5-9.5 9-9.5 9z"/></svg>
+        </button>
+        <button class="sw-btn minor" aria-label="Send a message with this swipe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L20 4l-6 16-3-7-7-3z"/></svg>
+        </button>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+    <p class="frame-label">② Swipe</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FRAME 3 — DASHBOARD / HUD -->
+  <!-- ============================================================ -->
+  <div class="frame-wrap">
+    <div class="phone" aria-label="Dashboard screen — Maya's crew and budget">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <span class="status-glyphs" aria-hidden="true">
+          <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="6" width="2.4" height="5" fill="currentColor"/><rect x="3.6" y="4" width="2.4" height="7" fill="currentColor"/><rect x="7.2" y="2" width="2.4" height="9" fill="currentColor"/><rect x="10.8" y="0" width="2.4" height="11" fill="currentColor"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.4a1 1 0 100-2 1 1 0 000 2zM4 6.2a5 5 0 017 0M1.5 3.4a9 9 0 0112 0" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          <svg width="23" height="11" viewBox="0 0 23 11"><rect x=".75" y=".75" width="19.5" height="9.5" rx="2.3" stroke="currentColor" stroke-width="1.1" fill="none"/><rect x="2.3" y="2.3" width="14.5" height="6.4" rx="1.1" fill="currentColor"/><rect x="21" y="3.4" width="1.6" height="4.2" rx="0.8" fill="currentColor"/></svg>
+        </span>
+      </div>
+
+      <div class="hud-body">
+      <div class="hud-header">
+        <div class="hud-toprow">
+          <h1>Maya's crew</h1>
+          <div class="mode-toggle" role="group" aria-label="View mode">
+            <button class="active">Me</button>
+            <button>Swiping</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-content">
+        <div class="hud-grid">
+
+          <!-- LEFT COLUMN: bar + dates + dial -->
+          <div class="hud-block bar-block">
+            <p class="label">Today</p>
+            <div class="figure-row">
+              <span class="pct">62%</span>
+              <span class="sub">left of your pool</span>
+            </div>
+            <div class="hud-bar-track"><div class="bar-fill" style="--pct:.62"></div></div>
+
+            <div class="dates-block">
+              <p class="label" style="margin-bottom:8px;">Dates this week</p>
+              <div class="dates-ticks">
+                <span class="tick filled"></span>
+                <span class="tick filled"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+              </div>
+              <p class="sub">2 of 4 left</p>
+            </div>
+
+            <div style="margin-top:22px;">
+              <p class="label">Allocation</p>
+              <div class="dial-wrap">
+                <div class="dial" aria-label="Allocation dial: Maya 20%, Alex 40%, Sam 25%, Jordan 15%">
+                  <svg viewBox="0 0 160 160">
+                    <circle class="ring-track" cx="80" cy="80" r="64"></circle>
+                    <!-- Maya 20% — her own remainder: ink, solid, categorically hers -->
+                    <circle class="ring-seg ring-seg--maya" cx="80" cy="80" r="64"
+                      stroke-dasharray="77.7 402.1" stroke-dashoffset="0"></circle>
+                    <!-- Alex 40% — ember L45, solid -->
+                    <circle class="ring-seg ring-seg--alex" cx="80" cy="80" r="64"
+                      stroke-dasharray="155.5 402.1" stroke-dashoffset="-81"></circle>
+                    <!-- Sam 25% — ember L58, dashed -->
+                    <circle class="ring-seg ring-seg--sam" cx="80" cy="80" r="64"
+                      stroke-dasharray="9,5,9,5,9,5,9,5,9,5,9,5,9,5,304.1" stroke-dashoffset="-239.8"></circle>
+                    <!-- Jordan 15% — ember L70, dotted -->
+                    <circle class="ring-seg ring-seg--jordan" cx="80" cy="80" r="64"
+                      stroke-dasharray="0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,0.1,5,346" stroke-dashoffset="-340.4"></circle>
+                  </svg>
+                  <div class="hole">
+                    <span class="n">62%</span>
+                    <span class="t">your bar</span>
+                  </div>
+                </div>
+                <div class="legend">
+                  <div class="legend-row"><span class="sw sw--maya"></span><span class="nm">Maya (you)</span><span class="pc">20%</span></div>
+                  <div class="legend-row"><span class="sw sw--alex"></span><span class="nm">Alex</span><span class="pc">40%</span></div>
+                  <div class="legend-row"><span class="sw sw--sam"></span><span class="nm">Sam</span><span class="pc">25%</span></div>
+                  <div class="legend-row"><span class="sw sw--jordan"></span><span class="nm">Jordan</span><span class="pc">15%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: roster -->
+          <div class="hud-block">
+            <p class="label">Roster</p>
+            <div class="roster-row">
+              <span class="av">A</span>
+              <div class="meta">
+                <span class="nm">Alex</span>
+                <div class="bar-track"><div class="bar-fill" style="--pct:.45; opacity:.85;"></div></div>
+              </div>
+              <span class="pc">45%</span>
+            </div>
+            <div class="roster-row">
+              <span class="av">S</span>
+              <div class="meta">
+                <span class="nm">Sam</span>
+                <div class="bar-track"><div class="bar-fill" style="--pct:1; opacity:.55;"></div></div>
+              </div>
+              <span class="pc">100%</span>
+            </div>
+            <div class="roster-row">
+              <span class="av">J</span>
+              <div class="meta">
+                <span class="nm">Jordan</span>
+                <div class="bar-track"><div class="bar-fill" style="--pct:.2; opacity:.35;"></div></div>
+              </div>
+              <span class="pc">20%</span>
+            </div>
+          </div>
+
+          <!-- FULL WIDTH: picks — the chip's third state, ×N agreement -->
+          <div class="hud-block picks-block">
+            <div class="picks-count">
+              <span class="n">3</span>
+              <span class="t">Your friends' picks</span>
+            </div>
+            <div class="picks-list">
+              <div class="pick-item">
+                <div class="who">
+                  <div class="thumb"><svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg></div>
+                  <span class="name">Nadia<span>prompt 2</span></span>
+                </div>
+                <div class="chip">
+                  <span class="chip-avatar">S</span>
+                  <span class="chip-name">Sam +1</span>
+                  <span class="chip-tag">Kiss</span>
+                  <span class="chip-x">×2</span>
+                </div>
+              </div>
+              <div class="pick-item">
+                <div class="who">
+                  <div class="thumb"><svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg></div>
+                  <span class="name">Priya<span>photo 3</span></span>
+                </div>
+                <div class="chip">
+                  <span class="chip-avatar">J</span>
+                  <span class="chip-name">Jordan</span>
+                  <span class="chip-tag tag-date">Date</span>
+                </div>
+              </div>
+              <div class="pick-item">
+                <div class="who">
+                  <div class="thumb"><svg class="figure" viewBox="0 0 24 24" fill="none" stroke-width="1.1"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg></div>
+                  <span class="name">Ben<span>prompt 1</span></span>
+                </div>
+                <div class="chip">
+                  <span class="chip-avatar">A</span>
+                  <span class="chip-name">Alex</span>
+                  <span class="chip-tag">Kiss</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-teaser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z"/></svg>
+            <span><strong>Alex:</strong> sending you someone in 5...</span>
+          </div>
+
+        </div>
+      </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab" aria-label="Swipe tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="6.5" width="11" height="14" rx="2"/><rect x="8.5" y="3.5" width="11" height="14" rx="2"/></svg>
+          Swipe
+        </button>
+        <button class="tab" aria-label="Picks tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.4 5.9.5-4.4 3.9 1.3 5.8L12 15.5l-5.2 3.1 1.3-5.8-4.4-3.9 5.9-.5L12 3z"/></svg>
+          Picks
+        </button>
+        <button class="tab active" aria-label="Crew tab, current">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="2.6"/><circle cx="16.5" cy="9.2" r="2.1"/><path d="M4 19c.9-3.4 3.3-5 5-5s4.1 1.6 5 5"/><path d="M14.5 19c.6-2.2 1.9-3.5 3.1-3.9"/></svg>
+          Crew
+        </button>
+        <button class="tab" aria-label="Profile tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20.4C5.9 15.6 9.2 13.5 12 13.5s6.1 2.1 7.4 6.9"/></svg>
+          Profile
+        </button>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+    <p class="frame-label">③ Dashboard / HUD</p>
+  </div>
+
+</main>
+
+</body>
+</html>

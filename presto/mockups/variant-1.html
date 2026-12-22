@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vouch — Design Variant 1 · Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================================================
+     VOUCH — DESIGN VARIANT 1 · "LEDGER"
+     Near-white ground, hairline strokes, a beautifully ruled
+     ledger — ink on paper, every line load-bearing.
+     Self-contained mockup. No JS. No frameworks.
+     ============================================================ */
+
+  :root {
+    /* --- dials (see header note) --- */
+    --variance: 3;
+    --motion: 5;
+    --density: 4;
+
+    /* --- color: Ledger palette (OKLCH) --- */
+    --canvas:        oklch(93.5% 0.004 95);   /* the table the phones sit on — not part of the design */
+    --paper:          oklch(97.6% 0.007 85);   /* app ground — a warm paper-white, not pure #fff */
+    --paper-raised:   oklch(99.1% 0.004 85);   /* card / raised surface, slightly whiter than ground */
+    --paper-sunken:   oklch(96.2% 0.008 85);   /* wells, inputs, placeholder fills */
+
+    --ink:            oklch(23% 0.018 90);     /* primary text — ~15:1 on paper */
+    --ink-soft:       oklch(41% 0.02 92);      /* secondary text — ~6.8:1 on paper, safe for body */
+    --ink-faint:      oklch(60% 0.016 92);     /* decorative / non-essential only, never body copy */
+
+    --line:           oklch(82% 0.012 88);     /* hairline default */
+    --line-soft:      oklch(90% 0.008 88);     /* faintest hairline — ledger ruling inside placeholders */
+    --line-strong:    oklch(70% 0.016 88);     /* emphasis hairline */
+
+    --accent:         oklch(33% 0.083 152);    /* ledger ink-green — the one accent */
+    --accent-strong:  oklch(24% 0.086 152);    /* deep, for text on light fills */
+    --accent-soft:    oklch(90% 0.045 152);    /* pale wash for badges / fills */
+    --accent-mid:     oklch(62% 0.09 152);     /* mid tint, pie segments */
+    --accent-line:    oklch(70% 0.075 152);
+
+    --on-accent:      oklch(98% 0.01 152);     /* text/icons on solid accent */
+
+    /* --- type --- */
+    --font-display: 'EB Garamond', Georgia, serif;
+    --font-sans: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    /* --- motion --- */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--canvas);
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ============================================================
+     META HEADER (outside the frames — orientation for the reviewer)
+     ============================================================ */
+
+  .meta {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 28px;
+  }
+  .meta-row1 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .meta-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .meta-name {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-style: italic;
+    color: var(--accent-strong);
+    letter-spacing: -0.01em;
+  }
+  .meta-sentence {
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 68ch;
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+  .meta-dials {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  .meta-dials b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ============================================================
+     FRAME LAYOUT
+     ============================================================ */
+
+  .frames {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    padding: 8px 24px 64px;
+  }
+  .phone-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 auto;
+  }
+  .phone-figure figcaption {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+  }
+  .phone-figure figcaption b { color: var(--ink); font-weight: 600; }
+
+  .device {
+    width: 390px;
+    height: 844px;
+    border-radius: 52px;
+    background: oklch(18% 0.01 90);
+    padding: 12px;
+    box-shadow:
+      0 1px 2px oklch(20% 0 0 / 0.08),
+      0 24px 48px -18px oklch(20% 0 0 / 0.28);
+    flex: 0 0 auto;
+  }
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--paper);
+    border-radius: 42px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* status bar */
+  .status-bar {
+    height: 47px;
+    flex: 0 0 47px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px 0 28px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ink);
+    opacity: 0.24;
+  }
+
+  .screen-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  /* ============================================================
+     SHARED COMPONENTS
+     ============================================================ */
+
+  /* -- attribution chip: avatar + name (+ optional tag / ×N).
+        Same shape everywhere it appears. Top-left of its card. -- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 13px 4px 4px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.2;
+  }
+  .chip.ghost {
+    background: color-mix(in oklch, var(--paper-raised) 70%, transparent);
+    border-style: dashed;
+    border-color: var(--line-strong);
+    opacity: 0.92;
+  }
+  .chip-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+  }
+  .chip-avatar svg { width: 11px; height: 11px; color: var(--accent-strong); }
+  .chip b { color: var(--ink); font-weight: 500; }
+  .chip .tag {
+    color: var(--accent-strong);
+    font-weight: 500;
+  }
+  .chip .dot { color: var(--line-strong); }
+
+  /* -- depleting bar -- */
+  .bar-block { }
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .bar-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .bar-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .bar-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--paper-sunken);
+    border: 1px solid var(--line-soft);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: fill-bar 900ms var(--ease-out) 200ms forwards;
+  }
+  @keyframes fill-bar { to { transform: scaleX(var(--pct, 1)); } }
+
+  /* -- ledger row (the HUD's basic unit: a ruled line, never a card) -- */
+  .ledger-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .ledger-row:first-of-type { border-top: 1px solid var(--line-soft); }
+  .section-heading {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+    margin: 26px 0 12px;
+  }
+  .section-heading:first-child { margin-top: 4px; }
+
+  /* -- avatar (line-art bust) -- */
+  .avatar {
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .avatar svg { color: var(--accent-strong); }
+
+  /* -- quiet outline control (buttons mirror gestures, never the main event) -- */
+  .ctrl {
+    width: 48px;
+    height: 48px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-soft);
+    transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background 140ms var(--ease-out);
+  }
+  .ctrl:active { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .ctrl:hover { border-color: var(--line-strong); background: var(--paper-sunken); }
+  }
+  .ctrl svg { width: 19px; height: 19px; }
+  .ctrl.sm { width: 42px; height: 42px; }
+  .ctrl.sm svg { width: 16px; height: 16px; }
+  .ctrl.date {
+    border: 1.5px solid var(--accent-line);
+    color: var(--accent-strong);
+    position: relative;
+  }
+  .ctrl.date::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -1px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .ctrl.kiss { color: var(--accent-strong); }
+
+  /* -- tab bar -- */
+  .tab-bar {
+    flex: 0 0 auto;
+    display: flex;
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
+    padding: 10px 8px 0;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding-bottom: 8px;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+  }
+  .tab svg { width: 21px; height: 21px; }
+  .tab span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+  .tab.active { color: var(--accent-strong); position: relative; }
+  .tab.active::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  /* -- placeholder photo: ledger-ruled fill + line-art figure -- */
+  .photo-ph {
+    position: relative;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent, transparent 21px,
+        var(--line-soft) 21px, var(--line-soft) 22px
+      ),
+      var(--paper-sunken);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .photo-ph svg { color: var(--line-strong); opacity: 0.9; }
+  .photo-ph .cap {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    background: color-mix(in oklch, var(--paper-raised) 82%, transparent);
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--line-soft);
+  }
+
+  /* entrance, once, on load — never a loop */
+  .enter {
+    animation: enter 320ms var(--ease-out) both;
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .enter-2 { animation-delay: 60ms; }
+  .enter-3 { animation-delay: 120ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill { animation: none; transform: scaleX(var(--pct, 1)); }
+    .enter, .enter-2, .enter-3 { animation: none; opacity: 1; transform: none; }
+    .pie-seg { animation: none !important; stroke-dashoffset: 0 !important; }
+    .ctrl { transition: none; }
+  }
+
+  /* ============================================================
+     SCREEN 1 — PROFILE
+     ============================================================ */
+
+  .profile-body { padding: 18px 20px 28px; }
+  .profile-name {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+    margin: 14px 0 22px;
+  }
+  .profile-name .age { color: var(--ink-soft); font-weight: 400; }
+
+  .p-photo { width: 100%; aspect-ratio: 4 / 5; margin-bottom: 18px; }
+  .p-photo svg { width: 72px; height: 72px; }
+
+  .prompt-card {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 2px;
+    margin-bottom: 18px;
+  }
+  .prompt-q {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-bottom: 7px;
+  }
+  .prompt-a {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .suggest-edit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-raised);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 6px;
+    transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .suggest-edit:active { transform: scale(0.98); }
+  .suggest-edit svg { width: 14px; height: 14px; }
+
+  /* ============================================================
+     SCREEN 2 — SWIPE
+     ============================================================ */
+
+  .deck-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .deck-who { display: flex; align-items: center; gap: 10px; }
+  .deck-who-text .lbl {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: block;
+    margin-bottom: 1px;
+  }
+  .deck-who-text .name {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .deck-bar { padding: 16px 20px 6px; }
+
+  .card-stack {
+    position: relative;
+    margin: 18px 20px 16px;
+    height: 452px;
+  }
+  .card {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card.peek {
+    top: 10px;
+    left: 8px;
+    right: 8px;
+    bottom: -10px;
+    opacity: 0.85;
+    z-index: 1;
+  }
+  .card.top {
+    z-index: 2;
+    box-shadow: 0 2px 4px oklch(20% 0 0 / 0.06);
+  }
+  .card-photo {
+    position: relative;
+    flex: 1 1 auto;
+    border: none;
+    border-radius: 0;
+  }
+  .card-photo svg { width: 76px; height: 76px; }
+
+  .gesture-hint {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .gesture-hint svg { width: 11px; height: 11px; }
+  .hint-up { top: 12px; left: 50%; transform: translateX(-50%); }
+  .hint-left { left: 10px; top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: center; }
+  .hint-right { right: 10px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+
+  .card-chip-wrap {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+  }
+
+  .card-prompt {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
+    padding: 14px 16px 16px;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 6px 20px 18px;
+  }
+
+  /* ============================================================
+     SCREEN 3 — DASHBOARD / HUD
+     ============================================================ */
+
+  .hud-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mode-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+    background: var(--paper-sunken);
+  }
+  .mode-toggle button {
+    border: none;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    min-height: 30px;
+  }
+  .mode-toggle button.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .hud-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .hud-body { padding: 4px 20px 30px; }
+
+  .pie-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0 4px;
+    position: relative;
+  }
+  .pie-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .pie-center .num {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--ink);
+    display: block;
+    line-height: 1;
+  }
+  .pie-center .lbl {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .pie-seg {
+    stroke-dashoffset: var(--len);
+    animation: draw-pie 700ms var(--ease-out) forwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  @keyframes draw-pie { to { stroke-dashoffset: 0; } }
+
+  .legend {
+    margin-top: 6px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .legend-row:last-child { border-bottom: none; }
+  .swatch {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex: none;
+  }
+  .legend-name {
+    flex: 1;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .legend-pct {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .roster-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .roster-row:first-of-type { border-top: 1px solid var(--line-soft); }
+  .roster-text { flex: 1; min-width: 0; }
+  .roster-name {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .roster-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 1px;
+  }
+  .roster-slice {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-strong);
+    text-align: right;
+    flex: none;
+  }
+  .roster-slice small { display: block; color: var(--ink-faint); font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .link-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .link-row + .link-row { border-top: none; }
+  .link-row .lr-icon {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center;
+    flex: none;
+  }
+  .link-row .lr-icon svg { width: 16px; height: 16px; color: var(--accent-strong); }
+  .link-row .lr-text { flex: 1; min-width: 0; }
+  .link-row .lr-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .link-row .lr-sub { font-size: 13px; color: var(--ink-soft); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-row .lr-count {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--ink);
+    flex: none;
+  }
+  .link-row .lr-chev { color: var(--ink-faint); flex: none; }
+  .link-row .lr-chev svg { width: 14px; height: 14px; }
+
+  .dates-tally { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+  .dates-tally .dt-text { flex: 1; }
+  .dates-tally .dt-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .dates-tally .dt-sub { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); margin-top: 1px; }
+  .dt-boxes { display: flex; gap: 5px; }
+  .dt-box { width: 14px; height: 14px; border-radius: 3px; border: 1.25px solid var(--accent-line); }
+  .dt-box.filled { background: var(--accent); border-color: var(--accent); }
+
+</style>
+</head>
+<body>
+
+  <header class="meta">
+    <div class="meta-row1">
+      <span class="meta-num">Variant 1 of 5</span>
+      <span class="meta-name">Ledger</span>
+    </div>
+    <p class="meta-sentence">
+      Near-white paper ground, hairline rules standing in for the swipe deck, the HUD read top-to-bottom
+      as bar → pie → roster, and one ledger-green accent earned by the metaphor — a beautifully ruled book,
+      ink on paper, every line load-bearing.
+    </p>
+    <div class="meta-dials">Dials — <b>Variance 3</b> · <b>Motion 5</b> · <b>Density 4</b> (baseline 4/5/4, variance nudged −1: Ledger is the quietest of the five)</div>
+  </header>
+
+  <div class="frames">
+
+    <!-- ============================================================
+         FRAME 1 — PROFILE
+         ============================================================ -->
+    <figure class="phone-figure">
+      <div class="device">
+        <div class="screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="status-icons">
+              <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><rect x="0" y="6" width="2.4" height="4" rx="0.5" fill="currentColor"/><rect x="4" y="4" width="2.4" height="6" rx="0.5" fill="currentColor"/><rect x="8" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"/><rect x="12" y="0" width="2.4" height="10" rx="0.5" fill="currentColor" opacity="0.35"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 4.2C5.5.6 9.5.6 13.5 4.2M4 6.8C6.2 4.8 8.8 4.8 11 6.8M6.6 9.3c.9-.8 1.9-.8 2.8 0" stroke-linecap="round"/></svg>
+              <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.75" y="0.75" width="19" height="9.5" rx="2.25" stroke="currentColor" stroke-width="1.1"/><rect x="2.25" y="2.25" width="14" height="6.5" rx="1" fill="currentColor"/><rect x="20.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor" opacity="0.5"/></svg>
+            </span>
+          </div>
+
+          <div class="screen-scroll">
+            <div class="profile-body">
+
+              <span class="chip enter">
+                <span class="chip-avatar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20c1.3-4 4-6 7.5-6s6.2 2 7.5 6" stroke-linecap="round"/></svg>
+                </span>
+                Pitched by <b>Alex</b>
+              </span>
+
+              <h1 class="profile-name enter enter-2">Maya<span class="age">, 29</span></h1>
+
+              <div class="p-photo photo-ph enter enter-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="9" r="4.3"/><path d="M3.5 21c1.7-5 4.8-7.6 8.5-7.6S18.8 16 20.5 21" stroke-linecap="round"/></svg>
+                <span class="cap">Photo 1 of 4</span>
+              </div>
+
+              <div class="prompt-card enter enter-2">
+                <div class="prompt-q">The way to my heart is</div>
+                <div class="prompt-a">a well-timed dog photo and a plan for Sunday</div>
+              </div>
+
+              <div class="p-photo photo-ph enter enter-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="9" r="4.3"/><path d="M3.5 21c1.7-5 4.8-7.6 8.5-7.6S18.8 16 20.5 21" stroke-linecap="round"/></svg>
+                <span class="cap">Photo 2 of 4</span>
+              </div>
+
+              <div class="prompt-card enter enter-3">
+                <div class="prompt-q">I'm weirdly good at</div>
+                <div class="prompt-a">parallel parking and remembering birthdays</div>
+              </div>
+
+              <div class="p-photo photo-ph">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="9" r="4.3"/><path d="M3.5 21c1.7-5 4.8-7.6 8.5-7.6S18.8 16 20.5 21" stroke-linecap="round"/></svg>
+                <span class="cap">Photo 3 of 4</span>
+              </div>
+
+              <div class="prompt-card">
+                <div class="prompt-q">Two truths and a lie</div>
+                <div class="prompt-a">I've run a marathon, I've met a president, I can't whistle</div>
+              </div>
+
+              <div class="p-photo photo-ph" style="margin-bottom: 20px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="9" r="4.3"/><path d="M3.5 21c1.7-5 4.8-7.6 8.5-7.6S18.8 16 20.5 21" stroke-linecap="round"/></svg>
+                <span class="cap">Photo 4 of 4</span>
+              </div>
+
+              <button class="suggest-edit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15.5 5.5l3 3L7 20l-4 1 1-4L15.5 5.5z" stroke-linejoin="round"/></svg>
+                Suggest an edit
+              </button>
+
+            </div>
+          </div>
+
+          <nav class="tab-bar">
+            <button class="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4 10h16" stroke-opacity="0.5"/></svg>
+              <span>Swipe</span>
+            </button>
+            <button class="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12.5l5.5 5.5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Picks</span>
+            </button>
+            <button class="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8.5" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.9-3.4 2.8-5 5-5s4.1 1.6 5 5M14 19c.6-2.4 1.9-3.6 3.3-3.6s2.5 1.1 3.2 3.6" stroke-linecap="round"/></svg>
+              <span>Crew</span>
+            </button>
+            <button class="tab active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.3" r="3.4"/><path d="M4.7 19.5c1.4-4 4.1-6 7.3-6s5.9 2 7.3 6" stroke-linecap="round"/></svg>
+              <span>Profile</span>
+            </button>
+          </nav>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <figcaption>① <b>Profile</b> — the pitched profile</figcaption>
+    </figure>
+
+    <!-- ============================================================
+         FRAME 2 — SWIPE
+         ============================================================ -->
+    <figure class="phone-figure">
+      <div class="device">
+        <div class="screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="status-icons">
+              <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><rect x="0" y="6" width="2.4" height="4" rx="0.5" fill="currentColor"/><rect x="4" y="4" width="2.4" height="6" rx="0.5" fill="currentColor"/><rect x="8" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"/><rect x="12" y="0" width="2.4" height="10" rx="0.5" fill="currentColor" opacity="0.35"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 4.2C5.5.6 9.5.6 13.5 4.2M4 6.8C6.2 4.8 8.8 4.8 11 6.8M6.6 9.3c.9-.8 1.9-.8 2.8 0" stroke-linecap="round"/></svg>
+              <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.75" y="0.75" width="19" height="9.5" rx="2.25" stroke="currentColor" stroke-width="1.1"/><rect x="2.25" y="2.25" width="14" height="6.5" rx="1" fill="currentColor"/><rect x="20.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor" opacity="0.5"/></svg>
+            </span>
+          </div>
+
+          <div class="deck-header">
+            <div class="deck-who">
+              <span class="avatar" style="width:34px;height:34px;">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20c1.3-4 4-6 7.5-6s6.2 2 7.5 6" stroke-linecap="round"/></svg>
+              </span>
+              <span class="deck-who-text">
+                <span class="lbl">Swiping for</span>
+                <span class="name">Maya</span>
+              </span>
+            </div>
+            <button class="ctrl sm" aria-label="Switch friend">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="4.5"/><circle cx="15" cy="15" r="4.5"/></svg>
+            </button>
+          </div>
+
+          <div class="deck-bar bar-block">
+            <div class="bar-labels">
+              <span class="bar-label">Alex's Kiss budget · today</span>
+              <span class="bar-value">55% left</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="--pct:0.55;"></div></div>
+          </div>
+
+          <div class="card-stack">
+            <div class="card peek">
+              <div class="card-photo photo-ph" style="height:100%;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="9" r="4.3"/><path d="M3.5 21c1.7-5 4.8-7.6 8.5-7.6S18.8 16 20.5 21" stroke-linecap="round"/></svg>
+                <span class="cap">Priya, 28</span>
+              </div>
+            </div>
+
+            <div class="card top enter">
+              <div class="card-chip-wrap">
+                <span class="chip ghost">
+                  <span class="chip-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20c1.3-4 4-6 7.5-6s6.2 2 7.5 6" stroke-linecap="round"/></svg>
+                  </span>
+                  <b>Alex</b> <span class="dot">·</span> <span class="tag">Kiss</span>
+                </span>
+              </div>
+
+              <div class="gesture-hint hint-up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Date
+              </div>
+              <div class="gesture-hint hint-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Pass
+              </div>
+              <div class="gesture-hint hint-right">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Kiss
+              </div>
+
+              <div class="card-photo photo-ph">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="9" r="4.3"/><path d="M3.5 21c1.7-5 4.8-7.6 8.5-7.6S18.8 16 20.5 21" stroke-linecap="round"/></svg>
+                <span class="cap">Theo, 31</span>
+              </div>
+              <div class="card-prompt">
+                <div class="prompt-q">My simple pleasures</div>
+                <div class="prompt-a" style="font-size:14.5px;">late trains home, crosswords in pen, the first cold day of autumn</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button class="ctrl sm" aria-label="Undo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 7L4 11l4 4M4 11h10a6 6 0 016 6v1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ctrl" aria-label="Pass">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+            </button>
+            <button class="ctrl kiss" aria-label="Kiss">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7.5-4.6-9.7-9.1C.7 7.6 2.3 4.5 5.4 4c2-.3 3.7.7 4.6 2.3C10.9 4.7 12.6 3.7 14.6 4c3.1.5 4.7 3.6 3.1 6.9C15.5 15.4 12 20 12 20z" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ctrl date" aria-label="Date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ctrl sm" aria-label="Send message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l17-8-6 17-4-7-7-2z" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <figcaption>② <b>Swipe</b> — the deck</figcaption>
+    </figure>
+
+    <!-- ============================================================
+         FRAME 3 — DASHBOARD / HUD
+         ============================================================ -->
+    <figure class="phone-figure">
+      <div class="device">
+        <div class="screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="status-icons">
+              <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><rect x="0" y="6" width="2.4" height="4" rx="0.5" fill="currentColor"/><rect x="4" y="4" width="2.4" height="6" rx="0.5" fill="currentColor"/><rect x="8" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"/><rect x="12" y="0" width="2.4" height="10" rx="0.5" fill="currentColor" opacity="0.35"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 4.2C5.5.6 9.5.6 13.5 4.2M4 6.8C6.2 4.8 8.8 4.8 11 6.8M6.6 9.3c.9-.8 1.9-.8 2.8 0" stroke-linecap="round"/></svg>
+              <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.75" y="0.75" width="19" height="9.5" rx="2.25" stroke="currentColor" stroke-width="1.1"/><rect x="2.25" y="2.25" width="14" height="6.5" rx="1" fill="currentColor"/><rect x="20.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor" opacity="0.5"/></svg>
+            </span>
+          </div>
+
+          <div class="hud-header">
+            <span class="hud-title">Your crew</span>
+            <div class="mode-toggle">
+              <button class="active">User</button>
+              <button>Swiper</button>
+            </div>
+          </div>
+
+          <div class="screen-scroll">
+            <div class="hud-body">
+
+              <div class="section-heading">Today's Kiss allowance</div>
+              <div class="bar-block enter">
+                <div class="bar-labels">
+                  <span class="bar-label">Your remaining budget</span>
+                  <span class="bar-value">62% left</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="--pct:0.62;"></div></div>
+              </div>
+
+              <div class="section-heading">The pie — who's spending what</div>
+              <div class="pie-wrap enter enter-2">
+                <svg width="150" height="150" viewBox="0 0 140 140">
+                  <circle cx="70" cy="70" r="60" fill="none" stroke="var(--paper-sunken)" stroke-width="14"/>
+                  <!-- Alex 40% -->
+                  <circle class="pie-seg" cx="70" cy="70" r="60" fill="none" stroke="var(--accent-strong)" stroke-width="14"
+                    stroke-dasharray="150.8 226.2" style="--len:150.8; --delay:0ms;" transform="rotate(-90 70 70)"/>
+                  <!-- Sam 25% -->
+                  <circle class="pie-seg" cx="70" cy="70" r="60" fill="none" stroke="var(--accent)" stroke-width="14"
+                    stroke-dasharray="94.2 282.8" style="--len:94.2; --delay:80ms;" transform="rotate(54 70 70)"/>
+                  <!-- Jordan 15% -->
+                  <circle class="pie-seg" cx="70" cy="70" r="60" fill="none" stroke="var(--accent-mid)" stroke-width="14"
+                    stroke-dasharray="56.5 320.5" style="--len:56.5; --delay:160ms;" transform="rotate(144 70 70)"/>
+                  <!-- Maya (self) 20% -->
+                  <circle class="pie-seg" cx="70" cy="70" r="60" fill="none" stroke="var(--accent-line)" stroke-width="14"
+                    stroke-dasharray="75.4 301.6" style="--len:75.4; --delay:240ms;" transform="rotate(216 70 70)"/>
+                </svg>
+                <div class="pie-center">
+                  <span class="num">20%</span>
+                  <span class="lbl">yours, left</span>
+                </div>
+              </div>
+
+              <div class="legend">
+                <div class="legend-row">
+                  <span class="swatch" style="background:var(--accent-strong)"></span>
+                  <span class="legend-name">Alex</span>
+                  <span class="legend-pct">40%</span>
+                </div>
+                <div class="legend-row">
+                  <span class="swatch" style="background:var(--accent)"></span>
+                  <span class="legend-name">Sam</span>
+                  <span class="legend-pct">25%</span>
+                </div>
+                <div class="legend-row">
+                  <span class="swatch" style="background:var(--accent-mid)"></span>
+                  <span class="legend-name">Jordan</span>
+                  <span class="legend-pct">15%</span>
+                </div>
+                <div class="legend-row">
+                  <span class="swatch" style="background:var(--accent-line)"></span>
+                  <span class="legend-name">Maya (you)</span>
+                  <span class="legend-pct">20%</span>
+                </div>
+              </div>
+
+              <div class="section-heading">Crew roster</div>
+
+              <div class="roster-row">
+                <span class="avatar" style="width:36px;height:36px;">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20c1.3-4 4-6 7.5-6s6.2 2 7.5 6" stroke-linecap="round"/></svg>
+                </span>
+                <span class="roster-text">
+                  <span class="roster-name">Alex</span>
+                  <span class="roster-meta">swipes for 2 people</span>
+                </span>
+                <span class="roster-slice">18%<small>left today</small></span>
+              </div>
+              <div class="roster-row">
+                <span class="avatar" style="width:36px;height:36px;">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20c1.3-4 4-6 7.5-6s6.2 2 7.5 6" stroke-linecap="round"/></svg>
+                </span>
+                <span class="roster-text">
+                  <span class="roster-name">Sam</span>
+                  <span class="roster-meta">swipes for 1 person</span>
+                </span>
+                <span class="roster-slice">9%<small>left today</small></span>
+              </div>
+              <div class="roster-row">
+                <span class="avatar" style="width:36px;height:36px;">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20c1.3-4 4-6 7.5-6s6.2 2 7.5 6" stroke-linecap="round"/></svg>
+                </span>
+                <span class="roster-text">
+                  <span class="roster-name">Jordan</span>
+                  <span class="roster-meta">swipes for 1 person</span>
+                </span>
+                <span class="roster-slice">15%<small>left today</small></span>
+              </div>
+
+              <div class="link-row" style="margin-top:22px;">
+                <span class="lr-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.7 19.5c1.4-4 4.1-6 7.3-6s5.9 2 7.3 6" stroke-linecap="round"/><circle cx="12" cy="8.3" r="3.4"/></svg>
+                </span>
+                <span class="lr-text">
+                  <span class="lr-title">Your friends' picks</span>
+                  <span class="lr-sub">waiting on you to review</span>
+                </span>
+                <span class="lr-count">3</span>
+                <span class="lr-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+
+              <div class="dates-tally">
+                <span class="dt-text">
+                  <span class="dt-title">Dates this week</span>
+                  <span class="dt-sub">2 of 4 remaining · shared across the crew</span>
+                </span>
+                <span class="dt-boxes">
+                  <span class="dt-box filled"></span>
+                  <span class="dt-box filled"></span>
+                  <span class="dt-box"></span>
+                  <span class="dt-box"></span>
+                </span>
+              </div>
+
+              <div class="link-row">
+                <span class="lr-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v12H8l-4 4V4z" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lr-text">
+                  <span class="lr-title">Group chat</span>
+                  <span class="lr-sub">Alex: "he's cute, right?"</span>
+                </span>
+                <span class="lr-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+
+            </div>
+          </div>
+
+          <nav class="tab-bar">
+            <button class="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4 10h16" stroke-opacity="0.5"/></svg>
+              <span>Swipe</span>
+            </button>
+            <button class="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12.5l5.5 5.5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Picks</span>
+            </button>
+            <button class="tab active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8.5" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.9-3.4 2.8-5 5-5s4.1 1.6 5 5M14 19c.6-2.4 1.9-3.6 3.3-3.6s2.5 1.1 3.2 3.6" stroke-linecap="round"/></svg>
+              <span>Crew</span>
+            </button>
+            <button class="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.3" r="3.4"/><path d="M4.7 19.5c1.4-4 4.1-6 7.3-6s5.9 2 7.3 6" stroke-linecap="round"/></svg>
+              <span>Profile</span>
+            </button>
+          </nav>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <figcaption>③ <b>Dashboard/HUD</b> — the command surface</figcaption>
+    </figure>
+
+  </div>
+
+</body>
+</html>

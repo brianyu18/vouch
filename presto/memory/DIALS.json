@@ -1,0 +1,6 @@
+{
+  "variance": 4,
+  "motion": 5,
+  "density": 4,
+  "reasoning": "VARIANCE 4: clean and mostly ordered — a swiper must read a profile at a glance, so no artsy chaos — but above the dead-symmetric floor so cards, chips and the HUD can sit off-axis with intent. MOTION 5: the product is gesture-led and the spec names fluidity a first-class requirement; in static HTML this means motivated CSS transitions on the card stack, the depleting bar and the dial only — never decorative loops. DENSITY 4: airy and photo-first on profile and swipe; the HUD is the one screen allowed to rise toward 6, and even there metrics breathe in plain layout, not stacked cards. Directions 1–5 may nudge each dial by ±1 and must say so in their header."
+}

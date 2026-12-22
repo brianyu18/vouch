@@ -1,0 +1,5 @@
+budget=40
+fanout=4
+ship_boundary=true
+images=true
+notify=true

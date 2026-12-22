@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vouch — Variant 6 · Postmark (screens ④–⑦)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     VOUCH — variant 6 · POSTMARK, screens ④–⑦
+     LOCKED 2026-09-20 — see presto/DESIGN_SPEC.md, the source of
+     truth for every token below. No picker, no JS, no localStorage:
+     the tokens are literals. Indigo gradient accent, Stone lines,
+     ink text, lineless profile photos, floating outlined cards,
+     Date dead-centre.
+     ============================================================ */
+
+  :root{
+    --table:       #EDEBE5;   /* the desk the phones sit on — not part of the design */
+    --white:       #FFFFFF;   /* screen ground */
+    --white-2:     #FAFAFA;   /* secondary surface, still white */
+
+    /* ---- LOCKED tokens (DESIGN_SPEC.md) — literals, no JS ---- */
+    --text:        #17140F;   /* ALL type. Never swapped, never tinted by line colour. */
+    --ink:         #7A746B;   /* Stone — ALL strokes and borders */
+    --accent:      #645BF5;   /* Indigo — the ONE accent, solid form */
+    --grad-a:      #645BF5;   /* accent gradient start (== --accent) */
+    --grad-b:      #9A66F5;   /* accent gradient end */
+
+    /* ---- derived — plain CSS, computed once, nothing dynamic ---- */
+    --accent-2:    color-mix(in oklch, var(--accent) 72%, white);   /* Sam's pie arc */
+    --accent-3:    color-mix(in oklch, var(--accent) 45%, white);   /* Jordan's pie arc */
+    --text-70:     color-mix(in srgb, var(--text) 70%, transparent);
+    --text-45:     color-mix(in srgb, var(--text) 45%, transparent);
+    --ink-70:      color-mix(in srgb, var(--ink) 70%, transparent);
+    --ink-45:      color-mix(in srgb, var(--ink) 45%, transparent);
+    --ink-25:      color-mix(in srgb, var(--ink) 25%, transparent);
+    --hairline:    color-mix(in srgb, var(--ink) 13%, transparent);
+    --ink-28:      color-mix(in srgb, var(--ink) 28%, transparent); /* device drop-shadow */
+    --ink-32:      color-mix(in srgb, var(--ink) 32%, transparent); /* card drop-shadow */
+    --ink-dot:     color-mix(in srgb, var(--ink) 4.5%, transparent); /* table dot texture */
+
+    --line:        1.25px;    /* app UI ceiling */
+    --line-device: 1.75px;    /* device chassis, excepted from the 1.5px cap */
+    --radius-card: 14px;
+    --radius-pill: 999px;
+
+    --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-press:     cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--table);
+    background-image: radial-gradient(circle, var(--ink-dot) 1px, transparent 1px);
+    background-size: 15px 15px;
+    color:var(--text);
+    font-family:"Work Sans", -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding: 40px 24px 80px;
+  }
+
+  svg{ display:block; }
+  button{ font-family:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  ul{ list-style:none; margin:0; padding:0; }
+  p{ margin:0; }
+  h1,h2,h3{ margin:0; }
+  :focus-visible{ outline: 1.5px solid var(--ink); outline-offset:2px; }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  /* ---------- page header (not part of the app) ---------- */
+  .page-head{
+    max-width: 1320px;
+    margin: 0 auto 40px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap: 24px 40px;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 20px;
+  }
+  .page-head__id{ display:flex; align-items:baseline; gap:14px; }
+  .page-head__num{
+    font-family:"IBM Plex Mono", monospace;
+    font-size: 14px;
+    border: 1.25px dashed var(--accent);
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+    transform: rotate(-3deg);
+    display:inline-block;
+  }
+  .page-head__id h1{
+    font-family:"Bitter", serif;
+    font-weight:700;
+    font-size: 30px;
+    letter-spacing: -0.01em;
+  }
+  .page-head__desc{
+    flex: 1 1 460px;
+    max-width: 64ch;
+    font-size: 14.5px;
+    line-height:1.55;
+    color:var(--text-70);
+  }
+  .page-head__desc strong{ color:var(--text); font-weight:600; }
+  .page-head__dials{
+    display:flex; gap:18px; margin:0;
+    font-family:"IBM Plex Mono", monospace;
+  }
+  .page-head__dials div{ text-align:center; min-width:78px; }
+  .page-head__dials dt{
+    font-size: 10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-45);
+  }
+  .page-head__dials dd{
+    margin:2px 0 0; font-size:18px; font-weight:600; color:var(--text);
+  }
+
+  /* ---------- stage / phone frames ---------- */
+  .stage{
+    max-width: 1320px;
+    margin: 0 auto;
+    display:flex;
+    flex-wrap:wrap;
+    gap: 48px;
+    align-items:flex-start;
+  }
+  .phone{ flex: 0 0 auto; }
+  .phone__label{
+    margin-top:14px;
+    text-align:center;
+    font-family:"IBM Plex Mono", monospace;
+    font-size: 13px;
+    letter-spacing:.03em;
+    color:var(--text-70);
+  }
+
+  .device{
+    width: 390px;
+    height: 844px;
+    border: var(--line-device) solid var(--ink);
+    border-radius: 36px;
+    background: var(--white);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    box-shadow: 0 18px 34px -18px var(--ink-28);
+    position:relative;
+  }
+
+  .statusbar{
+    flex: 0 0 47px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 0 22px;
+    font-family:"IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight:500;
+    background:var(--white);
+  }
+  .statusbar__icons{ display:flex; align-items:center; gap:6px; }
+  .statusbar svg{ stroke:var(--ink); }
+
+  .home-indicator{
+    flex: 0 0 34px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--white);
+  }
+  .home-indicator span{
+    width:134px; height:5px; border-radius:var(--radius-pill); background:var(--ink);
+    opacity:.8;
+  }
+
+  .screen{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    scrollbar-width:none;
+    background:var(--white);
+  }
+  .screen::-webkit-scrollbar{ display:none; }
+
+  /* ---------- shared: icon / pill buttons ---------- */
+  .icon-btn{
+    width:44px; height:44px;
+    display:flex; align-items:center; justify-content:center;
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-pill);
+    background:var(--white);
+    flex-shrink:0;
+    transition: transform 140ms var(--ease-press);
+  }
+  .icon-btn:active{ transform:scale(0.94); }
+  .icon-btn svg{ width:19px; height:19px; stroke:var(--ink); }
+
+  .pill-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:0 16px;
+    border-radius: var(--radius-pill);
+    font-size: 13.5px; font-weight:600;
+    transition: transform 140ms var(--ease-press);
+  }
+  .pill-btn--outline{ border: var(--line) solid var(--ink); background:var(--white); color:var(--text); }
+  .pill-btn--outline svg{ width:16px; height:16px; stroke:var(--ink); }
+  .pill-btn:active{ transform:scale(0.96); }
+
+  /* ---------- shared: the STAMP (attribution chip) ----------
+     One shape everywhere: rotated, dashed hairline outline,
+     mono uppercase, SOLID accent border + text (dashed strokes
+     can't gradient — DESIGN_SPEC.md), white ground. Never filled.
+     Scales: lg (byline / large card overlay), peek (deck hint),
+     tiny (roster / row / inline). States: byline · ghost-hint ·
+     ×N agreement. */
+  .stamp-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:"IBM Plex Mono", monospace;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color: var(--accent);
+    background: var(--white);
+    border: 1.25px dashed var(--accent);
+    border-radius: var(--radius-pill);
+    padding: 6px 13px;
+    animation: stamp-press 420ms var(--ease-out-quart) both;
+  }
+  .stamp-chip--lg{ font-size:12.5px; --stamp-rot:-4deg; }
+  .stamp-chip--peek{ font-size:12px; padding:5px 11px; opacity:.85; --stamp-rot:3deg; }
+  .stamp-chip--tiny{ font-size:11.5px; padding:3px 9px; --stamp-rot:-3deg; }
+  .stamp-chip--ghost{ border-style:dashed; opacity:.7; }
+
+  @keyframes stamp-press{
+    0%   { opacity:0; transform: scale(1.18) rotate(-8deg); }
+    70%  { opacity:1; }
+    100% { opacity:1; transform: scale(1) rotate(var(--stamp-rot, -4deg)); }
+  }
+
+  /* ---------- shared: depleting bar (gradient fill — LOCKED) ---------- */
+  .bar{ display:flex; flex-direction:column; gap:6px; }
+  .bar__meta{
+    display:flex; justify-content:space-between;
+    font-family:"IBM Plex Mono", monospace;
+    font-size: 13px;
+    color:var(--text-70);
+  }
+  .bar__meta strong{ color:var(--text); font-weight:600; }
+  .bar__track{
+    position:relative;
+    height: 9px;
+    border-radius: var(--radius-pill);
+    border: var(--line) solid var(--ink-25);
+    background: var(--white);
+    overflow:hidden;
+  }
+  .bar__fill{
+    position:absolute; inset:0;
+    width: var(--pct, 50%);
+    background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+    border-radius: var(--radius-pill);
+    transform-origin:left center;
+    animation: bar-settle 850ms var(--ease-out-quart) both;
+  }
+  @keyframes bar-settle{ from{ width:0%; } to{ width:var(--pct,50%); } }
+  .bar--row .bar__track{ height:6px; border-color:var(--ink-25); }
+  .bar--row{ gap:4px; }
+
+  /* ---------- photo hooks (orchestrator inserts <img class="ph-img">
+     as the first child — absolute, inset 0, object-fit cover) ----------
+     LOCKED: profile photos are lineless — no outline, no shadow,
+     rounded on white. */
+  .photo{
+    position:relative; overflow:hidden;
+    background: var(--white-2);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .photo svg{ width:38%; height:38%; stroke:var(--ink); stroke-width:1.25; opacity:.32; }
+  .avatar--photo{ position:relative; overflow:hidden; }
+  .ph-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* ---------- profile screen (①) ---------- */
+  .screen--profile{ padding: 14px 20px 28px; gap:18px; }
+  .profile-head{ display:flex; align-items:center; justify-content:space-between; }
+  .profile-title{ display:flex; align-items:baseline; gap:8px; margin-top:2px; }
+  .profile-title h2{
+    font-family:"Bitter", serif; font-weight:700; font-size:26px; letter-spacing:-0.01em;
+  }
+  .profile-title .age{ font-family:"Bitter", serif; font-size:19px; color:var(--text-45); font-weight:500; }
+
+  .pool{ display:flex; flex-direction:column; gap:16px; }
+
+  .pool-photo{
+    position:relative;
+    margin:0;
+    height: 296px;
+    border-radius: var(--radius-card);
+    border: var(--line) solid transparent;   /* LOCKED: lineless */
+    overflow:hidden;
+    background: var(--white-2);
+    display:flex; align-items:center; justify-content:center;
+    animation: rise 440ms var(--ease-out) both;
+  }
+  .pool-photo svg{ width:92px; height:92px; stroke:var(--ink); stroke-width:1.25; opacity:.34; }
+  .pool-photo .stamp-chip{ position:absolute; top:16px; left:16px; animation-delay: 300ms; }
+
+  .prompt-card{
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-card);
+    background: var(--white);
+    padding: 16px 18px;
+    animation: rise 440ms var(--ease-out) both;
+  }
+  .prompt-card__q{
+    font-family:"IBM Plex Mono", monospace;
+    font-size: 12.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--text-45);
+    margin-bottom:8px;
+  }
+  .prompt-card__a{
+    font-family:"Bitter", serif; font-style:italic;
+    font-size: 17px; line-height:1.45; color:var(--text);
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(9px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- avatars ---------- */
+  .avatar{
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    border: var(--line) solid var(--ink);
+    font-family:"Bitter", serif; font-weight:700; color:var(--text);
+    background: var(--white);
+    flex-shrink:0;
+  }
+  .avatar--xs{ width:28px; height:28px; font-size:11px; }
+  .avatar--sm{ width:32px; height:32px; font-size:14px; }
+  .avatar--header{ width:36px; height:36px; font-size:14px; }
+  .avatar--md{ width:56px; height:56px; font-size:20px; }
+  .avatar--lg{ width:58px; height:58px; font-size:21px; }
+
+  /* ---------- shared: swipe deck card (floating + outline — LOCKED) ---------- */
+  .deck{ position:relative; flex:1 1 auto; min-height: 366px; margin: 4px 0 2px; }
+  .card{
+    position:absolute; inset:0;
+    border-radius: var(--radius-card);
+    border: var(--line) solid var(--ink);
+    background: var(--white);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    box-shadow: 0 14px 28px -14px var(--ink-32);
+  }
+  .card--peek{
+    background:var(--white-2);
+    transform: translateY(14px) scale(0.95) rotate(-2.6deg);
+    z-index:1;
+  }
+  .card--top{
+    z-index:2;
+    transform: rotate(1deg);
+    box-shadow: 0 18px 34px -16px var(--ink-32);
+    animation: card-drop 400ms var(--ease-out) both;
+  }
+  @keyframes card-drop{
+    from{ opacity:0; transform: translateY(14px) rotate(1deg) scale(0.985); }
+    to{ opacity:1; transform: translateY(0) rotate(1deg) scale(1); }
+  }
+  .card__photo{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; background: var(--white-2); position:relative; }
+  .card__photo svg{ width:118px; height:118px; stroke:var(--ink); stroke-width:1.25; opacity:.34; }
+  .card__gesture{
+    position:absolute;
+    font-family:"IBM Plex Mono", monospace;
+    font-size: 12px; font-weight:600; letter-spacing:.06em;
+    color:var(--text-45);
+    display:flex; align-items:center; gap:4px;
+    background:var(--white); border-radius:var(--radius-pill); padding:4px 9px;
+  }
+  .card__gesture svg{ width:13px; height:13px; stroke:var(--ink-45); flex-shrink:0; }
+  .card__gesture--date{ top:14px; left:50%; transform:translateX(-50%); }
+  .card__gesture--kiss{ top:50%; right:12px; transform:translateY(-50%); }
+  .card__gesture--kiss svg{ transform:rotate(90deg); }
+  .card__gesture--pass{ top:50%; left:12px; transform:translateY(-50%); }
+  .card__gesture--pass svg{ transform:rotate(-90deg); }
+  .card__prompt{ padding: 14px 18px 6px; background:var(--white); border-top: var(--line) solid var(--hairline); }
+  .card__prompt-q{ font-family:"IBM Plex Mono", monospace; font-size:12.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-45); margin-bottom:6px; }
+  .card__prompt-a{ font-family:"Bitter", serif; font-style:italic; font-size:16.5px; line-height:1.4; }
+  .card__id{ padding: 8px 18px 16px; font-family:"Bitter", serif; font-weight:700; font-size:17px; }
+  .card--peek .stamp-chip{ position:absolute; top:14px; right:14px; }
+
+  /* ---------- shared: controls (undo·PASS·DATE·KISS·send — LOCKED order) ---------- */
+  .control-row{ display:flex; align-items:flex-start; justify-content:space-between; padding: 8px 0 14px; }
+  .control-wrap{ display:flex; flex-direction:column; align-items:center; }
+  .control{
+    position:relative; border-radius:50%;
+    border: var(--line) solid var(--ink);
+    background:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    transition: transform 160ms var(--ease-press);
+  }
+  .control:active{ transform:scale(0.93); }
+  .control svg{ stroke:var(--ink); }
+  .control--undo, .control--send{ width:44px; height:44px; }
+  .control--undo svg, .control--send svg{ width:17px; height:17px; }
+  .control--pass, .control--kiss{ width:56px; height:56px; margin-top:4px; }
+  .control--pass svg, .control--kiss svg{ width:22px; height:22px; }
+  .control--date{ width:64px; height:64px; }
+  .control--date::after{ content:""; position:absolute; inset:-7px; border-radius:50%; border: 1.25px dashed var(--ink-25); }
+  .control__badge{
+    position:absolute; top:-14px; right:-16px;
+    min-width:38px; height:19px; padding:0 6px;
+    border-radius:var(--radius-pill);
+    background:var(--white);
+    font-family:"IBM Plex Mono", monospace;
+    font-size:10px; font-weight:600; letter-spacing:.01em;
+    display:flex; align-items:center; justify-content:center;
+    white-space:nowrap;
+  }
+  .control__label{ margin-top:8px; white-space:nowrap; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--text-45); }
+
+  /* ---------- shared: tab bar (active = gradient text — LOCKED) ---------- */
+  .tab-bar{ flex: 0 0 68px; display:flex; align-items:stretch; justify-content:space-around; border-top: var(--line) solid var(--ink); background: var(--white); }
+  .tab{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--text-45); }
+  .tab svg{ width:20px; height:20px; stroke:currentColor; }
+  .tab span{ font-family:"IBM Plex Mono", monospace; font-size:12px; }
+  .tab--active{ color:var(--accent); }
+
+  /* ---------- shared: mode / view toggle (outlined, never filled — LOCKED) ---------- */
+  .mode-toggle{ align-self:flex-start; display:inline-flex; border: var(--line) solid var(--ink); border-radius: var(--radius-pill); padding:3px; gap:3px; }
+  .mode-toggle__opt{ min-height:40px; padding:0 14px; display:inline-flex; align-items:center; border-radius:var(--radius-pill); font-size:12.5px; font-weight:600; color:var(--text-45); }
+  .mode-toggle__opt--active{ border: var(--line) solid var(--ink); color:var(--text); }
+
+  .hud-section-title{ font-family:"IBM Plex Mono", monospace; font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-45); margin-top:2px; }
+  .unread-dot{ width:7px; height:7px; border-radius:50%; background:var(--ink); flex-shrink:0; }
+
+  /* ============================================================
+     ④a / ④b — MATCHES (row view + card-grid view)
+     ============================================================ */
+  .screen--matches{ padding: 14px 20px 0; gap:16px; }
+  .matches-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .matches-head h2{ font-family:"Bitter", serif; font-weight:700; font-size:24px; letter-spacing:-0.01em; }
+
+  .match-list{ display:flex; flex-direction:column; padding-bottom:16px; }
+  .match-row{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom: var(--line) solid var(--hairline); }
+  .match-row:last-child{ border-bottom:0; }
+  .match-row__body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+  .match-row__top{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .match-row__top strong{ font-family:"Bitter", serif; font-weight:700; font-size:15.5px; }
+  .match-row__time{ display:inline-flex; align-items:center; gap:5px; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--text-45); flex-shrink:0; }
+  .match-row__bottom{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .match-row__msg{ font-size:13px; color:var(--text-70); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0; }
+  .match-row__bottom .stamp-chip{ flex-shrink:0; }
+
+  .match-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:16px; }
+  .match-card{
+    display:flex; flex-direction:column; width:100%; text-align:left;
+    border: var(--line) solid var(--ink); border-radius: var(--radius-card);
+    overflow:hidden; background:var(--white);
+    box-shadow: 0 14px 28px -14px var(--ink-32);
+  }
+  .match-card__photo{ aspect-ratio: 4 / 5; width:100%; }
+  .match-card__chip{ position:absolute; top:10px; left:10px; }
+  .match-card__meta{ padding:10px 12px 12px; display:flex; align-items:baseline; gap:6px; }
+  .match-card__meta strong{ font-family:"Bitter", serif; font-weight:700; font-size:15px; }
+  .match-card__age{ font-family:"Bitter", serif; font-size:13px; color:var(--text-45); }
+
+  /* ============================================================
+     ⑤ — MATCH CHAT
+     ============================================================ */
+  .screen--chat{ padding:0; }
+  .chat-head{ display:flex; align-items:center; gap:12px; padding:14px 20px 6px; }
+  .chat-head__body{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .chat-head__body strong{ font-family:"Bitter", serif; font-weight:700; font-size:16.5px; }
+  .chat-head__context{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--text-70); }
+  .chat-head__context .stamp-chip{ font-size:10.5px; padding:2px 8px; }
+
+  .chat-thread{ display:flex; flex-direction:column; gap:14px; padding:16px 20px 20px; }
+  .bubble-wrap{ display:flex; flex-direction:column; max-width:80%; }
+  .bubble-wrap--maya{ align-self:flex-end; align-items:flex-end; }
+  .bubble-wrap--theo{ align-self:flex-start; align-items:flex-start; }
+  .bubble{ padding:11px 15px; border-radius:17px; font-size:14px; line-height:1.42; color:var(--text); }
+  .bubble--theo{ border: var(--line) solid var(--ink); background:var(--white); border-bottom-left-radius:5px; }
+  .bubble--maya{
+    border: var(--line) solid transparent; border-bottom-right-radius:5px;
+    background:linear-gradient(var(--white),var(--white)) padding-box, linear-gradient(135deg, var(--grad-a), var(--grad-b)) border-box;
+  }
+  .bubble-caption{ margin-top:5px; font-family:"IBM Plex Mono", monospace; font-size:11px; color:var(--text-45); }
+
+  .crew-msg{ display:flex; align-items:flex-start; gap:8px; max-width:88%; align-self:flex-start; }
+  .crew-msg__body{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+
+  .chat-ambient{ align-self:center; text-align:center; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--text-45); }
+
+  .bubble--stamped{ position:relative; }
+  .bubble-stamp{ position:absolute; top:-12px; right:-8px; }
+
+  .shared-card{
+    display:flex; align-items:center; gap:11px;
+    border: var(--line) solid var(--ink); border-radius: var(--radius-card);
+    padding:10px; background:var(--white); max-width:250px;
+    box-shadow: 0 8px 18px -12px var(--ink-32);
+  }
+  .shared-card__photo{ width:64px; height:64px; border-radius:14px; flex-shrink:0; }
+  .shared-card__body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .shared-card__name{ font-family:"Bitter", serif; font-weight:700; font-size:14.5px; }
+  .shared-card__prompt{ font-family:"Bitter", serif; font-style:italic; font-size:12px; line-height:1.32; color:var(--text-70); }
+  .shared-card__gestures{ display:flex; gap:7px; margin-top:3px; }
+  .shared-card__gestures button{ width:27px; height:27px; border-radius:50%; border: var(--line) solid var(--ink); display:flex; align-items:center; justify-content:center; }
+  .shared-card__gestures svg{ width:12px; height:12px; stroke:var(--ink); }
+
+  .composer{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:10px 16px 16px; border-top: var(--line) solid var(--hairline); background:var(--white); }
+  .composer__input{ flex:1; height:44px; border: var(--line) solid var(--ink); border-radius: var(--radius-pill); padding:0 16px; display:flex; align-items:center; font-size:14px; color:var(--text-45); }
+  .composer__send{ width:44px; height:44px; border-radius:50%; border: var(--line) solid var(--ink); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .composer__send svg{ width:18px; height:18px; stroke:var(--accent); }
+
+  /* ============================================================
+     ⑥ — FRIENDS' PICKS
+     ============================================================ */
+  .screen--picks{ padding:14px 20px 0; gap:16px; }
+  .picks-head{ display:flex; align-items:baseline; gap:8px; }
+  .picks-head h2{ font-family:"Bitter", serif; font-weight:700; font-size:24px; letter-spacing:-0.01em; }
+  .picks-head__count{ font-family:"IBM Plex Mono", monospace; font-size:14px; color:var(--text-45); }
+
+  .pick-stack{ position:relative; padding-bottom:34px; }
+  .pick-card{
+    position:relative; z-index:2;
+    display:flex; flex-direction:column;
+    border: var(--line) solid var(--ink); border-radius: var(--radius-card);
+    background:var(--white); overflow:hidden;
+    box-shadow: 0 14px 28px -14px var(--ink-32);
+  }
+  .pick-card__photo{ aspect-ratio: 4 / 5; width:100%; }
+  .pick-card__body{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:12px; }
+  .pick-card__name{ font-family:"Bitter", serif; font-weight:700; font-size:20px; }
+  .pick-card__prompt{ margin:0; }
+  .pick-card__opener-row{ display:flex; align-items:flex-start; gap:8px; }
+  .pick-card__opener{ flex:1; margin:0; background:var(--white-2); border-radius:10px; padding:12px 14px; font-size:13.5px; line-height:1.45; color:var(--text); }
+  .pick-card__opener strong{ font-weight:600; }
+  .pick-card__edit{ display:inline-flex; align-items:center; gap:4px; flex-shrink:0; font-family:"IBM Plex Mono", monospace; font-size:11px; color:var(--ink); padding:9px 6px; margin:-9px -2px; }
+  .pick-card__edit svg{ width:12px; height:12px; stroke:var(--ink); }
+
+  .pick-actions{ display:flex; gap:8px; }
+  .pick-actions .pill-btn{ flex:1; }
+  .pill-btn--gradient{
+    border: var(--line) solid transparent; color:var(--grad-a);
+    background:linear-gradient(var(--white),var(--white)) padding-box, linear-gradient(90deg, var(--grad-a), var(--grad-b)) border-box;
+  }
+  .pill-btn--dump{ border: var(--line) solid var(--ink-25); color:var(--text-45); background:var(--white); }
+
+  .pick-card--peek{
+    position:absolute; left:10px; right:10px; bottom:0; height:58px; z-index:1;
+    display:flex; align-items:center; gap:10px; padding:0 14px;
+    border: var(--line) solid var(--ink); border-radius: var(--radius-card);
+    background:var(--white); transform: rotate(-1.5deg) scale(0.98);
+    box-shadow: 0 10px 20px -14px var(--ink-32);
+  }
+  .pick-card--peek__name{ font-family:"Bitter", serif; font-weight:700; font-size:13.5px; flex:1; }
+
+  /* ============================================================
+     ⑦ — GROUP CHAT (the crew)
+     ============================================================ */
+  .screen--crew{ padding:0; }
+  .crew-head{ display:flex; align-items:center; gap:12px; padding:14px 20px 6px; }
+  .crew-avatars{ display:flex; flex-shrink:0; }
+  .crew-avatars .avatar{ margin-left:-11px; }
+  .crew-avatars .avatar:first-child{ margin-left:0; }
+  .crew-head__body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .crew-head__body strong{ font-family:"Bitter", serif; font-weight:700; font-size:16.5px; }
+  .crew-head__status{ font-size:12.5px; color:var(--text-45); }
+
+  /* ---------- interaction niceties (pointer devices only) ---------- */
+  @media (hover:hover) and (pointer:fine){
+    .icon-btn:hover, .pill-btn:hover, .control:hover, .match-card:hover, .composer__send:hover{
+      border-color:var(--ink);
+    }
+  }
+
+  /* ---------- reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce){
+    .stamp-chip, .pool-photo, .prompt-card, .card--top, .bar__fill{
+      animation: none !important;
+      transform:none !important;
+    }
+    .bar__fill{ width: var(--pct, 50%) !important; }
+    .stamp-chip{ transform:rotate(var(--stamp-rot,-4deg)) !important; }
+  }
+
+  /* ---------- responsive: frames never shrink, row wraps ---------- */
+  @media (max-width: 1400px){
+    .stage{ justify-content:center; }
+  }
+
+  /* ============================================================
+     GRADIENT — DESIGN_SPEC.md's locked list, applied unconditionally
+     (no data-accent-mode gate; this IS the design now):
+     bar fills · Date ring + badge (padding-box/border-box trick) ·
+     Date label / active-tab label / page-head numeral (background-
+     clip:text) · Alex's pie arc (SVG #vouchGrad) · Alex's legend dot.
+     Stamp chip stays SOLID --accent (dashed strokes can't gradient;
+     the spec keeps stamp chips out of the gradient list entirely).
+     ============================================================ */
+  .control--date{
+    border-color:transparent; color:var(--grad-a);
+    background:linear-gradient(var(--white),var(--white)) padding-box, linear-gradient(135deg, var(--grad-a), var(--grad-b)) border-box;
+  }
+  .control--date svg{ stroke:var(--grad-a); }
+  .control--date::after{ border-color:var(--grad-b); }
+  .control__badge{
+    border: 1.25px solid transparent; color:var(--grad-a);
+    background:linear-gradient(var(--white),var(--white)) padding-box, linear-gradient(90deg, var(--grad-a), var(--grad-b)) border-box;
+  }
+  .control__label--date,
+  .tab--active span,
+  .page-head__num{
+    background:linear-gradient(90deg, var(--grad-a), var(--grad-b));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .control__label--date{ margin-top:12px; }
+  .page-head__num{ border-color:var(--grad-b); }
+  .pie-ring .pie-seg--alex{ stroke:url(#vouchGrad); }
+  .dot--alex{ background:linear-gradient(135deg, var(--grad-a), var(--grad-b)); border-color:transparent; }
+
+  /* ---------- user bubbles: outline (original) vs FILLED (2026-09-20 ask) ----------
+     Filled = the accent gradient as ground, white type. Toggle lives in the
+     page header; default filled. ---------- */
+  .stage[data-bubbles="filled"] .bubble--maya{
+    background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
+    border-color: transparent;
+    color: var(--white);
+  }
+  .stage[data-bubbles="filled"] .bubble-caption{ color: var(--text-45); }
+
+  /* ---------- crew chat: one outline colour per member (2026-09-20 ask) ----------
+     Alex keeps Indigo (matches Alex's pie arc); Sam and Jordan take two
+     mid-tones from the picker family. Bubble outline + avatar ring only —
+     text stays ink, cards stay Stone. ---------- */
+  [data-member="alex"]  { --member: #645BF5; }
+  [data-member="sam"]   { --member: #2E9E86; }
+  [data-member="jordan"]{ --member: #E07A45; }
+  .crew-msg[data-member] .bubble--theo{ border-color: var(--member); }
+  .crew-msg[data-member] .avatar,
+  .crew-avatars .avatar[data-member]{ border-color: var(--member); border-width: 1.5px; }
+
+  .page-head__toggle{ display:flex; flex-direction:column; gap:6px; }
+  .page-head__toggle dt{ font-family:"IBM Plex Mono", monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-45); }
+</style>
+</head>
+<body>
+
+<!-- accent gradient — LOCKED, literal stops (DESIGN_SPEC.md: #645BF5 → #9A66F5) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="vouchGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#645BF5"/>
+      <stop offset="1" stop-color="#9A66F5"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ============ icon sprite (line art, 1.25–1.4px strokes) ============ -->
+<svg style="display:none">
+  <symbol id="i-figure" viewBox="0 0 100 100">
+    <circle cx="50" cy="36" r="16" fill="none" stroke="currentColor"/>
+    <path d="M18 88c0-20 14-32 32-32s32 12 32 32" fill="none" stroke="currentColor"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 5l-7 7 7 7"/>
+  </symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 21l3.3-.9L18.6 7.8a2 2 0 000-2.8l-1.6-1.6a2 2 0 00-2.8 0L1.9 15.7 3 21z"/>
+    <path d="M14 6.2l3.8 3.8"/>
+  </symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 13L4 9l4-4"/>
+    <path d="M4 9h10a6 6 0 010 12h-3"/>
+  </symbol>
+  <symbol id="i-pass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-kiss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20s-8-5.1-8-11.2A4.8 4.8 0 0112 6.3 4.8 4.8 0 0120 8.8C20 14.9 12 20 12 20z"/>
+  </symbol>
+  <symbol id="i-date" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l7 5.2L12 21 5 8.2 12 3z"/>
+    <path d="M5 8.2h14M12 3l-2.6 5.2M12 3l2.6 5.2"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 11l18-8-8 18-2.2-8-7.8-2z"/>
+  </symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5h16v11H9l-4 4V5z"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5" width="17" height="15" rx="2"/>
+    <path d="M3.5 9.5h17M8 3v3.4M16 3v3.4"/>
+  </symbol>
+  <symbol id="i-tab-swipe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="4" width="12" height="15" rx="2" transform="rotate(-6 12 12)"/>
+    <rect x="6" y="5" width="12" height="15" rx="2" fill="var(--white)"/>
+  </symbol>
+  <symbol id="i-tab-picks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4V8z"/>
+  </symbol>
+  <symbol id="i-tab-crew" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3.5 19c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/>
+    <circle cx="17" cy="9" r="2.4"/>
+    <path d="M15.2 13.3c2.6.3 4.3 2.4 4.3 5.7"/>
+  </symbol>
+  <symbol id="i-tab-profile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4.5 20c0-4.4 3.4-7 7.5-7s7.5 2.6 7.5 7"/>
+  </symbol>
+  <symbol id="i-signal" viewBox="0 0 20 12" fill="currentColor" stroke="none">
+    <rect x="0" y="7" width="3" height="5" rx="0.5"/>
+    <rect x="5" y="5" width="3" height="7" rx="0.5"/>
+    <rect x="10" y="3" width="3" height="9" rx="0.5"/>
+    <rect x="15" y="0" width="3" height="12" rx="0.5"/>
+  </symbol>
+  <symbol id="i-wifi" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M2 5.5a12 12 0 0116 0"/>
+    <path d="M5.2 8.8a7.5 7.5 0 019.6 0"/>
+    <path d="M8.6 12a3 3 0 012.8 0"/>
+  </symbol>
+  <symbol id="i-battery" viewBox="0 0 26 13" fill="none" stroke="currentColor" stroke-width="1.3">
+    <rect x="0.7" y="0.7" width="21" height="11.6" rx="3"/>
+    <rect x="2.5" y="2.5" width="14" height="8" rx="1.6" fill="currentColor" stroke="none"/>
+    <path d="M24 4.5v4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="page-head">
+  <div class="page-head__id">
+    <span class="page-head__num">06</span>
+    <h1>Postmark</h1>
+  </div>
+  <p class="page-head__desc">
+    Locked 2026-09-20 (<code>presto/DESIGN_SPEC.md</code>). <strong>Indigo gradient
+    accent</strong> (#645BF5 → #9A66F5), Stone lines, ink text, lineless profile
+    photos, floating outlined cards, Date dead-centre. This page extends Postmark
+    with the four screens the spec puts in progress: Matches — row and card-grid
+    views — Match chat, Friends' picks, and the crew's Group chat.
+  </p>
+  <dl class="page-head__toggle">
+    <dt>User bubbles</dt>
+    <dd class="mode-toggle" role="tablist" aria-label="User bubble style" style="margin:0">
+      <button class="mode-toggle__opt mode-toggle__opt--active" role="tab" aria-selected="true" data-bubbles="filled" id="tog-filled">Filled</button>
+      <button class="mode-toggle__opt" role="tab" aria-selected="false" data-bubbles="outline" id="tog-outline">Outline</button>
+    </dd>
+  </dl>
+  <dl class="page-head__dials">
+    <div><dt>Variance</dt><dd>5 (+1)</dd></div>
+    <div><dt>Motion</dt><dd>5</dd></div>
+    <div><dt>Density</dt><dd>4</dd></div>
+  </dl>
+</header>
+
+<main class="stage" data-bubbles="filled">
+
+  <!-- ============ ④a MATCHES — ROW VIEW ============ -->
+  <figure class="phone">
+    <div class="device">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="11"><use href="#i-signal"/></svg>
+          <svg width="16" height="12"><use href="#i-wifi"/></svg>
+          <svg width="23" height="12"><use href="#i-battery"/></svg>
+        </span>
+      </div>
+
+      <div class="screen screen--matches">
+        <div class="matches-head">
+          <h2>Matches</h2>
+          <div class="mode-toggle" role="tablist" aria-label="Matches view">
+            <button class="mode-toggle__opt mode-toggle__opt--active" role="tab" aria-selected="true">Rows</button>
+            <button class="mode-toggle__opt" role="tab" aria-selected="false">Grid</button>
+          </div>
+        </div>
+
+        <ul class="match-list">
+          <li class="match-row">
+            <span class="avatar avatar--md avatar--photo" data-photo="theo" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="match-row__body">
+              <div class="match-row__top">
+                <strong>Theo, 31</strong>
+                <span class="match-row__time"><i class="unread-dot" aria-hidden="true"></i>2h</span>
+              </div>
+              <div class="match-row__bottom">
+                <p class="match-row__msg">late trains home, crosswords in pen…</p>
+                <span class="stamp-chip stamp-chip--tiny">Alex · Kiss</span>
+              </div>
+            </div>
+          </li>
+          <li class="match-row">
+            <span class="avatar avatar--md avatar--photo" data-photo="priya" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="match-row__body">
+              <div class="match-row__top">
+                <strong>Priya, 28</strong>
+                <span class="match-row__time"><i class="unread-dot" aria-hidden="true"></i>5h</span>
+              </div>
+              <div class="match-row__bottom">
+                <p class="match-row__msg">Say hi</p>
+                <span class="stamp-chip stamp-chip--tiny">Sam +1 · Kiss · ×2</span>
+              </div>
+            </div>
+          </li>
+          <li class="match-row">
+            <span class="avatar avatar--md avatar--photo" data-photo="leo" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="match-row__body">
+              <div class="match-row__top">
+                <strong>Leo, 33</strong>
+                <span class="match-row__time">1d</span>
+              </div>
+              <div class="match-row__bottom">
+                <p class="match-row__msg">Say hi</p>
+                <span class="stamp-chip stamp-chip--tiny">Jordan · Date</span>
+              </div>
+            </div>
+          </li>
+          <li class="match-row">
+            <span class="avatar avatar--md avatar--photo" data-photo="sofia" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="match-row__body">
+              <div class="match-row__top">
+                <strong>Sofia, 27</strong>
+                <span class="match-row__time">1d</span>
+              </div>
+              <div class="match-row__bottom">
+                <p class="match-row__msg">Say hi</p>
+                <span class="stamp-chip stamp-chip--tiny">You · Kiss</span>
+              </div>
+            </div>
+          </li>
+          <li class="match-row">
+            <span class="avatar avatar--md avatar--photo" data-photo="marcus" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="match-row__body">
+              <div class="match-row__top">
+                <strong>Marcus, 34</strong>
+                <span class="match-row__time">2d</span>
+              </div>
+              <div class="match-row__bottom">
+                <p class="match-row__msg">Say hi</p>
+                <span class="stamp-chip stamp-chip--tiny">Alex · Kiss</span>
+              </div>
+            </div>
+          </li>
+          <li class="match-row">
+            <span class="avatar avatar--md avatar--photo" data-photo="amara" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="match-row__body">
+              <div class="match-row__top">
+                <strong>Amara, 29</strong>
+                <span class="match-row__time">3d</span>
+              </div>
+              <div class="match-row__bottom">
+                <p class="match-row__msg">Say hi</p>
+                <span class="stamp-chip stamp-chip--tiny">Sam · Date</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary">
+        <button class="tab"><svg><use href="#i-tab-swipe"/></svg><span>Swipe</span></button>
+        <button class="tab tab--active" aria-current="page"><svg><use href="#i-tab-picks"/></svg><span>Picks</span></button>
+        <button class="tab"><svg><use href="#i-tab-crew"/></svg><span>Crew</span></button>
+        <button class="tab"><svg><use href="#i-tab-profile"/></svg><span>Profile</span></button>
+      </nav>
+
+      <div class="home-indicator"><span></span></div>
+    </div>
+    <figcaption class="phone__label">④a Matches — Rows</figcaption>
+  </figure>
+
+  <!-- ============ ④b MATCHES — CARD GRID VIEW ============ -->
+  <figure class="phone">
+    <div class="device">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="11"><use href="#i-signal"/></svg>
+          <svg width="16" height="12"><use href="#i-wifi"/></svg>
+          <svg width="23" height="12"><use href="#i-battery"/></svg>
+        </span>
+      </div>
+
+      <div class="screen screen--matches">
+        <div class="matches-head">
+          <h2>Matches</h2>
+          <div class="mode-toggle" role="tablist" aria-label="Matches view">
+            <button class="mode-toggle__opt" role="tab" aria-selected="false">Rows</button>
+            <button class="mode-toggle__opt mode-toggle__opt--active" role="tab" aria-selected="true">Grid</button>
+          </div>
+        </div>
+
+        <div class="match-grid">
+          <button type="button" class="match-card" aria-label="Open chat with Theo, 31">
+            <div class="match-card__photo photo" data-photo="theo">
+              <svg><use href="#i-figure"/></svg>
+              <span class="stamp-chip stamp-chip--tiny match-card__chip">Alex · Kiss</span>
+            </div>
+            <div class="match-card__meta"><strong>Theo</strong><span class="match-card__age">31</span></div>
+          </button>
+          <button type="button" class="match-card" aria-label="Open chat with Priya, 28">
+            <div class="match-card__photo photo" data-photo="priya">
+              <svg><use href="#i-figure"/></svg>
+              <span class="stamp-chip stamp-chip--tiny match-card__chip">Sam +1 · Kiss · ×2</span>
+            </div>
+            <div class="match-card__meta"><strong>Priya</strong><span class="match-card__age">28</span></div>
+          </button>
+          <button type="button" class="match-card" aria-label="Open chat with Leo, 33">
+            <div class="match-card__photo photo" data-photo="leo">
+              <svg><use href="#i-figure"/></svg>
+              <span class="stamp-chip stamp-chip--tiny match-card__chip">Jordan · Date</span>
+            </div>
+            <div class="match-card__meta"><strong>Leo</strong><span class="match-card__age">33</span></div>
+          </button>
+          <button type="button" class="match-card" aria-label="Open chat with Sofia, 27">
+            <div class="match-card__photo photo" data-photo="sofia">
+              <svg><use href="#i-figure"/></svg>
+              <span class="stamp-chip stamp-chip--tiny match-card__chip">You · Kiss</span>
+            </div>
+            <div class="match-card__meta"><strong>Sofia</strong><span class="match-card__age">27</span></div>
+          </button>
+          <button type="button" class="match-card" aria-label="Open chat with Marcus, 34">
+            <div class="match-card__photo photo" data-photo="marcus">
+              <svg><use href="#i-figure"/></svg>
+              <span class="stamp-chip stamp-chip--tiny match-card__chip">Alex · Kiss</span>
+            </div>
+            <div class="match-card__meta"><strong>Marcus</strong><span class="match-card__age">34</span></div>
+          </button>
+          <button type="button" class="match-card" aria-label="Open chat with Amara, 29">
+            <div class="match-card__photo photo" data-photo="amara">
+              <svg><use href="#i-figure"/></svg>
+              <span class="stamp-chip stamp-chip--tiny match-card__chip">Sam · Date</span>
+            </div>
+            <div class="match-card__meta"><strong>Amara</strong><span class="match-card__age">29</span></div>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary">
+        <button class="tab"><svg><use href="#i-tab-swipe"/></svg><span>Swipe</span></button>
+        <button class="tab tab--active" aria-current="page"><svg><use href="#i-tab-picks"/></svg><span>Picks</span></button>
+        <button class="tab"><svg><use href="#i-tab-crew"/></svg><span>Crew</span></button>
+        <button class="tab"><svg><use href="#i-tab-profile"/></svg><span>Profile</span></button>
+      </nav>
+
+      <div class="home-indicator"><span></span></div>
+    </div>
+    <figcaption class="phone__label">④b Matches — Grid</figcaption>
+  </figure>
+
+  <!-- ============ ⑤ MATCH CHAT ============ -->
+  <figure class="phone">
+    <div class="device">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="11"><use href="#i-signal"/></svg>
+          <svg width="16" height="12"><use href="#i-wifi"/></svg>
+          <svg width="23" height="12"><use href="#i-battery"/></svg>
+        </span>
+      </div>
+
+      <div class="screen screen--chat">
+        <div class="chat-head">
+          <button class="icon-btn" aria-label="Back to matches"><svg><use href="#i-back"/></svg></button>
+          <span class="avatar avatar--header avatar--photo" data-photo="theo" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+          <div class="chat-head__body">
+            <strong>Theo, 31</strong>
+            <p class="chat-head__context">Alex found him · <span class="stamp-chip stamp-chip--tiny">Kiss</span> · on prompt 2</p>
+          </div>
+        </div>
+
+        <div class="chat-thread">
+          <div class="bubble-wrap bubble-wrap--maya">
+            <p class="bubble bubble--maya">Crosswords in pen? Bold. Sunday paper or digital?</p>
+            <span class="bubble-caption">opener · drafted by Alex</span>
+          </div>
+          <div class="bubble-wrap bubble-wrap--theo">
+            <p class="bubble bubble--theo">Paper, always. Digital doesn't smell like coffee and regret.</p>
+          </div>
+          <div class="bubble-wrap bubble-wrap--maya">
+            <p class="bubble bubble--maya">Respect. Pen is still reckless though.</p>
+          </div>
+          <div class="bubble-wrap bubble-wrap--theo">
+            <p class="bubble bubble--theo">Only on Wednesdays, the easy ones.</p>
+          </div>
+          <div class="bubble-wrap bubble-wrap--maya">
+            <p class="bubble bubble--maya">Fair. What's the earliest cold-day tradition — coat or just suffering?</p>
+          </div>
+          <div class="bubble-wrap bubble-wrap--theo">
+            <p class="bubble bubble--theo">Coat's for October. September you just suffer with dignity.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer__input">Message Theo…</div>
+        <button class="composer__send" aria-label="Send message"><svg><use href="#i-send"/></svg></button>
+      </div>
+
+      <div class="home-indicator"><span></span></div>
+    </div>
+    <figcaption class="phone__label">⑤ Match chat</figcaption>
+  </figure>
+
+  <!-- ============ ⑥ FRIENDS' PICKS ============ -->
+  <figure class="phone">
+    <div class="device">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="11"><use href="#i-signal"/></svg>
+          <svg width="16" height="12"><use href="#i-wifi"/></svg>
+          <svg width="23" height="12"><use href="#i-battery"/></svg>
+        </span>
+      </div>
+
+      <div class="screen screen--picks">
+        <div class="picks-head">
+          <h2>Your friends' picks</h2>
+          <span class="picks-head__count">· 3</span>
+        </div>
+
+        <div class="pick-stack">
+          <div class="pick-card">
+            <div class="pick-card__photo photo" data-photo="nadia"><svg><use href="#i-figure"/></svg></div>
+            <div class="pick-card__body">
+              <h3 class="pick-card__name">Nadia, 30</h3>
+              <span class="stamp-chip stamp-chip--lg">Sam +1 · Kiss · ×2</span>
+
+              <div class="prompt-card pick-card__prompt">
+                <p class="prompt-card__q">On her third prompt</p>
+                <p class="prompt-card__a">"coffee, the crossword in pen, and absolutely no phone before noon"</p>
+              </div>
+
+              <div class="pick-card__opener-row">
+                <p class="pick-card__opener"><strong>Sam wrote:</strong> "okay the crossword thing — same. what's your Sunday paper?"</p>
+                <button class="pick-card__edit" aria-label="Edit Sam's drafted opener"><svg><use href="#i-pencil"/></svg><span>Edit</span></button>
+              </div>
+
+              <div class="pick-actions">
+                <button class="pill-btn pill-btn--gradient">Send</button>
+                <button class="pill-btn pill-btn--outline">Hold</button>
+                <button class="pill-btn pill-btn--dump">Dump</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pick-card--peek" aria-hidden="true">
+            <span class="avatar avatar--sm avatar--photo" data-photo="priya"><svg><use href="#i-figure"/></svg></span>
+            <strong class="pick-card--peek__name">Priya, 28</strong>
+            <span class="stamp-chip stamp-chip--tiny">Jordan · Date</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary">
+        <button class="tab"><svg><use href="#i-tab-swipe"/></svg><span>Swipe</span></button>
+        <button class="tab tab--active" aria-current="page"><svg><use href="#i-tab-picks"/></svg><span>Picks</span></button>
+        <button class="tab"><svg><use href="#i-tab-crew"/></svg><span>Crew</span></button>
+        <button class="tab"><svg><use href="#i-tab-profile"/></svg><span>Profile</span></button>
+      </nav>
+
+      <div class="home-indicator"><span></span></div>
+    </div>
+    <figcaption class="phone__label">⑥ Friends' picks</figcaption>
+  </figure>
+
+  <!-- ============ ⑦ GROUP CHAT ============ -->
+  <figure class="phone">
+    <div class="device">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="11"><use href="#i-signal"/></svg>
+          <svg width="16" height="12"><use href="#i-wifi"/></svg>
+          <svg width="23" height="12"><use href="#i-battery"/></svg>
+        </span>
+      </div>
+
+      <div class="screen screen--crew">
+        <div class="crew-head">
+          <div class="crew-avatars" aria-hidden="true">
+            <span class="avatar avatar--header avatar--photo" data-photo="alex" data-member="alex"><svg><use href="#i-figure"/></svg></span>
+            <span class="avatar avatar--header avatar--photo" data-photo="sam" data-member="sam"><svg><use href="#i-figure"/></svg></span>
+            <span class="avatar avatar--header avatar--photo" data-photo="jordan" data-member="jordan"><svg><use href="#i-figure"/></svg></span>
+          </div>
+          <div class="crew-head__body">
+            <strong>Maya's crew</strong>
+            <span class="crew-head__status">3 online</span>
+          </div>
+        </div>
+
+        <div class="chat-thread">
+          <p class="chat-ambient">Sam kissed Nadia's third prompt · 4m</p>
+
+          <div class="crew-msg" data-member="alex">
+            <span class="avatar avatar--xs avatar--photo" data-photo="alex" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="crew-msg__body">
+              <p class="bubble bubble--theo">check him out 👀</p>
+              <div class="shared-card">
+                <div class="shared-card__photo photo" data-photo="theo"><svg><use href="#i-figure"/></svg></div>
+                <div class="shared-card__body">
+                  <strong class="shared-card__name">Theo, 31</strong>
+                  <p class="shared-card__prompt">"late trains home, crosswords in pen, the first cold day of autumn"</p>
+                  <div class="shared-card__gestures">
+                    <button aria-label="Pass on Theo"><svg><use href="#i-pass"/></svg></button>
+                    <button aria-label="Date Theo"><svg><use href="#i-date"/></svg></button>
+                    <button aria-label="Kiss Theo"><svg><use href="#i-kiss"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="crew-msg" data-member="jordan">
+            <span class="avatar avatar--xs avatar--photo" data-photo="jordan" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="crew-msg__body">
+              <p class="bubble bubble--theo">the crossword thing is a green flag</p>
+            </div>
+          </div>
+
+          <div class="bubble-wrap bubble-wrap--maya">
+            <div class="bubble bubble--maya bubble--stamped">
+              Alex, your pick actually worked
+              <span class="stamp-chip stamp-chip--tiny bubble-stamp">Match</span>
+            </div>
+          </div>
+
+          <div class="crew-msg" data-member="sam">
+            <span class="avatar avatar--xs avatar--photo" data-photo="sam" aria-hidden="true"><svg><use href="#i-figure"/></svg></span>
+            <div class="crew-msg__body">
+              <p class="bubble bubble--theo">told you</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer__input">Message the crew…</div>
+        <button class="composer__send" aria-label="Send message"><svg><use href="#i-send"/></svg></button>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary">
+        <button class="tab"><svg><use href="#i-tab-swipe"/></svg><span>Swipe</span></button>
+        <button class="tab"><svg><use href="#i-tab-picks"/></svg><span>Picks</span></button>
+        <button class="tab tab--active" aria-current="page"><svg><use href="#i-tab-crew"/></svg><span>Crew</span></button>
+        <button class="tab"><svg><use href="#i-tab-profile"/></svg><span>Profile</span></button>
+      </nav>
+
+      <div class="home-indicator"><span></span></div>
+    </div>
+    <figcaption class="phone__label">⑦ Group chat</figcaption>
+  </figure>
+
+</main>
+
+<script>
+  (function(){
+    var stage = document.querySelector('.stage');
+    var btns = document.querySelectorAll('.page-head__toggle [data-bubbles]');
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        stage.setAttribute('data-bubbles', b.getAttribute('data-bubbles'));
+        btns.forEach(function(x){
+          var on = x === b;
+          x.classList.toggle('mode-toggle__opt--active', on);
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

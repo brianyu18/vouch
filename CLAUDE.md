@@ -8,7 +8,7 @@ subset of that pool; you pick the one that becomes your real profile, or reject 
 all and build your own. Then your friends go out and swipe on your behalf —
 alongside you. Matches come back to you, and only you, to review and chat.
 
-> **Full product spec: [`docs/SPEC-v2.md`](docs/SPEC-v2.md)** (revision 9) — read it
+> **Full product spec: [`docs/SPEC-v2.md`](docs/SPEC-v2.md)** (revision 10) — read it
 > before any build work. This file is the short current-context summary.
 >
 > The v1 concept (friends author a profile, **AI consolidates** it, "roll the dice"
@@ -84,10 +84,18 @@ relationships**, with hashed contacts matching as an accelerant. See spec §9.
 
 ## Design direction
 
-Simple **line art**. Clean, restrained, fluid. Profile, images and prompts first so a
-swiper can review at a glance. **Gestures lead; buttons mirror them quietly.** All
-swiper metadata rides in one reusable attribution chip. Reference: Hinge for
-structure. Vouch uses its own palette — no borrowed colour scheme.
+**LOCKED 2026-09-20 — "Postmark".** White ground, **ink text** (#17140F), **Stone
+lines** (#7A746B, 1.25px), **one accent — Indigo in gradient form** (#645BF5 → #9A66F5)
+on bar fills, the Date ring/badge, active labels and Alex's pie arc; solid on dashed
+strokes. **Profile photos lineless; cards float with outline.** Control row
+`undo · Pass · DATE · Kiss · send`, Date centred. Bitter · Work Sans · IBM Plex Mono.
+**Crew colours** — one per member, consistent across the HUD pie, legend and group-chat
+bubble outlines/avatar rings: Alex Indigo, Sam teal #2E9E86, Jordan coral #E07A45 (next:
+Cobalt, Amber, Forest). **The user's own chat bubbles are gradient-filled with white text;**
+everyone else's are outlined. Canonical: `presto/DESIGN_SPEC.md`. Mockups:
+`presto/mockups/variant-6-picker-photos.html` (Profile · Swipe · HUD) and
+`variant-6-screens.html` (Matches · Chat · Picks · Group chat) — **all seven approved 2026-09-20.**
+Line art, gestures lead, one reusable attribution chip, Hinge for structure — all still hold.
 
 ## Tech Stack
 
@@ -125,7 +133,10 @@ vouch/
 
 ## Status
 
-Spec-only (revision 9). **No application code has been written yet.** **No open
-questions remain** — the spec is declared sufficient for an MVP. Next: design mockups
-(5 × 3 screens: profile, swipe cards, dashboard/HUD) for approval, then a UI-first
-build.
+Spec-only (revision 10). **No application code has been written yet.** GATE 1 is
+**complete** — all seven screens approved on Postmark. PLAN phase: `.devteam/state/plan.md`
+(UI shell: Expo SDK 57, expo-router, zustand mock store, RNGH + Reanimated gestures;
+8 partitions in 4 waves; Codex Astra comparison lane forks at `foundation-ok`). Next:
+/plan-review with Codex Sol → GATE 2 check-in with Brian → BUILD.
+Placeholder portraits (15, generated on Brian's ComfyUI pod, safe prompts) live in
+`presto/seeds/portraits/`.

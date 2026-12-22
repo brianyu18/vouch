@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vouch — Variant 4 · Wire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* the table — neutral off-white, not part of the direction */
+    --canvas: oklch(96.5% 0.003 75);
+    --canvas-ink: oklch(30% 0.01 240);
+
+    /* WIRE app ground — cool neutral, silver-grey-blue */
+    --ground: oklch(95% 0.010 238);
+    --surface: oklch(96.3% 0.008 238);
+
+    /* strokes — ultra-thin, hairline everywhere */
+    --line: oklch(78% 0.016 238 / 0.55);
+    --line-strong: oklch(66% 0.018 238 / 0.85);
+    --line-soft: oklch(83% 0.013 238 / 0.4);
+
+    /* ink */
+    --ink: oklch(23% 0.020 240);
+    --ink-body: oklch(35% 0.018 240);
+    --ink-meta: oklch(46% 0.017 240);
+    --ink-faint: oklch(61% 0.015 240);
+
+    /* one cool accent — steel teal */
+    --accent: oklch(51% 0.095 202);
+    --accent-strong: oklch(40% 0.09 202);
+    --accent-soft: oklch(51% 0.095 202 / 0.4);
+    --accent-faint: oklch(51% 0.095 202 / 0.16);
+    --accent-ghost: oklch(51% 0.095 202 / 0.09);
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--canvas);
+    color: var(--canvas-ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  svg.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 56px 40px 96px;
+  }
+
+  /* ---------- header ---------- */
+  .brief {
+    max-width: 640px;
+    margin-bottom: 48px;
+  }
+  .brief-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+  }
+  .variant-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink-meta);
+    border: 1px solid oklch(70% 0.02 240 / 0.5);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+  .brief h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--canvas-ink);
+  }
+  .brief-sentence {
+    font-size: 15px;
+    line-height: 1.55;
+    color: oklch(40% 0.01 240);
+    max-width: 60ch;
+    margin: 0 0 14px;
+  }
+  .dials {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: oklch(45% 0.01 240);
+  }
+  .dials b { color: var(--canvas-ink); font-weight: 600; }
+
+  /* ---------- frame row ---------- */
+  .frames {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: flex-start;
+  }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; flex: 0 0 auto; }
+  .phone-wrap figcaption {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    color: oklch(42% 0.01 240);
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 46px;
+    border: 1px solid oklch(72% 0.016 238 / 0.7);
+    background: var(--ground);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .status-bar {
+    height: 47px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 26px 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-meta);
+  }
+  .status-bar .status-icons { display: flex; gap: 5px; align-items: center; opacity: 0.7; }
+  .status-bar .status-icons svg { width: 14px; height: 10px; stroke: var(--ink-meta); }
+
+  .home-indicator {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    opacity: 0.45;
+  }
+
+  .screen {
+    position: absolute;
+    top: 47px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- shared: icon buttons ---------- */
+  svg.icn { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- shared: photo frame + attribution chip in its corner ---------- */
+  .photo-frame {
+    position: relative;
+    margin: 0;
+    border: 0.75px solid var(--line-strong);
+    border-radius: 4px;
+    overflow: visible;
+  }
+  .photo-fill {
+    width: 100%;
+    height: 100%;
+    background:
+      repeating-linear-gradient(135deg, oklch(88% 0.012 238 / 0.5) 0 1px, transparent 1px 14px),
+      var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3.5px;
+  }
+  .photo-fill svg.icn { width: 34%; height: 34%; color: oklch(72% 0.02 238); stroke-width: 1.2; }
+
+  .frame-chip {
+    position: absolute;
+    left: 10px;
+    bottom: -13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ground);
+    border: 0.75px solid var(--line-strong);
+    border-radius: 20px;
+    padding: 4px 10px 4px 4px;
+    max-width: calc(100% - 20px);
+  }
+  .frame-chip.hint { border-style: dashed; border-color: var(--accent-soft); background: var(--accent-ghost); }
+  .frame-chip .chip-avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 0.75px solid var(--line-strong);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .frame-chip .chip-avatar svg.icn { width: 60%; height: 60%; color: var(--ink-meta); stroke-width: 1.4; }
+  .frame-chip .chip-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-body);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .frame-chip .chip-tag { color: var(--accent-strong); font-weight: 500; }
+
+  /* ---------- shared: depleting bar ---------- */
+  .depleting-row { padding: 0 22px; }
+  .depleting-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+  }
+  .depleting-label .lbl { color: var(--ink-meta); }
+  .depleting-label .val { font-family: 'IBM Plex Mono', monospace; color: var(--ink); font-weight: 500; }
+  .bar-track {
+    height: 3px;
+    background: var(--line-soft);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-track.thin { height: 2px; }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: var(--fill, 0%);
+    animation: fillbar 900ms var(--ease-out) 200ms both;
+  }
+  @keyframes fillbar {
+    from { transform: scaleX(0); transform-origin: left; }
+    to { transform: scaleX(1); transform-origin: left; }
+  }
+
+  /* ---------- shared: ghost controls ---------- */
+  .ghost-control {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 0.75px solid oklch(70% 0.018 238 / 0.4);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    color: oklch(48% 0.015 238 / 0.55);
+    transition: transform 160ms var(--ease-out), border-color 160ms ease, background 160ms ease;
+    cursor: pointer;
+  }
+  .ghost-control svg.icn { width: 18px; height: 18px; }
+  .ghost-control.accent { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-ghost); }
+  .ghost-control.ring { box-shadow: 0 0 0 3px var(--accent-ghost); }
+  .ghost-control:active { transform: scale(0.93); }
+
+  .ghost-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0.75px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink-meta);
+    border-radius: 20px;
+    padding: 12px 16px;
+    min-height: 44px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+  }
+  .ghost-pill svg.icn { width: 14px; height: 14px; }
+  .ghost-pill:active { transform: scale(0.97); }
+
+  /* ---------- shared: tab bar ---------- */
+  .tabbar {
+    display: flex;
+    border-top: 0.75px solid var(--line);
+    padding: 10px 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background: var(--ground);
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-faint);
+    font-size: 10.5px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+  .tab svg.icn { width: 19px; height: 19px; stroke-width: 1.3; }
+  .tab.active { color: var(--accent-strong); }
+  .tab.active svg.icn { stroke-width: 1.6; }
+
+  /* =====================================================
+     SCREEN 1 — PROFILE
+  ===================================================== */
+  .profile-screen .scroll {
+    flex: 1;
+    overflow: hidden;
+    padding: 20px 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .identity { display: flex; align-items: baseline; gap: 6px; }
+  .identity .name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0;
+  }
+  .identity .age { font-size: 17px; color: var(--ink-meta); font-weight: 500; }
+
+  .profile-screen .photo-frame { height: 240px; margin-bottom: 13px; }
+  .profile-screen .photo-frame.hero { height: 268px; }
+
+  .prompt-block { padding: 0 2px; }
+  .prompt-q {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin: 0 0 6px;
+  }
+  .prompt-a {
+    font-size: 16px;
+    line-height: 1.42;
+    color: var(--ink-body);
+    margin: 0;
+    max-width: 34ch;
+  }
+
+  .suggest-edit { align-self: flex-start; margin-top: 4px; }
+
+  /* =====================================================
+     SCREEN 2 — SWIPE
+  ===================================================== */
+  .swipe-screen { padding-top: 6px; }
+  .swipe-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px 14px;
+  }
+  .crew-context { display: flex; align-items: center; gap: 10px; }
+  .crew-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.25px solid var(--accent);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .crew-avatar svg.icn { width: 60%; height: 60%; color: var(--ink-meta); }
+  .crew-text .crew-label { margin: 0; font-size: 10.5px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.03em; text-transform: uppercase; }
+  .crew-text .crew-name { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .mode-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--accent-strong);
+    border: 0.75px solid var(--accent-soft);
+    background: var(--accent-ghost);
+    border-radius: 5px;
+    padding: 4px 8px;
+  }
+
+  .swipe-screen .depleting-row { margin-bottom: 18px; }
+
+  .deck {
+    position: relative;
+    flex: 1;
+    margin: 0 22px 16px;
+    min-height: 0;
+  }
+  .card {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    border: 0.75px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .card-back {
+    transform: scale(0.94) translateY(14px);
+    background: var(--ground);
+    opacity: 0.9;
+  }
+  .card-front {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 18px;
+    animation: cardin 520ms var(--ease-out) both;
+  }
+  @keyframes cardin {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card-photo {
+    flex: 1;
+    border-radius: 12px;
+    border: 0.75px solid var(--line);
+    background:
+      repeating-linear-gradient(135deg, oklch(88% 0.012 238 / 0.5) 0 1px, transparent 1px 14px),
+      var(--ground);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+  .card-photo svg.icn.person-lg { width: 30%; height: 30%; color: oklch(72% 0.02 238); stroke-width: 1.2; }
+
+  .gesture-mark {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent);
+    opacity: 0.32;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    z-index: 2;
+  }
+  .gesture-mark svg.icn { width: 13px; height: 13px; stroke-width: 1.3; }
+  .mark-up { top: 10px; left: 50%; transform: translateX(-50%); flex-direction: column; }
+  .mark-left { top: 50%; left: 8px; transform: translateY(-50%); flex-direction: column-reverse; }
+  .mark-right { top: 50%; right: 8px; transform: translateY(-50%); flex-direction: column; }
+
+  .card-front .frame-chip { top: 12px; left: 12px; bottom: auto; position: absolute; }
+
+  .card-prompt { padding: 12px 4px 4px; }
+  .card-prompt .prompt-q { font-size: 10.5px; }
+  .card-prompt .prompt-a { font-size: 14.5px; max-width: none; }
+  .card-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 8px 4px 0;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 4px 22px 16px;
+  }
+
+  /* =====================================================
+     SCREEN 3 — HUD / DASHBOARD
+  ===================================================== */
+  .hud-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px 16px;
+  }
+  .hud-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+  }
+  .mode-toggle {
+    display: flex;
+    border: 0.75px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 2px;
+  }
+  .toggle-opt {
+    border: none;
+    background: transparent;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--ink-meta);
+    padding: 12px 14px;
+    min-height: 40px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .toggle-opt.active { background: var(--accent); color: var(--ground); font-weight: 500; }
+
+  .hud-scroll {
+    flex: 1;
+    overflow: hidden;
+    padding: 2px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 10px;
+  }
+
+  .ring-section {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .ring-wrap { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(0deg); }
+  .ring-track { fill: none; stroke: var(--line-soft); stroke-width: 6; }
+  .ring-seg {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: butt;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ringsweep 900ms var(--ease-out) both;
+  }
+  @keyframes ringsweep {
+    from { stroke-dashoffset: 365; }
+  }
+  /* four segments read on two redundant channels: a widened lightness ramp (not just
+     opacity) for the three same-hue crew slices, plus a distinct blueprint line-type
+     per segment (solid / dashed / dotted / dash-dot) so they separate unaided, even
+     in greyscale — Maya's own remainder additionally drops the accent hue entirely
+     for a neutral slate, keeping her visibly distinct from the crew at a glance. */
+  .seg-alex   { stroke: oklch(51% 0.095 202);   transform: rotate(-90deg);  animation-delay: 60ms; }
+  .seg-sam    { stroke: oklch(58% 0.088 202);   transform: rotate(54deg);   animation-delay: 120ms; }
+  .seg-jordan { stroke: oklch(66% 0.078 202);   transform: rotate(144deg);  animation-delay: 180ms; }
+  .seg-maya   { stroke: oklch(36% 0.016 240);   transform: rotate(198deg);  animation-delay: 240ms; }
+
+  .ring-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-value { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: var(--ink); }
+  .ring-caption { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.04em; color: var(--ink-faint); text-transform: uppercase; }
+
+  .ring-legend { display: flex; flex-direction: column; gap: 7px; }
+  .legend-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-body); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .legend-row .legend-pct { margin-left: auto; font-family: 'IBM Plex Mono', monospace; color: var(--ink-meta); }
+
+  .roster { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .roster-row { display: flex; align-items: center; gap: 10px; }
+  .roster-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 0.75px solid var(--line-strong);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .roster-avatar svg.icn { width: 58%; height: 58%; color: var(--ink-meta); }
+  .roster-name { font-size: 13px; color: var(--ink-body); width: 52px; flex-shrink: 0; }
+  .roster-bar-track { flex: 1; height: 3px; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+  .roster-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; width: var(--fill,0%); animation: fillbar 700ms var(--ease-out) 250ms both; }
+  .roster-pct { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-meta); width: 32px; text-align: right; flex-shrink: 0; }
+
+  .stat-row { display: flex; flex-direction: column; gap: 8px; }
+  .stat-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .stat-label { font-size: 13px; color: var(--ink-meta); margin: 0; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: var(--ink); margin: 0; }
+
+  .date-ticks { display: flex; gap: 4px; }
+  .tick { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); }
+  .tick.filled { background: var(--accent); }
+
+  .chat-teaser {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0.75px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: var(--ink-meta);
+    font-size: 12px;
+  }
+  .chat-teaser svg.icn { width: 15px; height: 15px; color: var(--ink-faint); flex-shrink: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill, .roster-bar-fill, .card-front, .ring-seg { animation: none !important; }
+    .bar-fill, .roster-bar-fill { transform: none; }
+    .ring-seg { stroke-dashoffset: 0; }
+  }
+
+  @media (max-width: 900px) {
+    .frames { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="icon-defs" aria-hidden="true">
+  <defs>
+    <symbol id="i-person" viewBox="0 0 24 24">
+      <circle cx="12" cy="8.2" r="3.6"/>
+      <path d="M4.6 20c0-4.2 3.3-6.6 7.4-6.6s7.4 2.4 7.4 6.6"/>
+    </symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24">
+      <path d="M7 7 3.5 10.5 7 14"/>
+      <path d="M3.5 10.5H14a6 6 0 1 1 0 12H8.5"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-kiss" viewBox="0 0 24 24">
+      <path d="M4 10.5c1.6-3 4-4.5 8-4.5s6.4 1.5 8 4.5c-1.6 1.2-4 2-8 2s-6.4-.8-8-2Z"/>
+      <path d="M6.5 13.5c1.1 2.4 2.9 4 5.5 4s4.4-1.6 5.5-4"/>
+    </symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24">
+      <path d="M7 4h10l4 5.5L12 21 3 9.5 7 4Z"/>
+      <path d="M3 9.5h18M9 4l-2.5 5.5L12 21M15 4l2.5 5.5L12 21"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="M21 3 3 10.5l7.2 2.8L13 20.5 21 3Z"/>
+      <path d="M10.2 13.3 21 3"/>
+    </symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M4 20l.9-3.9L16.6 4.4a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3L8 19.1 4 20Z"/>
+      <path d="M14.5 6.5l3 3"/>
+    </symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24">
+      <rect x="6" y="4" width="12" height="16" rx="2.2"/>
+      <path d="M6 8.5h12"/>
+    </symbol>
+    <symbol id="i-tray" viewBox="0 0 24 24">
+      <path d="M4 12h4.2l1.5 2.6h4.6L15.8 12H20"/>
+      <rect x="4" y="6" width="16" height="12" rx="2"/>
+    </symbol>
+    <symbol id="i-people" viewBox="0 0 24 24">
+      <circle cx="9" cy="8.5" r="3"/>
+      <path d="M3.6 19c0-3.3 2.4-5.3 5.4-5.3s5.4 2 5.4 5.3"/>
+      <circle cx="17.5" cy="9" r="2.2"/>
+      <path d="M15 19c.2-2.6 1.9-4.2 4-4.2 1.4 0 2.6.6 3.4 1.7"/>
+    </symbol>
+    <symbol id="i-user-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <circle cx="12" cy="10" r="2.6"/>
+      <path d="M6.6 18.4c1-2.3 3-3.4 5.4-3.4s4.4 1.1 5.4 3.4"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M4 5.5h16v10.5H9.5L5.5 19v-3H4Z"/>
+    </symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24">
+      <path d="M2 20h2v-4H2v4Zm5 0h2v-8H7v8Zm5 0h2v-12h-2v12Zm5 0h2V4h-2v16Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24">
+      <rect x="2" y="8" width="18" height="8" rx="2"/>
+      <rect x="21" y="10.5" width="1.6" height="3" fill="currentColor" stroke="none"/>
+      <rect x="4" y="10" width="12" height="4" fill="currentColor" stroke="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <header class="brief">
+    <div class="brief-eyebrow"><span class="variant-tag">VARIANT 4</span></div>
+    <h1>Wire</h1>
+    <p class="brief-sentence">A cool silver-grey wireframe that was so good they shipped it — hairline strokes throughout, the allocation pie collapsed into a segmented ring, and controls ghosted almost to nothing so the card itself, not a button row, teaches the gesture.</p>
+    <p class="dials">DIALS — VARIANCE <b>3</b> · MOTION <b>5</b> · DENSITY <b>3</b> <span style="opacity:.55">(baseline 4/5/4, variance and density nudged −1)</span></p>
+  </header>
+
+  <main class="frames">
+
+    <!-- ================= SCREEN 1 — PROFILE ================= -->
+    <figure class="phone-wrap">
+      <div class="phone">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icn" viewBox="0 0 24 24"><use href="#i-signal"/></svg>
+            <svg class="icn" viewBox="0 0 24 24"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="screen profile-screen">
+          <div class="scroll">
+            <div class="identity">
+              <h2 class="name">Maya</h2>
+              <span class="age">29</span>
+            </div>
+
+            <figure class="photo-frame hero">
+              <div class="photo-fill"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></div>
+              <figcaption class="frame-chip">
+                <span class="chip-avatar"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></span>
+                <span class="chip-text">Pitched by Alex</span>
+              </figcaption>
+            </figure>
+
+            <div class="prompt-block">
+              <p class="prompt-q">The way to my heart is</p>
+              <p class="prompt-a">a well-timed dog photo and a plan for Sunday</p>
+            </div>
+
+            <figure class="photo-frame"><div class="photo-fill"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></div></figure>
+
+            <div class="prompt-block">
+              <p class="prompt-q">I'm weirdly good at</p>
+              <p class="prompt-a">parallel parking and remembering birthdays</p>
+            </div>
+
+            <figure class="photo-frame"><div class="photo-fill"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></div></figure>
+
+            <div class="prompt-block">
+              <p class="prompt-q">Two truths and a lie</p>
+              <p class="prompt-a">I've run a marathon, I've met a president, I can't whistle</p>
+            </div>
+
+            <figure class="photo-frame"><div class="photo-fill"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></div></figure>
+
+            <button class="ghost-pill suggest-edit"><svg class="icn" viewBox="0 0 24 24"><use href="#i-edit"/></svg>Suggest an edit</button>
+          </div>
+          <nav class="tabbar">
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-cards"/></svg>Swipe</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-tray"/></svg>Picks</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-people"/></svg>Crew</span>
+            <span class="tab active"><svg class="icn" viewBox="0 0 24 24"><use href="#i-user-circle"/></svg>Profile</span>
+          </nav>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+      <figcaption>① Profile</figcaption>
+    </figure>
+
+    <!-- ================= SCREEN 2 — SWIPE ================= -->
+    <figure class="phone-wrap">
+      <div class="phone">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icn" viewBox="0 0 24 24"><use href="#i-signal"/></svg>
+            <svg class="icn" viewBox="0 0 24 24"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="screen swipe-screen">
+          <div class="swipe-header">
+            <div class="crew-context">
+              <span class="crew-avatar"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></span>
+              <div class="crew-text">
+                <p class="crew-label">Swiping for</p>
+                <p class="crew-name">Maya</p>
+              </div>
+            </div>
+            <span class="mode-badge">AS ALEX</span>
+          </div>
+
+          <div class="depleting-row">
+            <div class="depleting-label"><span class="lbl">Alex's kisses today</span><span class="val">3 of 5 left</span></div>
+            <div class="bar-track"><div class="bar-fill" style="--fill:60%"></div></div>
+          </div>
+
+          <div class="deck">
+            <div class="card card-back"></div>
+            <div class="card card-front">
+              <div class="gesture-mark mark-up"><svg class="icn" viewBox="0 0 24 24"><use href="#i-chevron-up"/></svg><span>DATE</span></div>
+              <div class="gesture-mark mark-left"><span>PASS</span><svg class="icn" viewBox="0 0 24 24"><use href="#i-chevron-left"/></svg></div>
+              <div class="gesture-mark mark-right"><svg class="icn" viewBox="0 0 24 24"><use href="#i-chevron-right"/></svg><span>KISS</span></div>
+
+              <div class="card-photo">
+                <svg class="icn person-lg" viewBox="0 0 24 24"><use href="#i-person"/></svg>
+                <figcaption class="frame-chip hint">
+                  <span class="chip-avatar"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></span>
+                  <span class="chip-text">Alex · <span class="chip-tag">Kiss</span> · prompt 2</span>
+                </figcaption>
+              </div>
+
+              <div class="card-prompt">
+                <p class="prompt-q">My simple pleasures</p>
+                <p class="prompt-a">late trains home, crosswords in pen, the first cold day of autumn</p>
+              </div>
+              <p class="card-name">Theo, 31</p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="ghost-control" aria-label="Undo last swipe"><svg class="icn" viewBox="0 0 24 24"><use href="#i-undo"/></svg></button>
+            <button class="ghost-control" aria-label="Pass"><svg class="icn" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+            <button class="ghost-control accent" aria-label="Kiss"><svg class="icn" viewBox="0 0 24 24"><use href="#i-kiss"/></svg></button>
+            <button class="ghost-control accent ring" aria-label="Date — 1 of 4 left this week"><svg class="icn" viewBox="0 0 24 24"><use href="#i-gem"/></svg></button>
+            <button class="ghost-control" aria-label="Send a message with this swipe"><svg class="icn" viewBox="0 0 24 24"><use href="#i-send"/></svg></button>
+          </div>
+
+          <nav class="tabbar">
+            <span class="tab active"><svg class="icn" viewBox="0 0 24 24"><use href="#i-cards"/></svg>Swipe</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-tray"/></svg>Picks</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-people"/></svg>Crew</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-user-circle"/></svg>Profile</span>
+          </nav>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+      <figcaption>② Swipe</figcaption>
+    </figure>
+
+    <!-- ================= SCREEN 3 — HUD ================= -->
+    <figure class="phone-wrap">
+      <div class="phone">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icn" viewBox="0 0 24 24"><use href="#i-signal"/></svg>
+            <svg class="icn" viewBox="0 0 24 24"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="screen hud-screen">
+          <div class="hud-header">
+            <p class="hud-title">Maya</p>
+            <div class="mode-toggle">
+              <button class="toggle-opt active">You</button>
+              <button class="toggle-opt">Swiping</button>
+            </div>
+          </div>
+
+          <div class="hud-scroll">
+            <div>
+              <p class="section-label">Your kisses today</p>
+              <div class="depleting-row" style="padding:0;">
+                <div class="depleting-label"><span class="lbl">Remaining</span><span class="val">62%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="--fill:62%"></div></div>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label">Allocation</p>
+              <div class="ring-section">
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 140 140">
+                    <circle class="ring-track" cx="70" cy="70" r="58"/>
+                    <!-- solid — Alex 40% -->
+                    <circle class="ring-seg seg-alex"   cx="70" cy="70" r="58" stroke-dasharray="139.8 224.6"/>
+                    <!-- dashed — Sam 25% -->
+                    <circle class="ring-seg seg-sam"    cx="70" cy="70" r="58" stroke-dasharray="8 4 8 4 8 4 8 4 8 4 8 4 8 4 1.1 279.3"/>
+                    <!-- dotted — Jordan 15% -->
+                    <circle class="ring-seg seg-jordan" cx="70" cy="70" r="58" stroke-dasharray="2 2.5 2 2.5 2 2.5 2 2.5 2 2.5 2 2.5 2 2.5 2 2.5 2 2.5 2 2.5 3.7 315.7"/>
+                    <!-- dash-dot — Maya/You 20%, own remainder, neutral hue -->
+                    <circle class="ring-seg seg-maya"   cx="70" cy="70" r="58" stroke-dasharray="9 2.5 1.5 2.5 9 2.5 1.5 2.5 9 2.5 1.5 2.5 9 2.5 1.5 2.5 4.9 297.5"/>
+                  </svg>
+                  <div class="ring-center"><span class="ring-value">100%</span><span class="ring-caption">allocated</span></div>
+                </div>
+                <div class="ring-legend">
+                  <div class="legend-row"><span class="legend-dot" style="background:oklch(51% 0.095 202)"></span>Alex<span class="legend-pct">40%</span></div>
+                  <div class="legend-row"><span class="legend-dot" style="background:oklch(58% 0.088 202)"></span>Sam<span class="legend-pct">25%</span></div>
+                  <div class="legend-row"><span class="legend-dot" style="background:oklch(66% 0.078 202)"></span>Jordan<span class="legend-pct">15%</span></div>
+                  <div class="legend-row"><span class="legend-dot" style="background:oklch(36% 0.016 240)"></span>You<span class="legend-pct">20%</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-label">Crew — remaining today</p>
+              <ul class="roster">
+                <li class="roster-row">
+                  <span class="roster-avatar"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></span>
+                  <span class="roster-name">Alex</span>
+                  <div class="roster-bar-track"><div class="roster-bar-fill" style="--fill:70%"></div></div>
+                  <span class="roster-pct">70%</span>
+                </li>
+                <li class="roster-row">
+                  <span class="roster-avatar"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></span>
+                  <span class="roster-name">Sam</span>
+                  <div class="roster-bar-track"><div class="roster-bar-fill" style="--fill:35%"></div></div>
+                  <span class="roster-pct">35%</span>
+                </li>
+                <li class="roster-row">
+                  <span class="roster-avatar"><svg class="icn" viewBox="0 0 24 24"><use href="#i-person"/></svg></span>
+                  <span class="roster-name">Jordan</span>
+                  <div class="roster-bar-track"><div class="roster-bar-fill" style="--fill:90%"></div></div>
+                  <span class="roster-pct">90%</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-top"><p class="stat-label">Your friends' picks</p><p class="stat-value">3</p></div>
+              <div class="bar-track thin"><div class="bar-fill" style="--fill:30%"></div></div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-top"><p class="stat-label">Dates this week</p><p class="stat-value">2 of 4</p></div>
+              <div class="date-ticks">
+                <span class="tick filled"></span><span class="tick filled"></span><span class="tick"></span><span class="tick"></span>
+              </div>
+            </div>
+
+            <div class="chat-teaser">
+              <svg class="icn" viewBox="0 0 24 24"><use href="#i-chat"/></svg>
+              <span>Alex shared Theo's profile — "check him out"</span>
+            </div>
+          </div>
+
+          <nav class="tabbar">
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-cards"/></svg>Swipe</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-tray"/></svg>Picks</span>
+            <span class="tab active"><svg class="icn" viewBox="0 0 24 24"><use href="#i-people"/></svg>Crew</span>
+            <span class="tab"><svg class="icn" viewBox="0 0 24 24"><use href="#i-user-circle"/></svg>Profile</span>
+          </nav>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+      <figcaption>③ Dashboard / HUD</figcaption>
+    </figure>
+
+  </main>
+</div>
+
+</body>
+</html>
