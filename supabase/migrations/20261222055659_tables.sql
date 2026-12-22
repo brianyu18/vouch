@@ -31,6 +31,8 @@ create table app.profiles (
   live_at     timestamptz,
   chosen_by   uuid references auth.users(id) on delete set null,
   paused      boolean not null default false,
+  hide_known  boolean not null default false,          -- people in my contacts and I never see each other in a deck
+  quiet       text[] not null default '{swipes}' check (quiet <@ array['chat','swipes','picks','texts','rings','holds']), -- notifications switched off
   premium_until timestamptz,
   hidden_at   timestamptz, banned_at timestamptz,      -- moderation
   phone_h     text, email_h text, ig_h text unique,
@@ -124,7 +126,7 @@ create table app.swipes (
   opener text check (char_length(opener) <= 300),
   state text not null default 'out' check (state in ('held','out','dumped','pulled')),
   payer uuid, period date, shown boolean not null default false,   -- shown: the dater voted in the open, on a card or call
-  release_at timestamptz, feed_id bigint, created_at timestamptz not null default now(),
+  release_at timestamptz, nudged boolean not null default false, feed_id bigint, created_at timestamptz not null default now(),
   unique (dater, target, by_id), check (dater <> target)
 );
 create index on app.swipes (target, dater) where state='out' and act<>'pass';

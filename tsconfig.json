@@ -1,6 +1,1 @@
-{
-  "extends": "expo/tsconfig.base",
-  "compilerOptions": {
-    "strict": true
-  }
-}
+{ "extends": "expo/tsconfig.base", "compilerOptions": { "strict": true, "paths": { "@/*": ["./src/*"] }, "types": ["jest", "node"] }, "include": ["src", "tests", ".expo/types/**/*.ts", "expo-env.d.ts"], "exclude": ["supabase", "node_modules"] }

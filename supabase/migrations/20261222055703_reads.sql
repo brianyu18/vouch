@@ -48,6 +48,13 @@ create function app.person(p_d uuid, p_t uuid, p_u uuid) returns jsonb language 
     'matched',p_u=p_d and exists (select 1 from app.matches where a=least(p_d,t.id) and b=greatest(p_d,t.id) and ended_at is null))
   from app.profiles t where t.id=p_t $$;
 
+-- "hide from my contacts": true when one of the two saved the other's number and asked not to meet people they saved
+create function app.in_contacts(p_owner uuid, p_u uuid) returns boolean language sql stable security definer set search_path='' as $$
+  select exists (select 1 from app.contact_hashes c join app.profiles o on o.id=p_u and c.h in (o.phone_h,o.email_h) where c.owner=p_owner and c.src='contacts') $$;
+create function app.hidden_from(p_a uuid, p_b uuid) returns boolean language sql stable security definer set search_path='' as $$
+  select exists (select 1 from app.profiles where id=p_a and hide_known) and app.in_contacts(p_a,p_b) or exists (select 1 from app.profiles where id=p_b and hide_known) and app.in_contacts(p_b,p_a) $$;
+create function app.blocked_list() returns jsonb language sql stable security definer set search_path='' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id',other,'name',app.name(other)) order by created_at desc),'[]') from app.blocks where who=app.me() $$;
 create function app.deck(p_dater uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare v uuid := app.me(); d app.profiles; r jsonb;
 begin
@@ -60,6 +67,7 @@ begin
       and app.wants(d.show_me,t.gender) and app.wants(t.show_me,d.gender)
       and app.age(t.birthdate) between d.lo and d.hi and app.age(d.birthdate) between t.lo and t.hi
       and coalesce(app.miles_between(d,t),0)<=least(d.miles,t.miles) and (d.circle<>'Only' or n.id is not null)
+      and not app.hidden_from(p_dater,t.id) and not (v<>p_dater and t.hide_known and app.in_contacts(t.id,v))
       and not exists (select 1 from app.crew k where k.dater=p_dater and k.swiper=t.id and k.state='active')
       and not exists (select 1 from app.blocks b where b.who in (p_dater,v) and b.other=t.id or b.who=t.id and b.other in (p_dater,v))
       and not exists (select 1 from app.swipes s where s.dater=p_dater and s.target=t.id and (s.by_id=v and s.state<>'pulled' or s.by_id=p_dater and s.act='pass'))
@@ -142,7 +150,7 @@ begin
   if p.banned_at is not null then return jsonb_build_object('me',null,'closed',true); end if;
   update app.profiles set seen_at=now() where id=v and seen_at<now()-interval '10 minutes';
   select jsonb_build_object('me',jsonb_build_object('id',v,'name',p.first_name,'age',app.age(p.birthdate),'gender',p.gender,'show_me',p.show_me,'goal',p.goal,'job',p.job,'smoking',p.smoking,'drinking',p.drinking,'drugs',p.drugs,
-      'lo',p.lo,'hi',p.hi,'miles',p.miles,'circle',p.circle,'dating',p.dating,'live',p.live_at is not null,'paused',p.paused,'hidden',p.hidden_at is not null,'placed',p.lat is not null,'photo',app.face(v),'premium',app.premium(v),
+      'lo',p.lo,'hi',p.hi,'miles',p.miles,'circle',p.circle,'dating',p.dating,'live',p.live_at is not null,'paused',p.paused,'hide_known',p.hide_known,'quiet',to_jsonb(p.quiet),'hidden',p.hidden_at is not null,'placed',p.lat is not null,'photo',app.face(v),'premium',app.premium(v),
       'chosen',p.chosen_by,'chosen_name',app.name(p.chosen_by),'ig',p.ig_h is not null,'contacts',exists(select 1 from app.contact_hashes where owner=v and src='contacts'),
       'pieces',coalesce((select jsonb_agg(app.piece_json(q) order by q.created_at) from app.pieces q where owner=v and gone_at is null),'[]'::jsonb)),
     'crews',coalesce((select jsonb_agg(jsonb_build_object('dater',c.dater,'name',app.name(c.dater),'photo',app.face(c.dater),'live',(select live_at is not null from app.profiles where id=c.dater),'pitched',exists(select 1 from app.pitches where dater=c.dater and swiper=v),
@@ -253,7 +261,7 @@ end $$;
 create function app.friends_here() returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare v uuid := app.me();
 begin
-  return jsonb_build_object('people',coalesce((select jsonb_agg(jsonb_build_object('id',o,'name',app.name(o),'photo',app.face(o),'src',s,'state',(select state from app.crew where dater=v and swiper=o))) from (select k.other o, min(k.src) s from app.knows(v) k where not app.blocked(v,k.other) and not exists (select 1 from app.profiles where id=k.other and (banned_at is not null or hidden_at is not null)) group by k.other limit 200) x),'[]'::jsonb),
+  return jsonb_build_object('people',coalesce((select jsonb_agg(jsonb_build_object('id',o,'name',app.name(o),'photo',app.face(o),'src',s,'state',(select state from app.crew where dater=v and swiper=o))) from (select k.other o, min(k.src) s from app.knows(v) k where not app.blocked(v,k.other) and (k.src='crew' or not app.hidden_from(v,k.other)) and not exists (select 1 from app.profiles where id=k.other and (banned_at is not null or hidden_at is not null)) group by k.other limit 200) x),'[]'::jsonb),
     'contacts',(select count(*) from app.links where src='contacts' and v in (a,b)),'ig',(select count(*) from app.links where src='ig' and v in (a,b)),'fb',(select count(*) from app.links where src='fb' and v in (a,b)),
     'reach',(select count(*) from app.reach(v) r where app.seen(r.id)));
 end $$;

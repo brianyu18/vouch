@@ -53,10 +53,11 @@ create function app.ping_crew(p_d uuid, p_kind text default 'crew') returns void
   select app.ping(u, p_kind, p_d::text) from (select p_d u union select swiper from app.swipers(p_d)) x $$;
 
 -- a push through Expo. nothing happens where the database can't make web calls, such as on a laptop.
-create function app.push(p_u uuid, p_title text, p_body text, p_go text default '/') returns void language plpgsql security definer set search_path='' as $$
+-- p_kind is what someone can switch off in their settings. Date plans and crew changes have no kind, so they always arrive.
+create function app.push(p_u uuid, p_title text, p_body text, p_go text default '/', p_kind text default '') returns void language plpgsql security definer set search_path='' as $$
 declare t text; r bigint;
 begin
-  if to_regnamespace('net') is null then return; end if;
+  if to_regnamespace('net') is null or exists (select 1 from app.profiles where id=p_u and p_kind=any(quiet)) then return; end if;
   for t in select token from app.push_tokens where who=p_u loop
     execute 'select net.http_post(url:=$1, body:=$2)' into r using 'https://exp.host/--/api/v2/push/send',
       jsonb_build_object('to',t,'title',p_title,'body',p_body,'sound','default','data',jsonb_build_object('go',p_go));
@@ -180,10 +181,10 @@ begin
     update app.swipes set state='dumped' where dater=s.dater and target=s.target and state='held';
     update app.feed set state='off' where dater=s.dater and target=s.target and kind='call' and state='open';
     perform app.ping(s.dater,'match',m::text);
-    perform app.push(s.dater,'Someone kissed back','Open Vouch to see who. Nothing is sent until you say so.','/picks');
+    perform app.push(s.dater,'Someone kissed back','Open Vouch to see who. Nothing is sent until you say so.','/picks','picks');
     if s.by_id<>s.dater and exists (select 1 from app.crew where dater=s.dater and swiper=s.by_id and state='active' and not mute) then
       perform app.ping(s.by_id,'results',s.dater::text);
-      perform app.push(s.by_id, app.name(s.dater)||'’s crew','Your pick worked. It’s a match.','/results');
+      perform app.push(s.by_id, app.name(s.dater)||'’s crew','Your pick worked. It’s a match.','/crew/'||s.dater||'?tab=picks','picks');
     end if;
   end loop;
   return m;
@@ -231,6 +232,8 @@ begin
   else
     if p_by<>p_d then
       v_feed := app.say(p_d,p_by,'ev',null,p_t,p_piece,jsonb_build_object('act',p_act));
+      perform app.push(u,app.name(p_d)||'’s crew',app.name(p_by)||case p_act when 'date' then ' picked a Date with ' else ' kissed ' end||app.name(p_t),case when u=p_d then '/crew' else '/crew/'||p_d end,'swipes')
+        from (select p_d u union all select swiper from app.swipers(p_d)) x where u<>p_by;
       update app.swipes set feed_id=v_feed where id=v_id;
     end if;
     update app.feed set state='sent' where dater=p_d and target=p_t and kind='call' and state='open';
@@ -273,6 +276,9 @@ declare r record; w uuid;
 begin
   for r in select id from app.swipes where state='held' and release_at<=now() order by id limit 500 loop
     begin perform app.release(r.id); exception when others then raise warning 'release %: %', r.id, sqlerrm; end;
+  end loop;
+  for r in update app.swipes set nudged=true where state='held' and not nudged and release_at between now() and now()+interval '1 hour' returning * loop
+    perform app.push(r.dater,app.name(r.by_id)||'’s pick goes out soon','You have an hour to look at it first.','/held','holds');
   end loop;
   for r in update app.plans set state='late' where state='set' and check_at<=now() returning * loop
     perform app.push(r.dater,'Home yet?','Tap to tell your crew you’re home safe.','/plan/'||r.match_id); perform app.ping(r.dater,'plan','');

@@ -32,7 +32,7 @@ begin
     goal=coalesce(p->>'goal',goal), smoking=coalesce(p->>'smoking',smoking), drinking=coalesce(p->>'drinking',drinking), drugs=coalesce(p->>'drugs',drugs),
     job=case when p?'job' then nullif(trim(p->>'job'),'') else job end, gender=coalesce(p->>'gender',gender), show_me=coalesce(p->>'show_me',show_me),
     lo=coalesce((p->>'lo')::int,lo), hi=coalesce((p->>'hi')::int,hi), miles=coalesce((p->>'miles')::int,miles), circle=coalesce(p->>'circle',circle),
-    paused=coalesce((p->>'paused')::boolean,paused), dating=dating or coalesce((p->>'dating')::boolean,false)
+    paused=coalesce((p->>'paused')::boolean,paused), hide_known=coalesce((p->>'hide_known')::boolean,hide_known), quiet=case when p?'quiet' then array(select jsonb_array_elements_text(p->'quiet')) else quiet end, dating=dating or coalesce((p->>'dating')::boolean,false)
   where id=v;
   perform app.ping_crew(v);
   return jsonb_build_object('ok',true);
@@ -341,7 +341,7 @@ begin
   if coalesce(trim(p_body),'')='' then perform app.oops('Write something first'); end if;
   if char_length(p_body)>600 or (p_sticker and char_length(p_body)>20) then perform app.oops('That’s too long'); end if;
   perform app.say(p_dater,v,case when p_sticker then 'stk' else 'msg' end,trim(p_body));
-  perform app.push(u, app.name(p_dater)||'’s crew', app.name(v)||': '||left(trim(p_body),120), case when u=p_dater then '/crew' else '/crew/'||p_dater end)
+  perform app.push(u, app.name(p_dater)||'’s crew', app.name(v)||': '||left(trim(p_body),120), case when u=p_dater then '/crew' else '/crew/'||p_dater end,'chat')
     from (select p_dater u union select swiper from app.swipers(p_dater)) x where u<>v;
   return jsonb_build_object('ok',true);
 end $$;
@@ -369,7 +369,7 @@ begin
   if exists (select 1 from app.matches where a=least(p_dater,p_target) and b=greatest(p_dater,p_target)) or app.like_from(p_dater,p_target) is not null
      or exists (select 1 from app.swipes where dater=p_dater and target=p_target and by_id=p_dater and act='pass' and v<>p_dater) then perform app.oops('That one’s already decided'); end if;
   f := app.say(p_dater,v,'call',null,p_target,null,'{}','open');
-  perform app.push(u, app.name(p_dater)||'’s crew', app.name(v)||' made a crew’s call. Kiss or pass?', case when u=p_dater then '/crew' else '/crew/'||p_dater end)
+  perform app.push(u, app.name(p_dater)||'’s crew', app.name(v)||' made a crew’s call. Kiss or pass?', case when u=p_dater then '/crew' else '/crew/'||p_dater end,'chat')
     from (select p_dater u union select swiper from app.swipers(p_dater)) x where u<>v;
   if v<>p_dater then return app.vote_call(f,true); end if;
   return jsonb_build_object('ok',true,'id',f);
@@ -485,7 +485,7 @@ begin
   update app.sides set state='open', read_id=i where match_id=p_match and who=v;
   update app.sides set state='open' where match_id=p_match and who=s.other and state in ('new','hold');
   select * into o from app.sides where match_id=p_match and who=s.other;
-  if o.state='open' then perform app.ping(s.other,'text',p_match::text); perform app.push(s.other,app.name(v),'Sent you a message','/match/'||p_match); end if;
+  if o.state='open' then perform app.ping(s.other,'text',p_match::text); perform app.push(s.other,app.name(v),'Sent you a message','/match/'||p_match,'texts'); end if;
   perform app.ping(v,'text',p_match::text);
   return jsonb_build_object('ok',true,'id',i);
 end $$;
@@ -513,6 +513,8 @@ begin
   if app.in_crew(p_other,v) then perform app.leave_crew(p_other); end if;
   return jsonb_build_object('ok',true);
 end $$;
+create function app.unblock(p_other uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+begin delete from app.blocks where who=app.me() and other=p_other; return jsonb_build_object('ok',true); end $$;
 -- a report blocks too. p_dater says whose deck it came from when a friend reports.
 create function app.report(p_other uuid, p_reason text, p_note text default null, p_dater uuid default null) returns jsonb language plpgsql security definer set search_path='' as $$
 declare v uuid := app.me(); n int;
@@ -584,7 +586,7 @@ begin
   if exists (select 1 from app.rings where match_id=p_match and state in ('asked','later','yes') and expires_at>now()) then perform app.oops('There’s already an ask waiting'); end if;
   if exists (select 1 from app.rings where match_id=p_match and from_id=v and state='no') then perform app.oops('Not right now. They can ring you.'); end if;
   insert into app.rings(match_id,from_id,to_id) values (p_match,v,s.other);
-  if (select state from app.sides where match_id=p_match and who=s.other)='open' then perform app.push(s.other,app.name(v),'Wants to ring you. 90 seconds, voice only.','/match/'||p_match); end if;
+  if (select state from app.sides where match_id=p_match and who=s.other)='open' then perform app.push(s.other,app.name(v),'Wants to ring you. 90 seconds, voice only.','/match/'||p_match,'rings'); end if;
   perform app.ping(s.other,'ring',p_match::text); perform app.ping(v,'ring',p_match::text); return jsonb_build_object('ok',true);
 end $$;
 create function app.ring_answer(p_ring uuid, p_answer text, p_at timestamptz default null) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -598,7 +600,7 @@ begin
   elsif p_answer='later' and p_at between now() and now()+interval '14 days' then update app.rings set state='later', later_at=p_at, expires_at=now()+interval '48 hours' where id=p_ring;
   elsif p_answer='no' then update app.rings set state='no' where id=p_ring;
   else perform app.oops('Pick a time in the next two weeks'); end if;
-  if p_answer<>'no' then perform app.push(case when v=r.from_id then r.to_id else r.from_id end, app.name(v), case p_answer when 'yes' then 'Said yes. Ring when you’re ready.' else 'Suggested another time to ring' end,'/match/'||r.match_id); end if;
+  if p_answer<>'no' then perform app.push(case when v=r.from_id then r.to_id else r.from_id end, app.name(v), case p_answer when 'yes' then 'Said yes. Ring when you’re ready.' else 'Suggested another time to ring' end,'/match/'||r.match_id,'rings'); end if;
   perform app.ping(r.from_id,'ring',r.match_id::text); perform app.ping(r.to_id,'ring',r.match_id::text); return jsonb_build_object('ok',true);
 end $$;
 -- both phones say they're here; the 90 seconds start when the second one arrives
@@ -616,7 +618,7 @@ begin
   elsif p_do='join' then
     update app.rings set here=array(select distinct u from unnest(here||v) u) where id=p_ring returning * into r;
     if cardinality(r.here)=2 and r.started_at is null then update app.rings set started_at=now() where id=p_ring returning * into r;
-    elsif cardinality(r.here)=1 then perform app.push(o,app.name(v)||' is ringing you','90 seconds, voice only','/call/'||p_ring); end if;
+    elsif cardinality(r.here)=1 then perform app.push(o,app.name(v)||' is ringing you','90 seconds, voice only','/call/'||p_ring,'rings'); end if;
   elsif p_do='leave' then update app.rings set here=array_remove(here,v) where id=p_ring returning * into r;
   elsif p_do='keep' then update app.rings set keep=array(select distinct u from unnest(keep||v) u) where id=p_ring returning * into r;
   end if;

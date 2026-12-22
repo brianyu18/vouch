@@ -273,6 +273,33 @@ test('blocks and reports: gone both ways, and three reports hide a profile', asy
   await q(`update app.profiles set banned_at=now() where id=$1`, [U.eli]); await no(as('eli', 'deck', { p_dater: U.noa }), /closed/); await no(as('eli', 'post', { p_dater: U.noa, p_body: 'x' }), /closed/);
 });
 
+test('settings: switched-off notifications stay off, date plans always arrive, contacts can be hidden, blocks undone', async () => {
+  const token = (who) => `ExponentPushToken[${who.padEnd(16, 'x')}]`, got = async (who) => (await q(`select body from net.sent where body->>'to'=$1 order by id`, [token(who)])).rows.map((r) => r.body);
+  await person('quinn', { phone: '14155550777' }); await person('rosa', { live: false }); await join('quinn', 'rosa'); await person('sol', { phone: '14155550778' });
+  for (const w of ['quinn', 'rosa']) await as(w, 'save_push', { p_token: token(w) });
+  await as('rosa', 'post', { p_dater: U.quinn, p_body: 'hello' }); assert.equal((await got('quinn')).length, 1);
+  await as('quinn', 'save_about', { p: { quiet: ['chat', 'swipes'] } });
+  await as('rosa', 'post', { p_dater: U.quinn, p_body: 'anyone' }); assert.equal((await got('quinn')).length, 1);
+  await as('rosa', 'swipe', { p_dater: U.quinn, p_target: U.sol, p_act: 'kiss' }); assert.equal((await got('quinn')).length, 1);
+  await as('quinn', 'save_about', { p: { quiet: [] } });
+  await as('rosa', 'swipe', { p_dater: U.quinn, p_target: U.p1, p_act: 'kiss' }); assert.match((await got('quinn')).at(-1).body, /Rosa kissed P1/);
+  await no(as('quinn', 'save_about', { p: { quiet: ['everything'] } }), /look right/);
+  // one nudge in the last hour of a hold
+  await as('quinn', 'set_member', { p_swiper: U.rosa, p_hold: true, p_hours: 12 }); await as('rosa', 'swipe', { p_dater: U.quinn, p_target: U.p3, p_act: 'kiss' });
+  await q(`update app.swipes set release_at=now()+interval '30 minutes' where state='held' and dater=$1`, [U.quinn]);
+  const n = (await got('quinn')).length; await q('select app.tick()'); await q('select app.tick()'); assert.equal((await got('quinn')).length, n + 1);
+  // quinn has sol's number and doesn't want to meet people they know
+  await as('quinn', 'sync_contacts', { p_phones: ['+1 415 555 0778'] });
+  const sees = async (a, b) => (await as(a, 'deck', { p_dater: U[a] })).some((p) => p.id === U[b]);
+  await q('update app.profiles set seen_at=now()+interval \'1 hour\' where id=any($1)', [[U.quinn, U.sol]]);
+  assert.equal(await sees('sol', 'quinn'), true); await as('quinn', 'save_about', { p: { hide_known: true } });
+  assert.equal(await sees('sol', 'quinn'), false); assert.equal(await sees('quinn', 'sol'), false); await as('quinn', 'save_about', { p: { hide_known: false } });
+  await as('quinn', 'block_person', { p_other: U.sol }); assert.deepEqual((await as('quinn', 'blocked_list')).map((b) => b.name), ['Sol']); assert.equal(await sees('sol', 'quinn'), false);
+  await as('sol', 'unblock', { p_other: U.quinn }); assert.equal(await sees('sol', 'quinn'), false, 'only the one who blocked can undo it');
+  await as('quinn', 'unblock', { p_other: U.sol }); assert.equal(await sees('sol', 'quinn'), true);
+  await as('quinn', 'save_about', { p: { paused: true } }); await as('sol', 'save_about', { p: { paused: true } });
+});
+
 test('photos: only people who may see the person', async () => {
   const see = async (w, p) => (await callSql(U[w], 'select app.can_see($1) r', [p])).r;
   await as('p15', 'add_piece', { p_kind: 'photo', p_path: `${U.p15}/hidden.jpg` });

@@ -9,7 +9,7 @@ declare n text; f record; names text[] := array[
   'new_invite','peek_invite','join_crew','invite_friend','answer_invite','friends_here','set_member','remove_member','leave_crew','set_dial','hand_date','member',
   'crew_state','older','post','read_chat','share_card','start_call','vote_call','ask_kisses','give_kisses','suggest_edit','answer_edit','react',
   'deck','see_person','swipe','undo_swipe','held_list','held_answer','results',
-  'picks','set_pick','matches_list','match_state','send','read_match','unmatch','block_person','report','share_win','likes','insights','activity',
+  'picks','set_pick','matches_list','match_state','send','read_match','unmatch','block_person','unblock','blocked_list','report','share_win','likes','insights','activity',
   'set_plan','home_safe','drop_plan','nudge','ring_ask','ring_answer','ring_here','ring_state',
   'sync_contacts','sync_instagram','disconnect','vouch_for','answer_vouch','ask_vouch','skip_vouch','my_vouches'];
 begin

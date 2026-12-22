@@ -1,0 +1,22 @@
+import type { Act, OnWhat, Web } from './types';
+export const DID: Record<Act, string> = { kiss: 'kissed', date: 'picked a Date with', pass: 'passed on' };
+export const onWhat = (o?: OnWhat | null) => (!o ? 'their profile' : o.kind === 'photo' ? 'their photo' : `“${o.q}”`);
+export const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+export const s = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+export const until = (iso?: string | null) => {
+  if (!iso) return null;
+  const h = (new Date(iso).getTime() - Date.now()) / 3600e3;
+  return h <= 0 ? 'any minute' : h < 1 ? `in ${Math.max(1, Math.round(h * 60))} minutes` : `in ${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`;
+};
+export const day = (iso: string) => { const d = new Date(iso), t = new Date(), n = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? (d.getHours() >= 17 ? 'Tonight' : 'Today') : n === 1 ? 'Tomorrow' : d.toLocaleDateString(undefined, n > 0 && n < 7 ? { weekday: 'long' } : { weekday: 'short', month: 'short', day: 'numeric' }); };
+export const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+export const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+const SRC: Record<string, string> = { contacts: 'in each other’s contacts', ig: 'follow each other on Instagram', fb: 'friends on Facebook', crew: 'on the same crew' };
+/** "You and Sam: flatmates, 1 to 3 years" */
+export function edgeWords(w: Web, me: string) {
+  const name = (id: string) => (id === me ? 'You' : w.nodes.find((n) => n.id === id)?.name || 'Someone');
+  return w.edges.map((e) => { const [a, b] = e.b === me ? [e.b, e.a] : [e.a, e.b]; return `${name(a)} and ${name(b)}: ${e.rel ? e.rel.toLowerCase() + (e.years ? `, ${e.years.toLowerCase()}` : '') : SRC[e.src]}`; });
+}
+export const srcWords = (w: Web) => list([...new Set(w.edges.map((e) => e.src))].map((x) => ({ contacts: 'phone contacts', ig: 'Instagram', fb: 'Facebook', crew: 'your crew' })[x] || x));
+export const RELS = ['Friends', 'Work', 'School', 'Family', 'Neighbors', 'Met a few times'] as const;
+export const YEARS = ['Under a year', '1 to 3 years', '4 to 9 years', '10 years or more'] as const;

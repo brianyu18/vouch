@@ -16,3 +16,8 @@ grant select, insert on realtime.messages to authenticated;
 create function realtime.topic() returns text language sql stable as $$ select nullif(current_setting('realtime.topic',true),'') $$;
 create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language plpgsql as $$
 begin perform pg_notify('rt', jsonb_build_object('topic',topic,'event',event,'payload',payload)::text); end $$;
+
+-- outgoing notifications: written down here instead of being sent
+create schema net;
+create table net.sent (id bigserial primary key, body jsonb);
+create function net.http_post(url text, body jsonb) returns bigint language sql as $$ insert into net.sent(body) values (body) returning id $$;
