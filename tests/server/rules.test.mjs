@@ -1,0 +1,302 @@
+// The rules of Vouch, checked against a real Postgres with every migration loaded.
+// Everyone here is made up.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { startDb, callAs } from '../harness/db.mjs';
+
+let db, q;
+const U = {};
+const as = (who, fn, body) => callAs(db.pool, U[who], fn, body);
+const no = async (p, re) => assert.rejects(p, (e) => { assert.match(e.message, re); return true; });
+
+async function person(k, { gender = 'Woman', show = 'Everyone', born = '1997-05-14', live = true, phone } = {}) {
+  const r = await q(`insert into auth.users(email,phone,email_confirmed_at,phone_confirmed_at) values ($1,$2,now(),case when $2::text is null then null else now() end) returning id`, [`${k}@example.test`, phone || null]);
+  U[k] = r.rows[0].id;
+  await as(k, 'save_basics', { p_name: k[0].toUpperCase() + k.slice(1), p_birthdate: born, p_gender: gender, p_show: show, p_tz: 'America/Los_Angeles', p_dating: live });
+  if (!live) return;
+  const ids = [];
+  ids.push((await as(k, 'add_piece', { p_kind: 'photo', p_path: `${U[k]}/one.jpg` })).id);
+  for (const n of [1, 2, 3]) ids.push((await as(k, 'add_piece', { p_kind: 'prompt', p_question: `Question ${n}`, p_answer: `Answer ${n} from ${k}` })).id);
+  U[k + 'P'] = ids;
+  await as(k, 'go_live', { p_ids: ids });
+}
+const join = async (dater, friend, rel = 'Friends') => as(friend, 'join_crew', { p_code: (await as(dater, 'new_invite')).code, p_rel: rel, p_years: '4 to 9 years' });
+const head = async (dater, who, seenBy = dater) => (await as(seenBy, 'crew_state', { p_dater: U[dater] })).heads.find((h) => h.id === U[who]);
+
+before(async () => {
+  db = await startDb({ port: 55441 });
+  q = (s, a) => db.pool.query(s, a);
+  await person('maya', { phone: '14155550100' });
+  for (const f of ['alex', 'sam', 'jordan']) await person(f, { live: false });
+});
+after(() => db.stop());
+
+test('nobody under 18, in either role, and the birthday can’t be changed later', async () => {
+  const r = await q(`insert into auth.users(email,email_confirmed_at) values ('kid@example.test',now()) returning id`); U.kid = r.rows[0].id;
+  const y = new Date().getFullYear();
+  await no(as('kid', 'save_basics', { p_name: 'Kid', p_birthdate: `${y - 17}-01-02` }), /18 and over/);
+  await no(as('kid', 'join_crew', { p_code: 'AAAAAAAA' }), /name and date of birth/);
+  await no(as('maya', 'save_basics', { p_name: 'Maya', p_birthdate: '1990-01-01' }), /already set/);
+});
+
+test('ten pieces at most, and only your own photos', async () => {
+  await person('poolside', {});
+  for (let i = 0; i < 6; i++) await as('poolside', 'add_piece', { p_kind: 'prompt', p_question: 'Q' + i, p_answer: 'A' });
+  await no(as('poolside', 'add_piece', { p_kind: 'prompt', p_question: 'Q', p_answer: 'A' }), /all ten/);
+  await no(as('maya', 'add_piece', { p_kind: 'photo', p_path: `${U.poolside}/one.jpg` }), /isn’t yours/);
+  await no(as('maya', 'drop_piece', { p_id: U.poolsideP[0] }), /gone/);
+  await no(as('maya', 'drop_piece', { p_id: U.mayaP[0] }), /photo up/);
+  await as('poolside', 'save_about', { p: { paused: true } });
+});
+
+test('a crew: invites work once, three at most, and Kisses come out of the dater’s day', async () => {
+  const code = (await as('maya', 'new_invite')).code;
+  await no(as('maya', 'join_crew', { p_code: code }), /your own invite/);
+  await as('alex', 'join_crew', { p_code: code.toLowerCase(), p_rel: 'Friends', p_years: '4 to 9 years' });
+  assert.equal((await as('sam', 'join_crew', { p_code: code })).ok, false);
+  await join('maya', 'sam'); await join('maya', 'jordan');
+  await no(as('maya', 'new_invite'), /full/);
+  assert.equal((await head('maya', 'maya')).kiss, 10);
+  assert.equal((await head('maya', 'alex')).kiss, 5);
+  assert.equal((await head('maya', 'alex')).date, 1);
+  await no(as('maya', 'set_dial', { p: { [U.alex]: 20, [U.sam]: 6 } }), /more than 25/);
+  await as('maya', 'set_dial', { p: { [U.alex]: 10, [U.sam]: 6, [U.jordan]: 4 } });
+  assert.equal((await head('maya', 'alex')).kiss, 5, 'today doesn’t change');
+  assert.equal((await head('maya', 'maya')).next, 5);
+});
+
+test('swipes: friends pay from their slice, the dater from anything unspent, and never past 25', async () => {
+  for (let i = 0; i < 30; i++) await person('p' + i, { gender: i % 2 ? 'Man' : 'Woman' });
+  for (let i = 0; i < 5; i++) await as('alex', 'swipe', { p_dater: U.maya, p_target: U['p' + i], p_act: 'kiss' });
+  await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p5, p_act: 'kiss' }), /out of Kisses/);
+  await as('alex', 'swipe', { p_dater: U.maya, p_target: U.p5, p_act: 'date', p_piece: U.p5P[1] });
+  await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p6, p_act: 'date' }), /Your Date is spent/);
+  await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p0, p_act: 'kiss' }), /already swiped/);
+  let r; for (let i = 6; i < 26; i++) r = await as('maya', 'swipe', { p_dater: U.maya, p_target: U['p' + i], p_act: 'kiss' });
+  assert.ok(['Sam', 'Jordan'].includes(r.paid_by));
+  await no(as('maya', 'swipe', { p_dater: U.maya, p_target: U.p26, p_act: 'kiss' }), /No Kisses left/);
+  await as('maya', 'swipe', { p_dater: U.maya, p_target: U.p26, p_act: 'pass' });
+  const u = await as('maya', 'undo_swipe', { p_dater: U.maya }); assert.equal(u.name, 'P26');
+  await as('maya', 'undo_swipe', { p_dater: U.maya });
+  await as('maya', 'swipe', { p_dater: U.maya, p_target: U.p27, p_act: 'kiss' });
+  const t = await q(`select sum(spent) s, sum(alloc) a from app.budgets where dater=$1 and kind='kiss'`, [U.maya]);
+  assert.deepEqual([+t.rows[0].s, +t.rows[0].a], [25, 25]);
+});
+
+test('what a friend can’t see: the dater’s own swipes, likes, matches and chats', async () => {
+  const s = JSON.stringify(await as('alex', 'crew_state', { p_dater: U.maya }));
+  assert.ok(!s.includes('"held"') && !s.includes('"picks"'));
+  assert.equal((await as('alex', 'crew_state', { p_dater: U.maya })).feed.filter((f) => f.kind === 'ev' && f.who === U.maya).length, 0);
+  const card = await as('alex', 'see_person', { p_dater: U.maya, p_target: U.p7 }); assert.deepEqual(card.votes, []);
+  await as('p1', 'swipe', { p_dater: U.p1, p_target: U.maya, p_act: 'kiss' });          // alex kissed p1, p1 kisses back
+  await as('p7', 'swipe', { p_dater: U.p7, p_target: U.maya, p_act: 'kiss' });          // maya's own kiss
+  assert.equal((await as('maya', 'picks')).length, 2);
+  const res = await as('alex', 'results', { p_dater: U.maya });
+  assert.equal(res.filter((x) => x.state === 'match').length, 1);
+  assert.ok(!JSON.stringify(res).includes(U.p7), 'maya’s own match never reaches alex');
+  const m = (await as('maya', 'picks')).find((x) => x.person.id === U.p1).match; U.m1 = m;
+  assert.equal((await as('maya', 'picks')).find((x) => x.person.id === U.p1).by_name, 'Alex');
+  await no(as('alex', 'match_state', { p_match: m }), /gone/);
+  await no(as('alex', 'send', { p_match: m, p_body: 'hi' }), /gone/);
+  await no(as('p3', 'crew_state', { p_dater: U.maya }), /not in this crew/);
+  await no(as('p3', 'swipe', { p_dater: U.maya, p_target: U.p20, p_act: 'kiss' }), /not in this crew/);
+});
+
+test('nothing is sent until the dater says so, and only the two can talk', async () => {
+  assert.equal((await as('p1', 'matches_list')).length, 0);
+  await as('maya', 'send', { p_match: U.m1, p_body: 'Alex insisted I message you. Hi.' });
+  assert.equal((await as('p1', 'matches_list'))[0].unread, true);
+  await as('p1', 'send', { p_match: U.m1, p_body: 'Hello back' });
+  const c = await as('maya', 'match_state', { p_match: U.m1 }); assert.deepEqual(c.texts.map((t) => t.mine), [true, false]);
+  const m7 = (await as('maya', 'picks'))[0].match; await as('maya', 'set_pick', { p_match: m7, p_state: 'dumped' });
+  await as('p7', 'send', { p_match: m7, p_body: 'You there?' });
+  assert.equal((await as('maya', 'matches_list')).length, 1, 'a dumped match stays quiet');
+});
+
+test('check picks first: held, approved, dumped, and sent on its own when time is up', async () => {
+  await person('noa', {}); for (const f of ['ana', 'eli']) await person(f, { live: false }); await join('noa', 'ana'); await join('noa', 'eli');
+  await as('noa', 'set_member', { p_swiper: U.ana, p_hold: true });
+  for (const p of ['p1', 'p2', 'p3']) await as('ana', 'swipe', { p_dater: U.noa, p_target: U[p], p_act: 'kiss', p_opener: 'Hello from Ana' });
+  await as('ana', 'swipe', { p_dater: U.noa, p_target: U.p4, p_act: 'pass' });
+  let h = await as('noa', 'held_list'); assert.equal(h.length, 3, 'passes are never held');
+  assert.equal((await as('eli', 'crew_state', { p_dater: U.noa })).feed.filter((f) => f.kind === 'ev').length, 0);
+  await as('p2', 'swipe', { p_dater: U.p2, p_target: U.noa, p_act: 'kiss' });
+  assert.equal((await as('noa', 'picks')).length, 0, 'a held Kiss can’t match');
+  await no(as('ana', 'held_answer', { p_id: h[0].id, p_yes: true }), /already went out/);
+  await as('noa', 'held_answer', { p_id: h.find((x) => x.target.id === U.p1).id, p_yes: false });
+  await as('noa', 'held_answer', { p_id: h.find((x) => x.target.id === U.p2).id, p_yes: true });
+  assert.equal((await as('noa', 'picks'))[0].opener, 'Hello from Ana');
+  await q(`update app.swipes set release_at=now()-interval '1 minute' where state='held'`); await q('select app.tick()');
+  assert.equal((await as('noa', 'held_list')).length, 0);
+  assert.deepEqual((await as('ana', 'results', { p_dater: U.noa })).map((r) => r.state).sort(), ['match', 'no', 'out']);
+  await as('noa', 'set_member', { p_swiper: U.ana, p_mute: true });
+  assert.ok(!(await as('ana', 'results', { p_dater: U.noa })).some((r) => r.state === 'match'));
+});
+
+test('crew’s call: two Kisses send one, two passes end it, the dater can stop it', async () => {
+  const before = (await q(`select coalesce(sum(spent),0)::int s from app.budgets where dater=$1 and kind='kiss'`, [U.noa])).rows[0].s;
+  await as('eli', 'start_call', { p_dater: U.noa, p_target: U.p10 });
+  let f = (await as('ana', 'crew_state', { p_dater: U.noa })).feed.at(-1); assert.equal(f.state, 'open'); assert.equal(f.need, 2);
+  await as('ana', 'vote_call', { p_feed: f.id, p_yes: true });
+  f = (await as('ana', 'crew_state', { p_dater: U.noa })).feed.find((x) => x.id === f.id); assert.equal(f.state, 'sent');
+  assert.equal((await q(`select sum(spent)::int s from app.budgets where dater=$1 and kind='kiss'`, [U.noa])).rows[0].s, before + 1);
+  await as('noa', 'start_call', { p_dater: U.noa, p_target: U.p11 }); f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1);
+  await as('ana', 'vote_call', { p_feed: f.id, p_yes: false }); assert.equal((await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1).state, 'off');
+  await as('ana', 'start_call', { p_dater: U.noa, p_target: U.p12 }); f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1);
+  await as('noa', 'vote_call', { p_feed: f.id, p_yes: false }); await no(as('eli', 'vote_call', { p_feed: f.id, p_yes: true }), /over/);
+  await no(as('eli', 'swipe', { p_dater: U.noa, p_target: U.p12, p_act: 'kiss' }), /passed on them/);
+  await as('p10', 'swipe', { p_dater: U.p10, p_target: U.noa, p_act: 'kiss' });
+  assert.ok((await as('noa', 'picks')).some((x) => x.person.id === U.p10 && x.votes.length === 2));
+});
+
+test('not my type takes the Kiss back before it lands', async () => {
+  await as('eli', 'swipe', { p_dater: U.noa, p_target: U.p13, p_act: 'kiss' });
+  const f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1);
+  await no(as('ana', 'react', { p_feed: f.id, p_more: false }), /taken back/);
+  assert.equal((await as('noa', 'react', { p_feed: f.id, p_more: false })).back, true);
+  await as('p13', 'swipe', { p_dater: U.p13, p_target: U.noa, p_act: 'kiss' });
+  assert.ok(!(await as('noa', 'picks')).some((x) => x.person.id === U.p13));
+});
+
+test('more Kisses: asked once, given from the dater’s own', async () => {
+  await as('ana', 'ask_kisses', { p_dater: U.noa }); await no(as('ana', 'ask_kisses', { p_dater: U.noa }), /already asked/);
+  const f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1), a = await head('noa', 'ana'), m = await head('noa', 'noa');
+  await no(as('eli', 'give_kisses', { p_feed: f.id, p_yes: true }), /already answered/);
+  await as('noa', 'give_kisses', { p_feed: f.id, p_yes: true });
+  assert.equal((await head('noa', 'ana')).kiss, a.kiss + 2); assert.equal((await head('noa', 'noa')).kiss, m.kiss - 2);
+});
+
+test('edits: friends suggest, the dater decides', async () => {
+  await as('eli', 'suggest_edit', { p_dater: U.noa, p_piece: U.noaP[1], p_text: 'Better words' });
+  await as('eli', 'suggest_edit', { p_dater: U.noa, p_question: 'Ask me about', p_text: 'The boat' });
+  const [e1, e2] = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.slice(-2);
+  await no(as('eli', 'answer_edit', { p_feed: e1.id, p_yes: true }), /already answered/);
+  await as('noa', 'answer_edit', { p_feed: e1.id, p_yes: true }); await as('noa', 'answer_edit', { p_feed: e2.id, p_yes: true });
+  const p = (await as('noa', 'home')).me.pieces; assert.equal(p.find((x) => x.id === U.noaP[1]).a, 'Better words'); assert.ok(p.some((x) => x.a === 'The boat' && x.pos === 5));
+});
+
+test('pitches: friends’ versions, one goes live', async () => {
+  await person('ivy', { live: false }); await as('ivy', 'save_about', { p: { dating: true } });
+  const ids = [(await as('ivy', 'add_piece', { p_kind: 'photo', p_path: `${U.ivy}/a.jpg` })).id];
+  for (let i = 0; i < 5; i++) ids.push((await as('ivy', 'add_piece', { p_kind: 'prompt', p_question: 'Q' + i, p_answer: 'A' + i })).id);
+  await join('ivy', 'eli'); await no(as('eli', 'send_pitch', { p_dater: U.ivy, p_ids: ids.slice(1, 5) }), /one photo/);
+  await no(as('eli', 'send_pitch', { p_dater: U.ivy, p_ids: [ids[0], ids[1], ids[2], U.noaP[0]] }), /four to seven/);
+  await as('eli', 'send_pitch', { p_dater: U.ivy, p_ids: [ids[0], ids[3], ids[2], ids[5]], p_note: 'Lead with this' });
+  await no(as('eli', 'swipe', { p_dater: U.ivy, p_target: U.p1, p_act: 'kiss' }), /isn’t live/);
+  assert.equal((await as('ivy', 'pitches_in'))[0].note, 'Lead with this');
+  await as('ivy', 'go_live', { p_pitch: U.eli });
+  const me = (await as('ivy', 'home')).me; assert.equal(me.chosen_name, 'Eli'); assert.deepEqual(me.pieces.filter((p) => p.pos).sort((a, b) => a.pos - b.pos).map((p) => p.id), [ids[0], ids[3], ids[2], ids[5]]);
+});
+
+test('real relationships: both sides need each other, and vouches need a real link and a yes', async () => {
+  await person('priya', { phone: '14155550111' }); await person('theo', { gender: 'Man', phone: '14155550122' });
+  await q(`update auth.users set phone='14155550133', phone_confirmed_at=now() where id=$1`, [U.sam]); await as('sam', 'save_basics', { p_name: 'Sam', p_birthdate: '1997-05-14' });
+  await as('sam', 'sync_contacts', { p_phones: ['+1 (415) 555-0111', '4155550199x'] });
+  assert.equal((await as('maya', 'see_person', { p_dater: U.maya, p_target: U.priya })).web, null, 'one side is not enough');
+  await no(as('sam', 'vouch_for', { p_subject: U.priya, p_rel: 'Friends', p_line: 'Lovely' }), /really know/);
+  await as('priya', 'sync_contacts', { p_phones: ['1-415-555-0133'] });
+  const w = (await as('maya', 'see_person', { p_dater: U.maya, p_target: U.priya })).web;
+  assert.deepEqual(w.nodes.map((n) => n.name), ['Maya', 'Sam', 'Priya']); assert.equal(w.edges[1].src, 'contacts'); assert.equal(w.can_ask, U.sam);
+  await as('maya', 'ask_vouch', { p_by: U.sam, p_subject: U.priya }); assert.equal((await as('sam', 'home')).asks[0].name, 'Priya');
+  await as('sam', 'vouch_for', { p_subject: U.priya, p_rel: 'Flatmates', p_line: 'Does the dishes', p_years: '1 to 3 years' });
+  assert.equal((await as('maya', 'see_person', { p_dater: U.maya, p_target: U.priya })).web.vouches.length, 0, 'not before Priya says yes');
+  const v = (await as('priya', 'my_vouches')).list[0]; await no(as('sam', 'answer_vouch', { p_id: v.id, p_yes: true }), /gone/); await as('priya', 'answer_vouch', { p_id: v.id, p_yes: true });
+  assert.equal((await as('maya', 'see_person', { p_dater: U.maya, p_target: U.priya })).web.vouches[0].line, 'Does the dishes');
+  assert.equal((await as('maya', 'crew_state', { p_dater: U.maya })).feed.at(-1).kind, 'vch');
+  await as('priya', 'sync_instagram', { p_handle: '@Priya.x', p_mutuals: ['theo_t', 'zz'] }); await as('theo', 'sync_instagram', { p_handle: 'theo_t', p_mutuals: ['priya.x'] });
+  assert.deepEqual((await as('maya', 'see_person', { p_dater: U.maya, p_target: U.theo })).web.nodes.map((n) => n.name), ['Maya', 'Sam', 'Priya', 'Theo']);
+  await no(as('sam', 'sync_instagram', { p_handle: 'theo_t', p_mutuals: ['priya.x'] }), /already linked/);
+  await as('maya', 'save_about', { p: { circle: 'First', miles: 100 } }); assert.equal((await as('maya', 'deck', { p_dater: U.maya }))[0].web !== null, true);
+  await as('maya', 'save_about', { p: { circle: 'Only' } }); assert.deepEqual((await as('maya', 'deck', { p_dater: U.maya })).map((x) => x.name).sort(), ['Priya', 'Theo']);
+  await as('maya', 'save_about', { p: { circle: 'First' } });
+  await as('priya', 'disconnect', { p_src: 'contacts' }); assert.equal((await as('maya', 'see_person', { p_dater: U.maya, p_target: U.theo })).web, null);
+  assert.equal((await q(`select count(*)::int n from app.contact_hashes where h ~ '^[0-9]{7,15}$'`)).rows[0].n, 0, 'numbers are never stored');
+});
+
+test('filters: age, gender, distance and pause all hold, both ways', async () => {
+  await person('kai', { gender: 'Man', show: 'Women', born: '1980-01-01' }); let d = await as('maya', 'deck', { p_dater: U.maya }); assert.ok(!d.some((x) => x.name === 'Kai'));
+  await as('maya', 'save_about', { p: { hi: 60 } }); assert.ok(!(await as('maya', 'deck', { p_dater: U.maya })).some((x) => x.name === 'Kai'), 'Kai’s range counts too');
+  await as('kai', 'save_about', { p: { lo: 25 } }); assert.ok((await as('maya', 'deck', { p_dater: U.maya })).some((x) => x.name === 'Kai'));
+  await as('maya', 'save_place', { p_lat: 37.7749, p_lng: -122.4194 }); await as('kai', 'save_place', { p_lat: 34.05, p_lng: -118.24 }); assert.ok(!(await as('maya', 'deck', { p_dater: U.maya })).some((x) => x.name === 'Kai'));
+  await as('kai', 'save_place', { p_lat: 37.8, p_lng: -122.27 }); d = await as('alex', 'deck', { p_dater: U.maya }); assert.equal(d.find((x) => x.name === 'Kai').miles, 8);
+  await as('kai', 'save_about', { p: { paused: true } }); assert.ok(!(await as('maya', 'deck', { p_dater: U.maya })).some((x) => x.name === 'Kai'));
+  await as('maya', 'save_about', { p: { show_me: 'Women' } }); assert.ok(!(await as('maya', 'deck', { p_dater: U.maya })).some((x) => x.name === 'Theo')); await as('maya', 'save_about', { p: { show_me: 'Everyone' } });
+});
+
+test('the date plan: only the friends who were told, and a nudge when it’s late', async () => {
+  const at = new Date(Date.now() + 3600e3), ck = new Date(Date.now() + 4 * 3600e3);
+  await no(as('maya', 'set_plan', { p_match: U.m1, p_at: at, p_check: ck, p_place: 'Harbor Cafe', p_told: [U.p3] }), /at least one friend/);
+  await as('maya', 'set_plan', { p_match: U.m1, p_at: at, p_check: ck, p_place: 'Harbor Cafe', p_told: [U.alex] });
+  assert.ok((await as('alex', 'crew_state', { p_dater: U.maya })).feed.some((f) => f.kind === 'plan' && f.plan.place === 'Harbor Cafe'));
+  assert.ok(!JSON.stringify(await as('sam', 'crew_state', { p_dater: U.maya })).includes('Harbor Cafe'));
+  assert.equal((await as('p1', 'match_state', { p_match: U.m1 })).plan, null);
+  await q(`update app.plans set check_at=now()-interval '1 minute'`); await q('select app.tick()');
+  assert.equal((await as('alex', 'crew_state', { p_dater: U.maya })).feed.find((f) => f.kind === 'plan').plan.state, 'late');
+  await as('alex', 'nudge', { p_dater: U.maya }); await no(as('sam', 'nudge', { p_dater: U.maya }), /Nothing to check/);
+  await as('maya', 'home_safe', { p_match: U.m1 });
+});
+
+test('Ring: one a month, only counted when they say yes, 90 seconds unless both keep going', async () => {
+  await as('maya', 'ring_ask', { p_match: U.m1 }); await no(as('p1', 'ring_ask', { p_match: U.m1 }), /already an ask/);
+  let r = (await as('p1', 'match_state', { p_match: U.m1 })).ring; assert.equal(r.mine, false); assert.equal((await as('maya', 'match_state', { p_match: U.m1 })).rings_left, 1);
+  await no(as('maya', 'ring_answer', { p_ring: r.id, p_answer: 'yes' }), /ended/); await no(as('alex', 'ring_state', { p_ring: r.id }), /over/);
+  await as('p1', 'ring_answer', { p_ring: r.id, p_answer: 'yes' }); assert.equal((await as('maya', 'match_state', { p_match: U.m1 })).rings_left, 0);
+  r = await as('maya', 'ring_here', { p_ring: r.id, p_do: 'join' }); assert.equal(r.started_at, null); r = await as('p1', 'ring_here', { p_ring: r.id, p_do: 'join' }); assert.ok(r.secs >= 89);
+  await as('maya', 'ring_here', { p_ring: r.id, p_do: 'keep' }); assert.equal((await as('p1', 'ring_here', { p_ring: r.id, p_do: 'keep' })).both_keep, true);
+  await as('p1', 'ring_here', { p_ring: r.id, p_do: 'end' }); assert.equal((await as('maya', 'match_state', { p_match: U.m1 })).texts.at(-1).mine, null);
+  await no(as('maya', 'ring_ask', { p_match: U.m1 }), /No Rings left/);
+});
+
+test('likes: free sees how many, premium sees who', async () => {
+  await as('p28', 'swipe', { p_dater: U.p28, p_target: U.maya, p_act: 'kiss' });
+  let l = await as('maya', 'likes'); assert.equal(l.n, 1); assert.equal(l.people, null); assert.ok(!JSON.stringify(l).includes(U.p28));
+  await q(`update app.profiles set premium_until=now()+interval '1 day' where id=$1`, [U.maya]); l = await as('maya', 'likes'); assert.equal(l.people[0].name, 'P28');
+  await as('maya', 'swipe', { p_dater: U.maya, p_target: U.p28, p_act: 'kiss' }); assert.equal((await as('maya', 'picks'))[0].by_name, 'Maya');
+  const g = await as('maya', 'new_invite', { p_guest: true }); await person('gus', { live: false }); await as('gus', 'join_crew', { p_code: g.code }); assert.equal((await head('maya', 'gus')).date, 0); await no(as('maya', 'new_invite', { p_guest: true }), /this month/);
+  await q(`update app.crew set ends_at=now()-interval '1 minute' where swiper=$1`, [U.gus]); await no(as('gus', 'deck', { p_dater: U.maya }), /not in this crew/); await q('select app.tick()');
+  await q(`update app.profiles set premium_until=null where id=$1`, [U.maya]);
+});
+
+test('leaving: held picks are dumped, edits withdrawn, Kisses go back, the chat closes', async () => {
+  await as('ana', 'swipe', { p_dater: U.noa, p_target: U.p20, p_act: 'kiss' }); await as('ana', 'suggest_edit', { p_dater: U.noa, p_piece: U.noaP[2], p_text: 'Mm' });
+  const all = async () => (await q(`select sum(alloc)::int a from app.budgets where dater=$1 and kind='kiss' and period=app.period($1,'kiss')`, [U.noa])).rows[0].a; const t = await all();
+  await as('noa', 'remove_member', { p_swiper: U.ana }); assert.equal(await all(), t); assert.equal((await as('noa', 'held_list')).length, 0);
+  await no(as('ana', 'crew_state', { p_dater: U.noa }), /not in this crew/); assert.deepEqual((await as('ana', 'home')).removed, ['Noa']);
+  assert.ok(!(await as('noa', 'crew_state', { p_dater: U.noa })).feed.some((f) => f.kind === 'edit' && f.state === 'open'));
+  const dt = (await q(`select sum(alloc)::int a from app.budgets where dater=$1 and kind='date'`, [U.noa])).rows[0].a; await join('noa', 'ana'); assert.equal((await q(`select sum(alloc)::int a from app.budgets where dater=$1 and kind='date'`, [U.noa])).rows[0].a, dt, 'coming back mints no Date');
+});
+
+test('blocks and reports: gone both ways, and three reports hide a profile', async () => {
+  await as('maya', 'block_person', { p_other: U.p1 }); await no(as('p1', 'send', { p_match: U.m1, p_body: 'hey' }), /gone/); await no(as('p1', 'see_person', { p_dater: U.p1, p_target: U.maya }), /not available/);
+  for (const w of ['p2', 'p3', 'p4']) await as(w, 'report', { p_other: U.p9, p_reason: 'Rude or threatening' }); assert.equal((await as('p9', 'home')).me.hidden, true);
+  await no(as('p9', 'swipe', { p_dater: U.p9, p_target: U.p10, p_act: 'kiss' }), /on hold/);
+  await q(`update app.profiles set banned_at=now() where id=$1`, [U.eli]); await no(as('eli', 'deck', { p_dater: U.noa }), /closed/); await no(as('eli', 'post', { p_dater: U.noa, p_body: 'x' }), /closed/);
+});
+
+test('photos: only people who may see the person', async () => {
+  const see = async (w, p) => (await callSql(U[w], 'select app.can_see($1) r', [p])).r;
+  await as('p15', 'add_piece', { p_kind: 'photo', p_path: `${U.p15}/hidden.jpg` });
+  assert.equal(await see('p16', `${U.p15}/one.jpg`), true); assert.equal(await see('p16', `${U.p15}/hidden.jpg`), false, 'a pool photo that isn’t on the profile'); assert.equal(await see('p15', `${U.p15}/hidden.jpg`), true);
+  await as('p15', 'block_person', { p_other: U.p16 }); assert.equal(await see('p16', `${U.p15}/one.jpg`), false); assert.equal(await see('p16', 'nonsense'), false);
+});
+async function callSql(uid, sql, a) { const c = await db.pool.connect(); try { await c.query('begin'); await c.query('set local role authenticated'); await c.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: uid })]); return (await c.query(sql, a)).rows[0]; } finally { await c.query('rollback'); c.release(); } }
+
+test('the front door: no tables, no helpers, nothing at all without signing in', async () => {
+  for (const s of ['select * from app.profiles', 'select * from app.messages', 'select * from app.secrets', `select app.record_swipe('${U.maya}','${U.maya}','${U.p1}','kiss')`, `select app.tick()`, `select app.hash('x')`, `update app.profiles set premium_until=now()`]) await assert.rejects(callSql(U.p2, s), /permission denied/, s);
+  const fns = (await q(`select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where nspname='public'`)).rows.map((r) => r.proname); assert.ok(fns.length > 60);
+  for (const f of fns) assert.equal((await q(`select has_function_privilege('anon',p.oid,'execute') x from pg_proc p join pg_namespace n on n.oid=p.pronamespace where nspname='public' and proname=$1`, [f])).rows[0].x, false, f);
+  const loose = await q(`select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where nspname='app' and has_function_privilege('authenticated',p.oid,'execute') and proname not in ('can_see','can_hear') and proname not in (select proname from pg_proc p2 join pg_namespace n2 on n2.oid=p2.pronamespace where n2.nspname='public')`); assert.deepEqual(loose.rows, []);
+  assert.deepEqual((await q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where nspname='app' and relkind='r' and not relrowsecurity`)).rows, []);
+  assert.deepEqual((await q(`select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where nspname='app' and prosecdef and not coalesce(proconfig::text,'') like '%search_path%'`)).rows, []);
+});
+
+test('deleting an account takes everything with it', async () => {
+  await as('sam', 'delete_me'); assert.equal((await q(`select count(*)::int n from app.profiles where id=$1`, [U.sam])).rows[0].n, 0); assert.ok(!(await as('maya', 'crew_state', { p_dater: U.maya })).heads.some((h) => h.id === U.sam));
+  await as('maya', 'delete_me'); assert.equal((await q(`select count(*)::int n from app.messages m join app.matches x on x.id=m.match_id where $1 in (a,b)`, [U.maya])).rows[0].n, 0);
+});
+
+test('two people kissing at the same moment always match, once', async () => {
+  for (let i = 0; i < 8; i++) { await person('x' + i, {}); await person('y' + i, {}); }
+  await Promise.all(Array.from({ length: 8 }, (_, i) => [as('x' + i, 'swipe', { p_dater: U['x' + i], p_target: U['y' + i], p_act: 'kiss' }), as('y' + i, 'swipe', { p_dater: U['y' + i], p_target: U['x' + i], p_act: 'kiss' })]).flat());
+  for (let i = 0; i < 8; i++) assert.equal((await as('x' + i, 'picks')).length, 1);
+});
