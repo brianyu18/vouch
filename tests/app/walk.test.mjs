@@ -107,7 +107,7 @@ step('a Ring: asked, answered, 90 seconds, and longer only when both say so', as
 });
 step('dividing the Kisses, handing over a Date, checking picks first', async () => {
   const m = P.maya, a = P.alex;
-  await m.tap('Back'); if (!m.can('Dashboard')) await m.tap(/^Crew/); await m.tap('Dashboard'); await m.see('Kiss jar'); await m.tap('Kiss jar. Divide them'); await m.see('Drag a handle');
+  await m.tap('Back'); if (!m.can('Dashboard')) await m.tap(/^Crew/); await m.tap('Dashboard'); await m.see('Kiss jar'); await m.tap('Crew chat'); await m.see('Message the crew'); await m.tap('Dashboard'); await m.tap('Kiss jar. Divide them'); await m.see('Drag a handle');
   await m.tap('More for Alex'); await m.tap('More for Alex'); await m.tap('Start tomorrow'); await m.see('Saved. It starts'); assert.equal((await api('maya', 'crew_state', { p_dater: U.maya })).heads.find((h) => h.id === U.alex).next, 7);
   await m.tap('Alex'); await m.see('Check picks before they go out'); await m.tap('Check picks first'); await m.see('If you don’t answer');
   await a.tap('Swipe'); await a.see('Full profile'); const who = top(a); await a.tap(/^Date, 1 left/); await a.see('Maya checks this one first');

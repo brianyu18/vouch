@@ -1,7 +1,5 @@
-# Supabase
+# The Vouch server
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+`migrations` holds everything, in order: tables, rules, what people can do, what they can read, and the list of calls a phone may make. `functions/call-relay` opens the private line for Ring calls. `templates` has the sign-in email. `config.jsonc` has the settings to match in the dashboard.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
-
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Setting it up is in [docs/LAUNCH.md](../docs/LAUNCH.md). Testing it needs no account: `npm test`.

@@ -1,0 +1,65 @@
+# Getting Vouch to people
+
+Steps marked **you** need an account, a payment or an agreement in your name.
+
+## 1. The server
+
+1. **you** Make a new Supabase organization for Vouch on the Pro plan, then a project in it, in the region closest to your first users.
+2. Load the server: `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy call-relay`. Commands run in order from `supabase/migrations`, and nothing in them touches any other project.
+3. Match the sign-in settings to `supabase/config.jsonc`. In the dashboard, under Authentication:
+   - Confirm email is **on**. Without it, someone could claim another person's address.
+   - Email code: 6 digits, 10 minutes.
+   - The "Confirm signup" and "Magic link" emails both use `supabase/templates/code.html`.
+   - Redirect addresses: `vouch://` and `vouch://**`.
+4. Under Realtime settings, turn **off** "Allow public access", so only signed-in people reach their own channel.
+5. Turn on the database extensions `pg_cron` and `pg_net` if the first push says they were missing, then push again.
+6. Copy `.env.example` to `.env` and fill in the address and the publishable key.
+7. Run the security and performance advisors in the dashboard.
+
+## 2. Sign-in codes
+
+Supabase's built-in email only reaches people on your own Supabase team. Before anyone else can sign in:
+
+- **you** Connect an email sender (Resend, Postmark and others) under Authentication, SMTP. You need a domain.
+- Optional, **you**: a text message provider for phone codes, then add `phone` to `EXPO_PUBLIC_SIGN_IN`. Each text costs money. Contacts matching works best with verified phone numbers, because friends save numbers more often than emails.
+- Optional: Google, Apple and Facebook sign-in. Apple asks apps that offer Google or Facebook to offer Sign in with Apple as well.
+
+## 3. The app
+
+1. **you** Make an Expo account, then run `npx eas init`. It writes a project id into `app.json`, and notifications need that id.
+2. **you** Join the Apple Developer Program and Google Play. Decide on the final app id first: `app.json` says `app.vouch.crew`, and it can't change after release.
+3. `npx eas build` makes the installable app. Add the Apple push key and the Firebase key when it asks.
+4. Test on real phones before anyone else gets it: photos, contacts, location, notifications and a Ring between two phones.
+
+## 4. Ring calls
+
+Calls stay switched off until they have a relay, because without one each phone would learn the other's network address.
+
+1. **you** Make a TURN key in Cloudflare Realtime.
+2. `npx supabase secrets set CALL_KEY_ID=... CALL_KEY_TOKEN=...`
+3. Set `EXPO_PUBLIC_CALLS=on` and rebuild.
+
+## 5. Not in the app yet
+
+- **Buying premium and packs.** The page shows what each plan includes and says it isn't on sale. It needs store products and prices. Until then: `update app.profiles set premium_until = now() + interval '30 days' where id = '...'`.
+- **Facebook friends.** Meta has to approve the permission, and it only ever shows friends who use Vouch too.
+- **Privacy policy, terms and support address.** Both stores ask for them, and so do people. They need a lawyer's eye, because Vouch handles contacts and dating.
+- **Photo checks.** Reports hide a profile, but nothing looks at photos before they go up. Apple and Google both expect some form of moderation in a dating app.
+- **Age checks.** People give a date of birth and can't change it later. Some US states ask app stores to pass on an age signal, and the app doesn't read it yet.
+
+## Looking after it
+
+Three people reporting someone hides that person, and two are enough for "Under 18". Someone has to look at those. In the SQL editor:
+
+```sql
+-- waiting reports, newest first
+select r.created_at, r.reason, r.note, r.about, p.first_name, p.hidden_at from app.reports r join app.profiles p on p.id = r.about where r.handled_at is null order by r.created_at desc limit 50;
+-- you looked at it
+update app.reports set handled_at = now() where about = '...';
+-- it was a mistake: show them again
+update app.profiles set hidden_at = null where id = '...';
+-- close the account
+update app.profiles set banned_at = now() where id = '...';
+```
+
+Set a spending cap in Supabase, and a billing alert with every other company you add.

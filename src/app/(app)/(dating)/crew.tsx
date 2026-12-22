@@ -16,7 +16,7 @@ export default function MyCrew() {
   if (!c) return <Scr><Load /></Scr>;
   if (c.heads.length < 2 && !c.feed.length) return <Solo c={c} />;
   const seg = <Seg all={[['chat', 'Chat'], ['dash', 'Dashboard']]} v={tab} set={setTab} />;
-  if (tab === 'dash') return <Dash c={c} name={me.name} seg={seg} />;
+  if (tab === 'dash') return <Dash c={c} name={me.name} seg={seg} chat={() => setTab('chat')} />;
   return (
     <Scr scroll={false}>
       <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 9, borderBottomWidth: 1.25, borderBottomColor: C.hair }}>
@@ -34,7 +34,7 @@ export default function MyCrew() {
 const pin = { flex: 1, minHeight: 44, borderWidth: 1.25, borderColor: C.ink, borderRadius: 12, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 8, backgroundColor: '#fff' };
 const tile = { borderRadius: 5, padding: 14, ...shadow };
 
-function Dash({ c, name, seg }: { c: Crew; name: string; seg: React.ReactNode }) {
+function Dash({ c, name, seg, chat }: { c: Crew; name: string; seg: React.ReactNode; chat: () => void }) {
   const { data: picks } = useServer<Side[]>('picks'), { data: held } = useServer<any[]>('held_list'), { data: likes } = useServer<{ n: number; people: any[] | null }>('likes'), sheet = useSheet();
   const friends = c.heads.filter((h) => h.id !== c.dater), dates = c.heads.reduce((a, h) => a + h.date, 0), n = picks?.length || 0, last = [...c.feed].reverse().find((f) => f.kind === 'msg' && f.who !== c.dater), plans = c.feed.filter((f) => f.kind === 'plan' && f.plan && f.plan.state !== 'home'), hearts = Math.max(dates, c.heads.filter((h) => !h.guest).length);
   const open = c.max - friends.filter((h) => !h.guest).length;
@@ -53,7 +53,7 @@ function Dash({ c, name, seg }: { c: Crew; name: string; seg: React.ReactNode })
       </View>
       {!!friends.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5, rowGap: 14, paddingTop: 8 }}>{friends.map((h: Head, i) => <View key={h.id} style={{ width: '33.33%', paddingHorizontal: 5 }}><Pola path={h.photo} w="100%" r={[-2.5, 1.5, -1][i % 3]} tape={colorOf(h.color)} label={h.name} onPress={() => router.push(`/friend/${h.id}`)} cap={<View style={{ alignItems: 'center' }}><T w={700} z={17} numberOfLines={1}>{h.name}</T><Small z={13}>{h.guest ? 'Guest' : c.premium ? 'No limit' : `${h.kiss} of ${h.all ?? h.slice} left`}</Small></View>} /></View>)}</View>}
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Tap label="Crew chat" onPress={() => router.setParams({})} style={[tile, { flex: 1, height: 144, backgroundColor: C.mint }, rot(-0.6)]}><Row><Av path={c.heads.find((h) => h.id === last?.who)?.photo} name={last ? c.heads.find((h) => h.id === last.who)?.name : '?'} z={30} /><T w={800} z={17}>Crew chat</T></Row><Hand numberOfLines={3} style={{ marginTop: 9 }}>{last?.body || 'All quiet'}</Hand></Tap>
+        <Tap label="Crew chat" onPress={chat} style={[tile, { flex: 1, height: 144, backgroundColor: C.mint }, rot(-0.6)]}><Row><Av path={c.heads.find((h) => h.id === last?.who)?.photo} name={last ? c.heads.find((h) => h.id === last.who)?.name : '?'} z={30} /><T w={800} z={17}>Crew chat</T></Row><Hand numberOfLines={3} style={{ marginTop: 9 }}>{last?.body || 'All quiet'}</Hand></Tap>
         <Tap label={`${likes?.n || 0} people kissed you`} onPress={() => router.push('/likes')} style={[tile, { flex: 1, height: 144, backgroundColor: '#fff', borderWidth: 1.25, borderColor: C.line }, rot(1)]}><T w={800} z={17} style={{ width: 82 }}>{likes?.n === 1 ? 'person' : 'people'} kissed you</T><Stk z={68} fs={26} w={800} style={[{ position: 'absolute', right: 4, top: -8 }, rot(10)]}>{String(likes?.n ?? 0)}</Stk><Row style={{ marginTop: 'auto', gap: 4 }}>{Array.from({ length: Math.min(3, likes?.n || 0) }, (_, i) => likes?.people ? <Av key={i} path={likes.people[i].photo} name={likes.people[i].name} z={38} /> : <View key={i} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: [C.lilac, '#ffd2bb', '#bfe9dc'][i], alignItems: 'center', justifyContent: 'center' }}><T w={800}>?</T></View>)}</Row></Tap>
       </View>
       {plans.map((f) => <Tap key={f.id} label="Date plan" onPress={() => router.push(`/plan/${f.plan!.match}`)} style={[tile, { backgroundColor: C.mint, flexDirection: 'row', alignItems: 'center', gap: 12 }]}><Av path={f.target?.photo} name={f.target?.name} z={44} /><View style={{ flex: 1 }}><T w={800} z={17}>{day(f.plan!.at)} with {f.target?.name}</T><T>{time(f.plan!.at)}, {f.plan!.place}</T></View></Tap>)}
