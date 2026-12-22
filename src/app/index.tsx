@@ -1,11 +1,11 @@
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { signOut, useHome, useSession } from '@/lib/session';
 import { hasServer } from '@/lib/supabase';
 import { Btn, Load, Nothing, Oops, Scr } from '@/ui/kit';
 
 /** Decides where someone lands: signing in, finishing their profile, their own crew, or the friends they swipe for. */
 export default function Index() {
-  const { ready, uid, code, friend } = useSession(), { data, isError, refetch } = useHome();
+  const { to } = useLocalSearchParams<{ to?: string }>(), { ready, uid, code, friend } = useSession(), { data, isError, refetch } = useHome();
   if (!hasServer) return <Scr><Nothing s="so close" t="This copy of Vouch doesn’t know where its server is yet. Add the two values from .env.example and restart." /></Scr>;
   if (!ready) return <Scr><Load /></Scr>;
   if (!uid) return <Redirect href="/welcome" />;
@@ -17,5 +17,5 @@ export default function Index() {
   if (code) return <Redirect href={`/join/${code}`} />;
   if (me.dating && !me.live) return <Redirect href={me.pieces.length < 4 ? (me.goal ? '/onboarding/pool' : '/onboarding/habits') : data.crew_size ? '/onboarding/waiting' : '/onboarding/crew'} />;
   if (!me.dating || (friend && data.crews.some((c) => c.dater === friend))) return <Redirect href="/friends" />;
-  return <Redirect href="/crew" />;
+  return <Redirect href={to === 'swipe' ? '/swipe' : '/crew'} />;
 }

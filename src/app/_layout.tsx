@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -20,6 +20,9 @@ function Routes() {
   const { ready, uid } = useSession(), { data } = useHome(), me = !!uid && !!data?.me;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   useEffect(() => { const s = AppState.addEventListener('change', (x) => { if (x === 'active') refresh(); }); return () => s.remove(); }, []);
+  // signing out takes every page behind the sign-in away, so say where to go next
+  const was = useRef(uid);
+  useEffect(() => { if (was.current && !uid) router.replace('/welcome'); was.current = uid; }, [uid]);
   // a tap on a notification opens the page it's about, and only a page inside the app
   useEffect(() => {
     if (Platform.OS === 'web' || !me) return;

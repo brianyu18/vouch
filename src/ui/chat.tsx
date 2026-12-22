@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { act, call } from '@/lib/api';
+import { act, call, refresh } from '@/lib/api';
 import { STICKERS } from '@/lib/prompts';
 import type { Act, Crew, FeedItem } from '@/lib/types';
 import { day, DID, list, onWhat, time } from '@/lib/words';
@@ -66,7 +66,7 @@ function EventSheet({ f, who, own, open }: { f: FeedItem; who: string; own: bool
 export function CrewChat({ crew, me }: { crew: Crew; me: string }) {
   const [x, setX] = useState(''), [older, setOlder] = useState<FeedItem[]>([]), more = useRef(true), sheet = useSheet();
   const feed = [...older.filter((o) => !crew.feed.some((f) => f.id === o.id)), ...crew.feed], rows = [...feed].reverse(), last = crew.feed.at(-1)?.id;
-  useEffect(() => { call('read_chat', { p_dater: crew.dater }).catch(() => {}); }, [last, crew.dater]);
+  useEffect(() => { call('read_chat', { p_dater: crew.dater }).then(() => refresh('home')).catch(() => {}); }, [last, crew.dater]);
   useEffect(() => { setOlder([]); more.current = true; }, [crew.dater]);
   const load = async () => { if (!more.current || feed.length < 40) return; more.current = false; try { const r = await call<FeedItem[]>('older', { p_dater: crew.dater, p_before: feed[0].id }); setOlder((o) => [...r, ...o]); more.current = r.length > 0; } catch { more.current = true; } };
   const send = async () => { const t = x.trim(); if (!t) return; setX(''); if (!(await act('post', { p_dater: crew.dater, p_body: t }))) setX(t); };

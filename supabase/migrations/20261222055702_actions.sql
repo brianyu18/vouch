@@ -67,6 +67,9 @@ create function app.delete_me() returns jsonb language plpgsql security definer 
 declare v uuid := app.me(); c record;
 begin
   for c in select dater from app.crew where swiper=v and state='active' loop perform app.close_seat(c.dater,v); perform app.say(c.dater,null,'sys',app.name(v)||' left the crew'); end loop;
+  -- the friends and matches left behind see it right away
+  perform app.ping(swiper,'crew',v::text) from app.swipers(v);
+  perform app.ping(case when a=v then b else a end,'match','') from app.matches where v in (a,b) and ended_at is null;
   delete from auth.users where id=v;
   return jsonb_build_object('ok',true);
 end $$;
@@ -614,12 +617,12 @@ begin
       update app.rings set state='done', here='{}' where id=p_ring returning * into r;
       if r.started_at is not null then insert into app.messages(match_id,who,body) values (r.match_id,null,'You talked. Nobody’s number was shared.'); end if;
     end if;
+  elsif p_do='leave' then update app.rings set here=array_remove(here,v) where id=p_ring returning * into r; -- always fine, even once it's over
   elsif r.state<>'yes' or r.expires_at<=now() then perform app.oops('That call is over');
   elsif p_do='join' then
     update app.rings set here=array(select distinct u from unnest(here||v) u) where id=p_ring returning * into r;
     if cardinality(r.here)=2 and r.started_at is null then update app.rings set started_at=now() where id=p_ring returning * into r;
     elsif cardinality(r.here)=1 then perform app.push(o,app.name(v)||' is ringing you','90 seconds, voice only','/call/'||p_ring,'rings'); end if;
-  elsif p_do='leave' then update app.rings set here=array_remove(here,v) where id=p_ring returning * into r;
   elsif p_do='keep' then update app.rings set keep=array(select distinct u from unnest(keep||v) u) where id=p_ring returning * into r;
   end if;
   perform app.ping(o,'call',p_ring::text); perform app.ping(v,'call',p_ring::text);

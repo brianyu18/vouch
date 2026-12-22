@@ -28,7 +28,7 @@ export function useSessionStart() {
 }
 
 /** Which ways in are switched on for this server. Phone needs a text provider, the rest need each company's keys. */
-export const WAYS = (process.env.EXPO_PUBLIC_SIGN_IN || 'email').split(',').map((x) => x.trim()) as ('email' | 'phone' | 'apple' | 'google' | 'facebook')[];
+export const WAYS = (process.env.EXPO_PUBLIC_SIGN_IN || 'email').split(',').map((x: string) => x.trim()) as ('email' | 'phone' | 'apple' | 'google' | 'facebook')[];
 const plain = (m: string) => (/rate|seconds/i.test(m) ? 'Give it a minute before asking for another code' : /expired|invalid/i.test(m) ? 'That code didn’t match. Check it, or ask for a new one.' : /fetch|network/i.test(m) ? 'You’re offline. Try again in a moment.' : 'That didn’t work. Try again.');
 export async function sendCode(to: { email: string } | { phone: string }) { const { error } = await supabase.auth.signInWithOtp(to); if (error) toast(plain(error.message)); return !error; }
 export async function checkCode(to: { email: string } | { phone: string }, token: string) {

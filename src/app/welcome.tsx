@@ -11,7 +11,7 @@ const PICS = [require('../../assets/demo/priya.jpg'), require('../../assets/demo
 const AT = [{ left: 4, top: 6, r: -6 }, { right: 6, top: 0, r: 5 }, { left: 20, top: 152, r: 4 }, { right: 0, top: 160, r: -5 }];
 
 function SignIn({ way }: { way: 'email' | 'phone' }) {
-  const [to, setTo] = useState(''), [sent, setSent] = useState<string | null>(null), [code, setCode] = useState('');
+  const [to, setTo] = useState(''), [sent, setSent] = useState<string | null>(null), [code, setCode] = useState(''), sheet = useSheet();
   const who = (x: string) => (way === 'email' ? { email: x } : { phone: x });
   const ask = async () => {
     const x = way === 'email' ? to.trim().toLowerCase() : e164(to);
@@ -19,7 +19,7 @@ function SignIn({ way }: { way: 'email' | 'phone' }) {
     if (await sendCode(who(x) as any)) setSent(x);
   };
   if (!sent) return <><Dsp z={22}>{way === 'email' ? 'What’s your email?' : 'What’s your number?'}</Dsp><Small>We’ll send a six-digit code. New or returning, it’s the same step.</Small><In autoFocus placeholder={way === 'email' ? 'you@example.com' : 'Phone number'} value={to} onChangeText={setTo} keyboardType={way === 'email' ? 'email-address' : 'phone-pad'} autoCapitalize="none" autoCorrect={false} autoComplete={way === 'email' ? 'email' : 'tel'} textContentType={way === 'email' ? 'emailAddress' : 'telephoneNumber'} onSubmitEditing={ask} /><Btn pri t="Send my code" on={ask} /></>;
-  const go = () => (code.trim().length < 6 ? toast('The code has six digits') : checkCode(who(sent) as any, code.trim()));
+  const go = () => (code.trim().length < 6 ? toast('The code has six digits') : checkCode(who(sent) as any, code.trim()).then((ok) => { if (ok) sheet(null); }));
   return <><Dsp z={22}>Enter your code</Dsp><Small>Sent to {sent}</Small><In autoFocus placeholder="Six digits" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" onSubmitEditing={go} style={{ fontSize: 26, letterSpacing: 8, textAlign: 'center' }} /><Btn pri t="Continue" on={go} /><Lk t="Use a different one" on={() => { setSent(null); setCode(''); }} /></>;
 }
 function Code() {

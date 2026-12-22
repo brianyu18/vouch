@@ -22,7 +22,7 @@ export interface FeedItem {
 export interface Crew { dater: string; name: string; photo?: string | null; live: boolean; premium: boolean; mine: boolean; max: number; heads: Head[]; unread: number; feed: FeedItem[]; held?: number; picks?: number }
 export interface Me {
   id: string; name: string; age: number; gender?: string | null; show_me: string; goal?: string | null; job?: string | null; smoking: string; drinking: string; drugs: string; lo: number; hi: number; miles: number; circle: 'First' | 'Only' | 'Any';
-  dating: boolean; live: boolean; paused: boolean; hidden: boolean; placed: boolean; photo?: string | null; premium: boolean; chosen?: string | null; chosen_name?: string | null; ig: boolean; contacts: boolean; pieces: Piece[];
+  dating: boolean; live: boolean; paused: boolean; hide_known: boolean; quiet: string[]; hidden: boolean; placed: boolean; photo?: string | null; premium: boolean; chosen?: string | null; chosen_name?: string | null; ig: boolean; contacts: boolean; pieces: Piece[];
 }
 export interface CrewRow { dater: string; name: string; photo?: string | null; live: boolean; pitched: boolean; guest: boolean; ends_at?: string | null; kiss: number; all: number; date: number; unread: number; held: number; edits: number }
 export interface Home {
@@ -31,4 +31,4 @@ export interface Home {
 }
 export interface Side { match: string; state: 'new' | 'hold' | 'dumped' | 'open'; by: string | null; by_name: string | null; act: Act; on?: OnWhat | null; opener?: string | null; shared: boolean; person: Mini; votes: Vote[]; web?: Web | null; last?: { mine: boolean; body: string; at: string } | null; unread?: boolean; ring?: boolean }
 export interface Ring { id: string; match: string; state: 'asked' | 'yes' | 'later' | 'no' | 'over' | 'done'; mine: boolean; later_at?: string | null; expires_at: string; started_at?: string | null; secs: number; here: number; i_keep: boolean; both_keep: boolean; other: string; name?: string; photo?: string | null }
-export interface MatchState extends Side { vouch?: { name: string } | null; texts: { id: number; mine: boolean | null; body: string; at: string }[]; ring?: Ring | null; rings_left: number; rings_all: number; plan?: { at: string; check: string; place: string; told: string[]; state: 'set' | 'late' | 'home' } | null }
+export interface MatchState extends Omit<Side, 'ring'> { vouch?: { name: string } | null; texts: { id: number; mine: boolean | null; body: string; at: string }[]; ring?: Ring | null; rings_left: number; rings_all: number; plan?: { at: string; check: string; place: string; told: string[]; state: 'set' | 'late' | 'home' } | null }

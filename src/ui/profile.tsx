@@ -38,7 +38,7 @@ export function Scrap({ name, age, pieces, cap, sticker, mid, onTap, armed }: { 
 }
 
 export const Facts = ({ all }: { all: (string | null | undefined | false)[] }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>{all.filter(Boolean).map((x) => <View key={x as string} style={{ borderWidth: 1.25, borderColor: C.line, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 }}><T w={600} z={14}>{x}</T></View>)}</View>;
-export const factsOf = (p: Person) => [p.job, p.miles && `${p.miles} ${p.miles === 1 ? 'mile' : 'miles'} away`, p.goal, ...Object.entries(p.habits).filter(([, v]) => v !== 'Never').map(([k, v]) => `${k}: ${v.toLowerCase()}`)];
+export const factsOf = (p: Person) => [p.job, !!p.miles && `${p.miles} ${p.miles === 1 ? 'mile' : 'miles'} away`, p.goal, ...Object.entries(p.habits).filter(([, v]) => v !== 'Never').map(([k, v]) => `${k}: ${v.toLowerCase()}`)];
 
 /** The pool as a grid. `order` puts a number on the chosen ones. */
 export function Pool({ pieces, order = [], onTap, add }: { pieces: Piece[]; order?: string[]; onTap?: (p: Piece) => void; add?: () => void }) {

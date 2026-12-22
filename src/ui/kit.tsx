@@ -177,7 +177,7 @@ export function Sheets({ children }: { children: ReactNode }) {
       {children}
       <Modal visible={!!node} transparent animationType="slide" onRequestClose={() => setNode(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
-          <Pressable accessibilityLabel="Close" onPress={() => setNode(null)} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(23,23,28,.42)' }]} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => setNode(null)} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(23,23,28,.42)' }]} />
           <View style={[s.sheet, { paddingBottom: Math.max(22, i.bottom + 8) }]}>
             <View style={{ width: 42, height: 5, borderRadius: 3, backgroundColor: C.line, alignSelf: 'center', marginBottom: 10 }} />
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 4 }}><SheetCtx.Provider value={open}>{node}</SheetCtx.Provider></ScrollView>
