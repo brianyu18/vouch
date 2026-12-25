@@ -1,4 +1,6 @@
 import type { Act, OnWhat, Web } from './types';
+/** The app's name, everywhere people read it inside the app. app.json, the sign-in email and three server messages have their own copy. */
+export const APP = 'Vouch';
 export const DID: Record<Act, string> = { kiss: 'kissed', date: 'picked a Date with', pass: 'passed on' };
 export const onWhat = (o?: OnWhat | null) => (!o ? 'their profile' : o.kind === 'photo' ? 'their photo' : `“${o.q}”`);
 export const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);

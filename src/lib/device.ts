@@ -15,6 +15,7 @@ import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/
 import { Platform } from 'react-native';
 import { act, call, toast } from './api';
 import { supabase } from './supabase';
+import { APP } from './words';
 
 const uid = async () => (await supabase.auth.getSession()).data.session?.user.id;
 const region = () => (getLocales()[0]?.regionCode || 'US') as CountryCode;
@@ -36,9 +37,9 @@ export async function pickPhoto(): Promise<string | null> {
 }
 
 export async function syncContacts(): Promise<boolean> {
-  if (Platform.OS === 'web') { toast('Open Vouch on your phone to use your contacts'); return false; }
+  if (Platform.OS === 'web') { toast(`Open ${APP} on your phone to use your contacts`); return false; }
   const p = await Contacts.requestPermissionsAsync();
-  if (!p.granted) { toast('Contacts are off for Vouch. You can turn them on in your phone’s settings.'); return false; }
+  if (!p.granted) { toast(`Contacts are off for ${APP}. You can turn them on in your phone’s settings.`); return false; }
   const { data } = await Contacts.getContactsAsync({ fields: [Contacts.Fields.PhoneNumbers, Contacts.Fields.Emails] });
   const phones = new Set<string>(), emails = new Set<string>();
   for (const c of data) {
@@ -85,7 +86,7 @@ export async function pickInstagram() {
 
 export async function savePlace(quiet?: boolean): Promise<boolean> {
   const p = await Location.requestForegroundPermissionsAsync();
-  if (!p.granted) { if (!quiet) toast('Location is off for Vouch. Distance filters need it.'); return false; }
+  if (!p.granted) { if (!quiet) toast(`Location is off for ${APP}. Distance filters need it.`); return false; }
   const l = (await Location.getLastKnownPositionAsync()) || (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
   // rounded before it leaves the phone: about half a mile, never a street
   await call('save_place', { p_lat: Math.round(l.coords.latitude * 100) / 100, p_lng: Math.round(l.coords.longitude * 100) / 100 });

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { act, toast, useServer } from '@/lib/api';
 import { useMe } from '@/lib/session';
 import type { Crew, MatchState } from '@/lib/types';
-import { day, list, time } from '@/lib/words';
+import { APP, day, list, time } from '@/lib/words';
 import { Av, back, Box, Btn, Dsp, Fl, In, Lk, Ln, Load, Oops, Pola, Row, Scr, Small, Stk, Sw, T, Tap, Tip, C } from '@/ui/kit';
 import { When } from '@/ui/when';
 
@@ -34,7 +34,7 @@ export default function Plan() {
       <Fl t="When?"><When v={at} set={setAt} /></Fl>
       <Fl t="Where?"><In placeholder="Harbor Cafe, near the pier" value={place} onChangeText={setPlace} maxLength={120} /></Fl>
       <View style={{ borderWidth: 1.25, borderColor: C.line, borderRadius: 16, paddingHorizontal: 14 }}>{friends.map((h, i) => <Ln key={h.id} top={i > 0} name={h.name} face={h.photo} z={40} t={h.name} end={<Sw on={!off.includes(h.id)} set={() => setOff((o) => (o.includes(h.id) ? o.filter((x) => x !== h.id) : [...o, h.id]))} label={`Tell ${h.name}`} />} />)}</View>
-      <Small>If you haven’t tapped “I’m home safe” by {time(checkAt(at).toISOString())}, they get a nudge. Vouch doesn’t call anyone for you, and it isn’t an emergency service.</Small>
+      <Small>If you haven’t tapped “I’m home safe” by {time(checkAt(at).toISOString())}, they get a nudge. {APP} doesn’t call anyone for you, and it isn’t an emergency service.</Small>
     </Scr>
   );
 }

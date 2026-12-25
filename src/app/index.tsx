@@ -2,11 +2,12 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { signOut, useHome, useSession } from '@/lib/session';
 import { hasServer } from '@/lib/supabase';
 import { Btn, Load, Nothing, Oops, Scr } from '@/ui/kit';
+import { APP } from '@/lib/words';
 
 /** Decides where someone lands: signing in, finishing their profile, their own crew, or the friends they swipe for. */
 export default function Index() {
   const { to } = useLocalSearchParams<{ to?: string }>(), { ready, uid, code, friend } = useSession(), { data, isError, refetch } = useHome();
-  if (!hasServer) return <Scr><Nothing s="so close" t="This copy of Vouch doesn’t know where its server is yet. Add the two values from .env.example and restart." /></Scr>;
+  if (!hasServer) return <Scr><Nothing s="so close" t={`This copy of ${APP} doesn’t know where its server is yet. Add the two values from .env.example and restart.`} /></Scr>;
   if (!ready) return <Scr><Load /></Scr>;
   if (!uid) return <Redirect href="/welcome" />;
   if (isError && !data) return <Scr><Oops again={refetch} /></Scr>;

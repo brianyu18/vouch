@@ -6,7 +6,7 @@ import { act, call, refresh, useServer } from '@/lib/api';
 import { callsOn } from '@/lib/voice';
 import { useHome } from '@/lib/session';
 import type { MatchState, Ring } from '@/lib/types';
-import { day, DID, onWhat, s, time, until } from '@/lib/words';
+import { APP, day, DID, onWhat, s, time, until } from '@/lib/words';
 import { Composer } from '@/ui/chat';
 import { Av, back, Btn, C, Dsp, Ib, Ic, Lk, Ln, Load, Oops, Paper, Row, Scr, Small, Stk, Sure, T, Tap, Two, useSheet } from '@/ui/kit';
 import { Report } from '@/ui/report';
@@ -40,7 +40,7 @@ export default function Match() {
 function RingSheet({ id, m }: { id: string; m: MatchState }) {
   const sheet = useSheet(), n = m.person.name;
   if (!callsOn) return <><Dsp z={22}>Ring {n}?</Dsp><T>Voice calls aren’t switched on in this version yet. They need the phone app, and a private line so nobody’s network address is shared.</T><Btn t="Okay" on={() => sheet(null)} /></>;
-  return <><Dsp z={22}>Ring {n}?</Dsp><T>A 90-second voice call, inside Vouch. It only counts if they say yes, and the ask ends after 48 hours.</T><Row>{Array.from({ length: m.rings_all }, (_, i) => <Stk key={i} z={42} style={{ opacity: i < m.rings_left ? 1 : 0.3 }}><Ic n="phone" z={18} /></Stk>)}<T style={{ flex: 1 }}>{m.rings_left} of {m.rings_all} left this month</T></Row>{m.ring ? <Btn pri t={m.ring.mine ? 'Waiting for an answer' : 'Answer in the chat'} on={() => sheet(null)} /> : m.rings_left ? <Btn pri t={`Ask ${n}`} on={() => act('ring_ask', { p_match: id }, `Asked ${n}. They have 48 hours.`).then((r) => { if (r) sheet(null); })} /> : <Btn pri t="Get more Rings" on={() => { sheet(null); router.push('/premium'); }} />}</>;
+  return <><Dsp z={22}>Ring {n}?</Dsp><T>A 90-second voice call, inside {APP}. It only counts if they say yes, and the ask ends after 48 hours.</T><Row>{Array.from({ length: m.rings_all }, (_, i) => <Stk key={i} z={42} style={{ opacity: i < m.rings_left ? 1 : 0.3 }}><Ic n="phone" z={18} /></Stk>)}<T style={{ flex: 1 }}>{m.rings_left} of {m.rings_all} left this month</T></Row>{m.ring ? <Btn pri t={m.ring.mine ? 'Waiting for an answer' : 'Answer in the chat'} on={() => sheet(null)} /> : m.rings_left ? <Btn pri t={`Ask ${n}`} on={() => act('ring_ask', { p_match: id }, `Asked ${n}. They have 48 hours.`).then((r) => { if (r) sheet(null); })} /> : <Btn pri t="Get more Rings" on={() => { sheet(null); router.push('/premium'); }} />}</>;
 }
 function RingCard({ r, name }: { r: Ring; name: string }) {
   const sheet = useSheet(), say = (a: string, t?: string) => act('ring_answer', { p_ring: r.id, p_answer: a }, t);

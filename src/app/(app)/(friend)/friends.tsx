@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { act, toast } from '@/lib/api';
 import { swipeFor, useHome, useSession } from '@/lib/session';
-import { goodCode, plainCode, RELS, s, until, YEARS } from '@/lib/words';
+import { APP, goodCode, plainCode, RELS, s, until, YEARS } from '@/lib/words';
 import { Av, Btn, C, Dsp, Fl, Ib, In, Ink, Ln, Lk, Ops, Paper, Photo, Row, Scr, Seg, shadow, Small, Sure, T, Tag, Tap, Two, useSheet } from '@/ui/kit';
 
 export default function Friends() {
@@ -27,7 +27,7 @@ export default function Friends() {
 }
 function Know({ v }: { v: { dater: string; name: string } }) {
   const [rel, setRel] = useState<string | null>(null), [years, setYears] = useState<string | null>(null), sheet = useSheet();
-  return <><Dsp z={22}>How do you know {v.name}?</Dsp><Ops all={RELS} v={rel as any} set={setRel} /><Fl t="For how long?"><Ops all={YEARS} v={years as any} set={setYears} /></Fl><Small>Matches see this, because Vouch is about real friends.</Small><Btn pri t="I’m in" on={() => (!rel ? toast(`Say how you know ${v.name}`) : act('answer_invite', { p_dater: v.dater, p_yes: true, p_rel: rel, p_years: years }, `You’re on ${v.name}’s crew`).then((r) => { if (r) { swipeFor(v.dater); sheet(null); } }))} /></>;
+  return <><Dsp z={22}>How do you know {v.name}?</Dsp><Ops all={RELS} v={rel as any} set={setRel} /><Fl t="For how long?"><Ops all={YEARS} v={years as any} set={setYears} /></Fl><Small>Matches see this, because {APP} is about real friends.</Small><Btn pri t="I’m in" on={() => (!rel ? toast(`Say how you know ${v.name}`) : act('answer_invite', { p_dater: v.dater, p_yes: true, p_rel: rel, p_years: years }, `You’re on ${v.name}’s crew`).then((r) => { if (r) { swipeFor(v.dater); sheet(null); } }))} /></>;
 }
 function Code() {
   const [c, setC] = useState(''), sheet = useSheet(), ok = goodCode(c);

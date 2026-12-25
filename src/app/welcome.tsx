@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { toast } from '@/lib/api';
 import { e164 } from '@/lib/device';
 import { checkCode, keepCode, openWith, sendCode, useSession, WAYS } from '@/lib/session';
-import { goodCode, isHello, plainCode } from '@/lib/words';
+import { APP, goodCode, isHello, plainCode } from '@/lib/words';
 import { Btn, C, Dsp, Fl, In, Lk, rot, shadow, Small, Stk, T, Two, useSheet } from '@/ui/kit';
 
 const PICS = [require('../../assets/demo/priya.jpg'), require('../../assets/demo/theo.jpg'), require('../../assets/demo/nadia.jpg'), require('../../assets/demo/ben.jpg')];
@@ -36,11 +36,11 @@ export default function Welcome() {
         <Stk style={[{ position: 'absolute', alignSelf: 'center', top: 118 }, rot(-8)]}>Sam kissed!</Stk>
       </View>
       <Dsp z={33} mid>Your friends swipe with you</Dsp>
-      <T z={16.5} mid>Vouch is dating with a crew. They pick, you decide, and only you chat.</T>
+      <T z={16.5} mid>{APP} is dating with a crew. They pick, you decide, and only you chat.</T>
       {main.map((w, n) => <Btn key={w} pri={!n} t={w === 'phone' ? 'Continue with phone' : 'Continue with email'} on={() => sheet(<SignIn way={w} />)} />)}
       {!!more.length && <Two>{more.map((w) => <Btn key={w} t={{ apple: 'Apple', google: 'Google', facebook: 'Facebook' }[w]} on={() => openWith(w)} />)}</Two>}
       {code ? <Small mid w={700}>Your invite is saved. Sign in to {isHello(code) ? 'get started' : 'join the crew'}.</Small> : <Lk t="I have an invite code" on={() => sheet(<Code />)} />}
-      <Small mid c={C.grey}>Vouch is for people 18 and over. Nothing is ever posted for you.</Small>
+      <Small mid c={C.grey}>{APP} is for people 18 and over. Nothing is ever posted for you.</Small>
     </ScrollView>
   );
 }

@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { act, call, refresh } from '@/lib/api';
 import { STICKERS } from '@/lib/prompts';
 import type { Act, Crew, FeedItem } from '@/lib/types';
-import { day, DID, list, onWhat, time } from '@/lib/words';
+import { APP, day, DID, list, onWhat, time } from '@/lib/words';
 import { crewColor } from './deck';
 import { Av, Btn, C, Dsp, Hand, Ib, Ic, In, Lips, Paper, Photo, rot, Row, shadow, Small, Stk, T, Tag, Tap, Tape, tint, Two, useSheet } from './kit';
 
@@ -37,7 +37,7 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
     const n = Math.max((f.votes || []).filter((v) => v.act === 'kiss').length, (f.votes || []).filter((v) => v.act === 'date').length);
     return wrap(<View style={{ width: 262, gap: 6, alignItems: mine ? 'flex-end' : 'flex-start' }}>{bubble(f.body || '')}<View style={[{ width: '100%', borderWidth: 1.25, borderColor: C.line, borderRadius: 8, padding: 8, gap: 9, backgroundColor: '#fff' }, shadow]}>{pic(204)}{n > 1 && <Stk z={58} w={800} fs={18} style={[{ position: 'absolute', right: -6, top: -8 }, rot(10)]}>{`×${n}`}</Stk>}{!!p.q && <View style={{ backgroundColor: C.lilac, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 15 }}><T w={700} z={13.5} c="#3f3a86">{p.q}</T><Hand w={600} numberOfLines={3}>{p.a}</Hand></View>}
       {(f.votes || []).map((v) => <Row key={v.who} style={{ gap: 6 }}><Av path={crew.heads.find((h) => h.id === v.who)?.photo} name={nm(v.who)} z={24} /><T w={600} z={13.5}>{nm(v.who)} {v.act === 'date' ? 'picked a Date' : 'kissed'}</T></Row>)}
-      {f.matched ? <Did t="Already a match" /> : f.mine ? (f.mine === 'pass' ? <Did t="You passed" /> : null) : !p.here ? <Did t="Not on Vouch right now" /> : <Votes on={(a) => act('swipe', { p_dater: crew.dater, p_target: p.id, p_act: a, p_shown: true }, a === 'pass' ? `Passed on ${p.name}` : own ? `You ${DID[a]} ${p.name}` : `${a === 'kiss' ? 'Kissed' : 'A Date with'} ${p.name} for ${crew.name}`)} />}</View></View>);
+      {f.matched ? <Did t="Already a match" /> : f.mine ? (f.mine === 'pass' ? <Did t="You passed" /> : null) : !p.here ? <Did t={`Not on ${APP} right now`} /> : <Votes on={(a) => act('swipe', { p_dater: crew.dater, p_target: p.id, p_act: a, p_shown: true }, a === 'pass' ? `Passed on ${p.name}` : own ? `You ${DID[a]} ${p.name}` : `${a === 'kiss' ? 'Kissed' : 'A Date with'} ${p.name} for ${crew.name}`)} />}</View></View>);
   }
   if (f.kind === 'call' && p) {
     const yes = f.yes || [], left = Math.max(0, (f.need || 2) - yes.length), voted = f.mine === true || f.mine === false;

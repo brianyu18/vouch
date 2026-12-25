@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { act, call, toast } from '@/lib/api';
 import { keepCode, swipeFor, useHome, useSession } from '@/lib/session';
-import { plainCode, RELS, span, YEARS } from '@/lib/words';
+import { APP, plainCode, RELS, span, YEARS } from '@/lib/words';
 import { Btn, Dsp, Fl, Lk, Load, Nothing, Ops, Pola, Scr, Small, Stk, T } from '@/ui/kit';
 
 /** What a friend sees when someone asks them onto their crew. */
@@ -18,7 +18,7 @@ export default function Join() {
   }, [ready, uid, !!home?.me, code]); // eslint-disable-line react-hooks/exhaustive-deps
   const leave = () => { keepCode(null); router.replace('/'); };
   if (!inv) return <Scr><Load /></Scr>;
-  if (!inv.ok) return <Scr><Nothing s="hmm" t={inv.msg}><Btn pri t="Open Vouch" on={leave} /></Nothing></Scr>;
+  if (!inv.ok) return <Scr><Nothing s="hmm" t={inv.msg}><Btn pri t={`Open ${APP}`} on={leave} /></Nothing></Scr>;
   // a personal invite: no crew to join, so say who sent them and carry on
   if (inv.hello) return (
     <Scr foot={<Btn pri t={home?.me?.dating || home?.crews.length ? 'Carry on' : 'Get started'} on={() => { if (home?.me?.dating || home?.crews.length) return leave(); keepCode(null); router.replace('/start-dating'); }} />}>
@@ -39,7 +39,7 @@ export default function Join() {
       <View style={{ alignItems: 'center', justifyContent: 'center', height: 268 }}><Stk z={266} style={{ position: 'absolute' }} /><Pola path={inv.photo} cap={inv.name} w={150} r={-4} tape={null} /></View>
       <Dsp z={33} mid>{inv.name} picked you</Dsp>
       <T z={16.5} mid>{inv.guest ? 'It’s a guest pass: three hours of swiping for them, starting when you join.' : 'They want you to swipe for them. You’ll make them a profile, pick people, and argue about it in the chat.'}</T>
-      <Fl t={`How do you know ${inv.name}?`} note="Matches see this, because Vouch is about real friends."><Ops all={RELS} v={rel as any} set={setRel} /></Fl>
+      <Fl t={`How do you know ${inv.name}?`} note={`Matches see this, because ${APP} is about real friends.`}><Ops all={RELS} v={rel as any} set={setRel} /></Fl>
       <Fl t="For how long?"><Ops all={YEARS} v={years as any} set={setYears} /></Fl>
     </Scr>
   );

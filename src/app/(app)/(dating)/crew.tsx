@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useServer } from '@/lib/api';
 import { useHome } from '@/lib/session';
 import type { Crew, Head, Side } from '@/lib/types';
-import { day, s, time, until } from '@/lib/words';
+import { APP, day, s, time, until } from '@/lib/words';
 import { CrewChat } from '@/ui/chat';
 import { Jar } from '@/ui/dial';
 import { Invite } from '@/ui/invite';
@@ -71,7 +71,7 @@ function Solo({ c }: { c: Crew }) {
     <Scr title="Just you, for now" noBack>
       <Row><Box><T w={800} z={28}>{c.premium ? 'No limit' : h.kiss}</T><T w={600} z={14.5}>Kisses today</T></Box><Box><T w={800} z={28}>{h.date}</T><T w={600} z={14.5}>{h.date === 1 ? 'Date' : 'Dates'} this week</T></Box></Row>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around', height: 140, alignItems: 'center' }}>{[C.lime, C.lilac, C.peach].map((b, i) => <Tap key={b} label="Invite a friend" onPress={() => sheet(<Invite />)}><Stk z={108} bg={b} style={rot([-6, 0, 8][i])}><Ic n="plus" /></Stk></Tap>)}</View>
-      <T z={16} mid>Vouch works on your own. With friends you get their eyes, their jokes and one more Date each.</T>
+      <T z={16} mid>{APP} works on your own. With friends you get their eyes, their jokes and one more Date each.</T>
       <Btn pri t="Invite your crew" on={() => sheet(<Invite />)} /><Btn t="Keep swiping solo" on={() => router.navigate('/swipe')} />
     </Scr>
   );
