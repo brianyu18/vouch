@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Vouch",
+    "slug": "vouch",
+    "scheme": "vouch",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "app.vouch.crew",
+      "supportsTablet": false,
+      "usesAppleSignIn": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.vouch.crew",
+      "adaptiveIcon": { "backgroundColor": "#645bf5", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" },
+      "blockedPermissions": ["android.permission.CAMERA", "android.permission.ACCESS_FINE_LOCATION", "android.permission.WRITE_CONTACTS", "android.permission.SYSTEM_ALERT_WINDOW"]
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      ["expo-router", { "asyncRoutes": false }],
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 180, "backgroundColor": "#645bf5" }],
+      ["expo-contacts", { "contactsPermission": "Vouch looks for friends you and a match both know. Numbers are scrambled first, and nobody is messaged." }],
+      ["expo-location", { "locationWhenInUsePermission": "Vouch shows people near you. Where you are is rounded to about half a mile, and nobody sees it.", "locationAlwaysAndWhenInUsePermission": false, "locationAlwaysPermission": false }],
+      ["expo-image-picker", { "photosPermission": "Pick the photos for your profile.", "cameraPermission": "Vouch calls are voice only and never use the camera.", "microphonePermission": "For the 90-second voice call with a match who said yes." }],
+      ["expo-notifications", { "icon": "./assets/notification.png", "color": "#645bf5" }],
+      ["@config-plugins/react-native-webrtc", { "cameraPermission": "Vouch calls are voice only and never use the camera.", "microphonePermission": "For the 90-second voice call with a match who said yes." }],
+      "expo-font", "expo-localization", "expo-web-browser", "expo-image", "@react-native-community/datetimepicker"
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
