@@ -10,14 +10,16 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queries, refresh } from '@/lib/api';
 import { useHome, useSession, useSessionStart } from '@/lib/session';
-import { Sheets, Toaster } from '@/ui/kit';
+import { Load, Sheets, Toaster } from '@/ui/kit';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 if (Platform.OS !== 'web') Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
 function Routes() {
   useSessionStart();
-  const { ready, uid } = useSession(), { data } = useHome(), me = !!uid && !!data?.me;
+  const { ready, uid } = useSession(), { data, isError } = useHome(), me = !!uid && !!data?.me;
+  // wait until it's known who's signed in, or an address like /settings would land on the first tab
+  const known = useRef(false); if (ready && (!uid || data || isError)) known.current = true;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   useEffect(() => { const s = AppState.addEventListener('change', (x) => { if (x === 'active') refresh(); }); return () => s.remove(); }, []);
   // signing out takes every page behind the sign-in away, so say where to go next
@@ -30,6 +32,7 @@ function Routes() {
     const first = Notifications.getLastNotificationResponse(); if (first) { go(first); Notifications.clearLastNotificationResponse(); }
     const s = Notifications.addNotificationResponseReceivedListener(go); return () => s.remove();
   }, [me]);
+  if (!known.current) return <Load />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#fff' } }}>
       <Stack.Screen name="index" options={{ animation: 'none' }} />

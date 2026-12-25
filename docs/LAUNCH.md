@@ -4,7 +4,7 @@ Steps marked **you** need an account, a payment or an agreement in your name.
 
 ## 1. The server
 
-1. **you** Make a new Supabase organization for Vouch on the Pro plan, then a project in it, in the region closest to your first users.
+1. **you** Have a Supabase organization on the Pro plan, then make a project in it for Vouch, in the region closest to your first users. Vouch needs a project of its own, never one shared with another app.
 2. Load the server: `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy call-relay`. Commands run in order from `supabase/migrations`, and nothing in them touches any other project.
 3. Match the sign-in settings to `supabase/config.jsonc`. In the dashboard, under Authentication:
    - Confirm email is **on**. Without it, someone could claim another person's address.

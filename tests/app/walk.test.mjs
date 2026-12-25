@@ -137,6 +137,7 @@ step('settings hold: filters, notifications, pause, blocking', async () => {
 });
 step('coming back later: still signed in, and signing out clears it', async () => {
   const again = await phone('maya again', { keep: P.maya.store() }); await again.see('Maya’s crew', 15000); P.again = again;
+  const direct = P.direct = await phone('maya, straight to a page', { keep: P.maya.store(), at: '/dial' }); await direct.see('Drag a handle', 15000); assert.equal(direct.path(), '/dial');
   await again.tap('Me'); await again.tap('Settings'); await again.tap('Log out'); await again.see('Your friends swipe with you');
 });
 step('deleting an account asks twice, then everything is gone', async () => {

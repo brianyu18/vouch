@@ -18,7 +18,7 @@ function Via({ p, me }: { p: Person; me: string }) {
   const w = p.web; if (!w) return null;
   const v = w.vouches[0], by = w.nodes[1];
   const t = v ? (v.by === me ? 'You vouch' : `${v.name} vouches`) : w.nodes.length > 3 ? '2 friends away' : p.i_know ? 'You know them' : w.nodes.length === 2 ? 'In your contacts' : `${by.name} knows them`;
-  return <Row style={{ position: 'absolute', left: 8, top: 8, gap: 6, minHeight: 36, paddingLeft: 5, paddingRight: 11, borderRadius: 18, backgroundColor: v ? C.lime : '#fff' }}><Av path={v ? v.photo : by.photo} name={v ? v.name : by.name} z={26} /><T w={700} z={13.5}>{t}</T></Row>;
+  return <Row style={{ position: 'absolute', left: 8, top: 8, gap: 6, minHeight: 36, paddingLeft: 5, paddingRight: 11, borderRadius: 18, borderWidth: 1.25, borderColor: v ? C.ink : C.line, backgroundColor: v ? C.lime : '#fff' }}><Av path={v ? v.photo : by.photo} name={v ? v.name : by.name} z={26} /><T w={700} z={13.5}>{t}</T></Row>;
 }
 
 function Face({ p, me, armed, arm, top, dater }: { p: Person; me: string; armed: string | null; arm: (id: string | null) => void; top: boolean; dater: For }) {
@@ -30,7 +30,7 @@ function Face({ p, me, armed, arm, top, dater }: { p: Person; me: string; armed:
         <Photo path={photo?.path} label={`${p.name}, ${p.age}`} style={[{ flex: 1, borderRadius: 6 }, armed === photo?.id && ring]} />
         <View style={[{ position: 'absolute', left: -2, bottom: 12, backgroundColor: '#fff', borderRadius: 6, paddingVertical: 6, paddingHorizontal: 12 }, rot(-1.5)]}><T w={800} z={22}>{p.name}, {p.age}</T></View>
         <Via p={p} me={me} />
-        {top && <Tap label="Full profile" onPress={() => router.push(`/person/${p.id}?for=${dater.id}`)} style={{ position: 'absolute', right: 8, top: 8, minHeight: 36, paddingHorizontal: 13, borderRadius: 18, backgroundColor: '#fff', justifyContent: 'center' }}><T w={700} z={14}>Full profile</T></Tap>}
+        {top && <Tap label="Full profile" onPress={() => router.push(`/person/${p.id}?for=${dater.id}`)} style={{ position: 'absolute', right: 8, top: 8, minHeight: 36, paddingHorizontal: 13, borderRadius: 18, borderWidth: 1.25, borderColor: C.line, backgroundColor: '#fff', justifyContent: 'center' }}><T w={700} z={14}>Full profile</T></Tap>}
         {!!votes.length && <Stk z={104} style={[{ position: 'absolute', right: -14, bottom: -22, zIndex: 4 }, rot(9)]}>{`${votes[0].name} ${votes[0].act === 'date' ? 'says Date' : 'kissed'}${n > 1 ? ` ×${n}` : ''}`}</Stk>}
       </Tap>
       {q && <Tap label={`${q.q}: ${q.a}`} on={armed === q.id} onPress={top ? () => arm(armed === q.id ? null : q.id) : undefined} style={[{ marginTop: 13, paddingVertical: 10, paddingHorizontal: 15, borderRadius: 22, backgroundColor: C.lilac, minHeight: 72 }, armed === q.id && ring]}><T w={700} z={13.5} c="#3f3a86">{q.q}</T><Hand w={600} numberOfLines={3}>{q.a}</Hand></Tap>}
