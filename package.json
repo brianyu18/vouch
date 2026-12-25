@@ -64,7 +64,8 @@
     "types": "tsc --noEmit",
     "test": "node --test tests/server/*.mjs",
     "test:app": "node tests/app/build.mjs && node --test --test-force-exit tests/app/*.test.mjs",
-    "local": "node tests/harness/local.mjs"
+    "local": "node tests/harness/local.mjs",
+    "store": "node store/build.mjs"
   },
   "private": true
 }

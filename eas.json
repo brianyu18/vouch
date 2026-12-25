@@ -1,0 +1,31 @@
+{
+  "cli": { "version": ">=16.0.0", "appVersionSource": "remote", "requireCommit": true },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "ios": { "simulator": true }
+    },
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "preview",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "distribution": "store",
+      "environment": "production",
+      "channel": "production",
+      "autoIncrement": true,
+      "ios": { "image": "latest" },
+      "android": { "buildType": "app-bundle" }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": { "metadataPath": "./store/apple/store.config.json" },
+      "android": { "track": "internal", "releaseStatus": "draft", "serviceAccountKeyPath": "$GOOGLE_SERVICE_ACCOUNT_KEY_PATH" }
+    }
+  }
+}
