@@ -1,0 +1,9 @@
+1-swipe: A profile card with a photo and a prompt, and Pass, Date and Kiss buttons for you and your friends
+2-chat: The crew chat, where friends share a profile and vote on it
+3-vouch: A profile with a note from a friend who knows this person in real life
+4-picks: The dashboard with new matches picked by friends, waiting for a yes
+5-pitch: A friend’s version of a dating profile, ready to choose
+6-dial: A round dial that divides the day’s Kisses between you and three friends
+7-match: A private chat between two people who matched
+8-plan: A date plan with a time, a place and the friends who can see it
+feature graphic: Vouch, a dating app where your friends swipe with you

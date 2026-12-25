@@ -1,0 +1,52 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Vouch: Date with your crew",
+        "subtitle": "Friends swipe. You decide.",
+        "promoText": "Your friends already have opinions about who you date. Now they get a swipe. You keep the last word, and the chat.",
+        "description": "Dating is better with your group chat in it.\n\nVouch lets the friends you trust swipe with you and for you. They know your type, your dealbreakers and what you're really like. You get the last word on every match, and only you chat.\n\nHOW IT WORKS\n• Add up to ten photos and prompts.\n• Invite up to three friends. Each one pitches a version of your profile, and you pick the one that goes live.\n• Swipe together. You and your crew share 25 Kisses a day, and you decide how they're split.\n• Argue about it in the crew chat, where every pick shows up.\n• When someone kisses back, it comes to you first. Nothing is sent until you say so.\n\nFRIENDS WHO REALLY KNOW THEM\nConnect your contacts if you want to, and see when someone you know really knows a match. They can vouch in one line, and the person they vouch for says yes before it shows.\n\nYOUR SIDE STAYS YOURS\nYour crew never sees your chats, who kissed you, or the matches you made yourself.\n\nA DATE WITH BACKUP\nTell the friends you choose when and where. If you don't check in, they hear about it.\n\nLOOKING OUT FOR YOU\n• Everyone is 18 or over, friends who swipe included\n• Report or block from any profile or match\n• Hide from the people in your contacts\n• Pause your profile, or delete your account in Settings\n\nNot dating? Join as a friend and swipe for someone who is. You don't need a dating profile.",
+        "keywords": [
+          "dating",
+          "friends",
+          "wingman",
+          "matchmaker",
+          "group",
+          "singles",
+          "swipe",
+          "meet",
+          "crush",
+          "relationship",
+          "love",
+          "setup"
+        ]
+      }
+    },
+    "categories": [
+      "SOCIAL_NETWORKING",
+      "LIFESTYLE"
+    ],
+    "release": {
+      "automaticRelease": false,
+      "phasedRelease": true
+    },
+    "advisory": {
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT_OR_MILD",
+      "matureOrSuggestiveThemes": "INFREQUENT_OR_MILD",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "kidsAgeBand": null
+    }
+  }
+}
