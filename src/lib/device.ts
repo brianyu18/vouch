@@ -6,6 +6,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
 import { getLocales } from 'expo-localization';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
@@ -107,3 +108,7 @@ export async function startPush(ask = false): Promise<boolean> {
   } catch { return false; }
 }
 export async function stopPush() { if (token) await call('drop_push', { p_token: token }).catch(() => {}); token = null; }
+
+/** The address that opens an invite. With a web address set, the link works for people who don't have the app yet. */
+const WEB = (process.env.EXPO_PUBLIC_LINK_BASE || '').replace(/\/+$/, '');
+export const inviteLink = (code: string) => (WEB ? `${WEB}/join/${code}` : Linking.createURL(`/join/${code}`));

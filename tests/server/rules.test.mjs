@@ -26,6 +26,7 @@ const head = async (dater, who, seenBy = dater) => (await as(seenBy, 'crew_state
 before(async () => {
   db = await startDb({ port: 55441 });
   q = (s, a) => db.pool.query(s, a);
+  await q(`update app.settings set value=0 where name in ('start_days','invite_days')`); // free premium has its own tests at the end
   await person('maya', { phone: '14155550100' });
   for (const f of ['alex', 'sam', 'jordan']) await person(f, { live: false });
 });
@@ -326,4 +327,56 @@ test('two people kissing at the same moment always match, once', async () => {
   for (let i = 0; i < 8; i++) { await person('x' + i, {}); await person('y' + i, {}); }
   await Promise.all(Array.from({ length: 8 }, (_, i) => [as('x' + i, 'swipe', { p_dater: U['x' + i], p_target: U['y' + i], p_act: 'kiss' }), as('y' + i, 'swipe', { p_dater: U['y' + i], p_target: U['x' + i], p_act: 'kiss' })]).flat());
   for (let i = 0; i < 8; i++) assert.equal((await as('x' + i, 'picks')).length, 1);
+});
+
+const days = async (k) => Math.round((await q(`select extract(epoch from premium_until-now())/86400 d from app.profiles where id=$1`, [U[k]])).rows[0].d || 0);
+const set = (n, v) => q('update app.settings set value=$2 where name=$1', [n, v]);
+test('free premium at the start: on while setting up, then a month from going live, once per person', async () => {
+  await set('start_days', 30); await set('invite_days', 7);
+  await person('zuri', { live: false }); assert.equal((await as('zuri', 'home')).me.premium, false, 'a friend who isn’t dating');
+  await as('zuri', 'save_about', { p: { dating: true } }); assert.equal((await as('zuri', 'home')).me.premium, true, 'while setting up'); assert.equal((await as('zuri', 'my_invite')).setup, true);
+  await person('jude'); assert.equal(await days('jude'), 30); assert.equal((await as('jude', 'home')).me.premium, true);
+  assert.equal((await as('jude', 'crew_state', { p_dater: U.jude })).max, 5);
+  await q(`update app.profiles set premium_until=now()-interval '1 minute' where id=$1`, [U.jude]); assert.equal((await as('jude', 'home')).me.premium, false);
+  await as('jude', 'go_live', { p_ids: U.judeP }); assert.equal((await as('jude', 'home')).me.premium, false, 'changing the profile doesn’t start it again');
+  // leaving and coming back, even as jude+again@
+  await as('jude', 'delete_me'); assert.equal((await q(`select count(*)::int n from app.been_here where who is null and left_at is not null`)).rows[0].n > 0, true);
+  await person('jude+again'); assert.equal(await days('jude+again'), 0); assert.equal((await as('jude+again', 'home')).me.premium, false);
+});
+
+test('inviting: the inviter gets a week when someone new gets going, and only then', async () => {
+  await person('kit'); const mine = await as('kit', 'my_invite'); assert.equal(mine.code.length, 7); assert.equal((await as('kit', 'my_invite')).code, mine.code, 'one code, for good');
+  await no(as('kit', 'peek_invite', { p_code: mine.code }), /your own/);
+  await person('lou', { live: false }); const peek = await as('lou', 'peek_invite', { p_code: mine.code.toLowerCase() }); assert.equal(peek.hello, true); assert.equal(peek.name, 'Kit');
+  assert.equal((await as('lou', 'join_crew', { p_code: mine.code })).ok, false, 'a personal code never opens a seat');
+  await as('lou', 'use_invite', { p_code: mine.code }); assert.equal((await as('kit', 'my_invite')).coming, 1); assert.equal(await days('kit'), 30, 'signing up alone earns nothing');
+  // going live is what counts
+  const ids = [(await as('lou', 'add_piece', { p_kind: 'photo', p_path: `${U.lou}/one.jpg` })).id]; for (const n of [1, 2, 3]) ids.push((await as('lou', 'add_piece', { p_kind: 'prompt', p_question: 'Q' + n, p_answer: 'A' })).id);
+  await as('lou', 'save_basics', { p_name: 'Lou', p_birthdate: '1997-05-14', p_gender: 'Man', p_dating: true }); await as('lou', 'go_live', { p_ids: ids });
+  assert.equal(await days('kit'), 37); assert.equal(await days('lou'), 30, 'the new person gets what everyone gets'); assert.equal((await as('kit', 'my_invite')).joined, 1);
+  await as('lou', 'swipe', { p_dater: U.lou, p_target: U.p3, p_act: 'kiss' }); assert.equal(await days('kit'), 37, 'once');
+  // someone who was already here isn't new, whichever code they use
+  await as('p3', 'use_invite', { p_code: mine.code }); assert.equal((await as('kit', 'my_invite')).coming, 0);
+  await as('jude+again', 'use_invite', { p_code: mine.code }); assert.equal((await as('kit', 'my_invite')).coming, 0);
+});
+
+test('a crew code counts too, weeks wait for someone who isn’t live, and the first invite wins', async () => {
+  await person('max', { live: false }); const m = await as('max', 'my_invite'); await as('max', 'save_about', { p: { dating: true } });
+  const other = (await as('kit', 'my_invite')).code; await person('ned', { live: false }); await as('ned', 'join_crew', { p_code: (await as('max', 'new_invite')).code, p_rel: 'Friends' }); await as('ned', 'use_invite', { p_code: other });
+  assert.equal((await as('max', 'my_invite')).coming, 1); assert.equal((await as('kit', 'my_invite')).coming, 0);
+  const ids = [(await as('max', 'add_piece', { p_kind: 'photo', p_path: `${U.max}/one.jpg` })).id]; for (const n of [1, 2, 3]) ids.push((await as('max', 'add_piece', { p_kind: 'prompt', p_question: 'Q' + n, p_answer: 'A' })).id);
+  await as('ned', 'send_pitch', { p_dater: U.max, p_ids: ids }); await as('ned', 'send_pitch', { p_dater: U.max, p_ids: ids });
+  const w = await as('max', 'my_invite'); assert.equal(w.saved, 7); assert.equal(w.joined, 1); assert.equal(w.code, m.code); assert.equal(w.until, null);
+  await as('max', 'save_about', { p: { gender: 'Man' } }); await as('max', 'go_live', { p_pitch: U.ned }); assert.equal(await days('max'), 37); assert.equal((await as('max', 'my_invite')).saved, 0);
+  // the yearly limit, and switching it off
+  await set('invite_most', 1); await person('oz', { live: false }); await as('oz', 'join_crew', { p_code: (await as('max', 'new_invite')).code }); await as('oz', 'swipe', { p_dater: U.max, p_target: U.p3, p_act: 'kiss' }); assert.equal(await days('max'), 37); assert.equal((await as('max', 'my_invite')).full, true);
+  await set('invite_most', 26); await set('invite_days', 0); await person('pip', { live: false }); await as('pip', 'join_crew', { p_code: (await as('max', 'new_invite')).code }); await as('pip', 'swipe', { p_dater: U.max, p_target: U.p3, p_act: 'pass' }); assert.equal(await days('max'), 37);
+});
+
+test('when premium ends, nobody is dropped from a crew of five, and a sixth can’t join', async () => {
+  for (const f of ['r1', 'r2']) { await person(f, { live: false }); await as(f, 'join_crew', { p_code: (await as('max', 'new_invite')).code }); }
+  assert.equal((await as('max', 'crew_state', { p_dater: U.max })).heads.length, 6); await no(as('max', 'new_invite'), /full/);
+  await q(`update app.profiles set premium_until=now()-interval '1 minute' where id=$1`, [U.max]);
+  const c = await as('max', 'crew_state', { p_dater: U.max }); assert.equal(c.heads.length, 6); assert.equal(c.max, 3); await no(as('max', 'new_invite'), /full/);
+  assert.equal((await as('r2', 'swipe', { p_dater: U.max, p_target: U.p4, p_act: 'pass' })).ok, true);
 });

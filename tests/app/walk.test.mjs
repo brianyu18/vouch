@@ -22,6 +22,7 @@ const born = async (p, name) => { await p.type('First name', name); await p.type
 
 before(async () => {
   g = await startGate({ port: 54399, dbPort: 55444 });
+  await g.q(`update app.settings set value=0 where name in ('start_days','invite_days')`); // on again in the invite step
   await dater('theo', 'Man', '14155550111', 'my one good pasta'); await dater('priya', 'Woman', '14155550112', 'the marathon I walked'); await dater('ben', 'Man', '14155550113', 'my plants, by name');
 });
 after(async () => { Object.values(P).forEach((p) => p.close?.()); await g.stop(); });
@@ -125,6 +126,16 @@ step('my page: edits, insights, suggestions from a friend, vouches', async () =>
   await m.tap(/^Crew/); await m.see('Alex suggests an edit'); await m.tap('Use it'); await m.see('You used it');
   await a.tap('Vouch for Maya'); await a.tap('Friends'); await a.type('One true thing about them', 'Remembers every birthday'); await a.tap('Vouch for Maya'); await a.see('Maya sees it first');
   await m.tap('Me'); await m.tap('Your vouches and who you know'); await m.see('Remembers every birthday'); await m.tap('Show it'); await m.see('Take Alex’s off'); await m.tap('Back'); await m.see('Remembers every birthday');
+});
+step('an invite link: a friend of a friend signs up with it, and the week arrives', async () => {
+  await g.q(`update app.settings set value=case name when 'start_days' then 30 else 7 end where name in ('start_days','invite_days')`);
+  const m = P.maya; await m.tap('Settings'); await m.tap(/^Invite a friend/); await m.see('Get a week of premium'); const code = /Your invite code\W*([A-Z0-9]{3}-[A-Z0-9]{4})/.exec(m.text())[1];
+  const n = P.nora = await phone('nora', { at: `/join/${code}` }); await n.see('Your invite is saved. Sign in to get started', 15000); await signIn(n, 'nora'); await n.see('The basics'); await n.see('Show me'); await born(n, 'Nora'); await n.tap('Woman'); await n.tap('Next');
+  await n.see('Maya sent you'); await n.see('Maya gets a week of premium once you’re up and running'); await n.tap('Carry on'); await n.see('I’m looking for');
+  U.nora = (await g.q(`select id from auth.users where email='nora@example.test'`)).rows[0].id; await api('maya', 'my_invite', {}); m.w.dispatchEvent(new m.w.Event('focus'));
+  const ids = [(await photo('nora', 'a')).id]; for (const q of ['One', 'Two', 'Three']) ids.push((await api('nora', 'add_piece', { p_kind: 'prompt', p_question: q, p_answer: 'Yes' })).id); await api('nora', 'go_live', { p_ids: ids });
+  await m.see('1 friend got going', 8000); await m.see(/Your premium is free until/); await m.tap('Back'); await m.see(/Premium\W*Free until/); await m.tap(/^Premium/); await m.see(/Yours, free until/); await m.see('Invite a friend, get a week'); await m.tap('Back'); await m.tap('Back');
+  await g.q(`update app.settings set value=0 where name in ('start_days','invite_days')`); await g.q('update app.profiles set premium_until=null where id=$1', [U.maya]);
 });
 step('settings hold: filters, notifications, pause, blocking', async () => {
   const m = P.maya, was = (await g.q('select hi from app.profiles where id=$1', [U.maya])).rows[0].hi; await m.tap('Settings'); await m.tap('Who you see'); await m.tap('Oldest, less'); await m.tap('Only them'); await m.tap('Done'); await m.see('Settings');

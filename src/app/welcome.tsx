@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { toast } from '@/lib/api';
 import { e164 } from '@/lib/device';
 import { checkCode, keepCode, openWith, sendCode, useSession, WAYS } from '@/lib/session';
+import { goodCode, isHello, plainCode } from '@/lib/words';
 import { Btn, C, Dsp, Fl, In, Lk, rot, shadow, Small, Stk, T, Two, useSheet } from '@/ui/kit';
 
 const PICS = [require('../../assets/demo/priya.jpg'), require('../../assets/demo/theo.jpg'), require('../../assets/demo/nadia.jpg'), require('../../assets/demo/ben.jpg')];
@@ -24,7 +25,7 @@ function SignIn({ way }: { way: 'email' | 'phone' }) {
 }
 function Code() {
   const [c, setC] = useState(''), sheet = useSheet();
-  return <><Dsp z={22}>Your invite code</Dsp><Small>Eight letters and numbers, from the friend who asked you.</Small><In autoFocus placeholder="Invite code" autoCapitalize="characters" autoCorrect={false} value={c} onChangeText={setC} maxLength={12} /><Btn pri t="Next" on={() => { if (c.replace(/\W/g, '').length !== 8) return toast('Codes have eight letters and numbers'); keepCode(c.replace(/\W/g, '').toUpperCase()); sheet(null); toast('Got it. Sign in and you’re on their crew.'); }} /></>;
+  return <><Dsp z={22}>Your invite code</Dsp><Small>From the friend who sent it to you.</Small><In autoFocus placeholder="Invite code" autoCapitalize="characters" autoCorrect={false} value={c} onChangeText={setC} maxLength={12} /><Btn pri t="Next" on={() => { const x = plainCode(c); if (!goodCode(x)) return toast('Codes have seven or eight letters and numbers'); keepCode(x); sheet(null); toast(isHello(x) ? 'Got it. Sign in to get started.' : 'Got it. Sign in and you’re on their crew.'); }} /></>;
 }
 export default function Welcome() {
   const i = useSafeAreaInsets(), sheet = useSheet(), { code } = useSession(), main = WAYS.filter((w) => w === 'phone' || w === 'email') as ('email' | 'phone')[], more = WAYS.filter((w) => w !== 'phone' && w !== 'email') as ('apple' | 'google' | 'facebook')[];
@@ -38,7 +39,7 @@ export default function Welcome() {
       <T z={16.5} mid>Vouch is dating with a crew. They pick, you decide, and only you chat.</T>
       {main.map((w, n) => <Btn key={w} pri={!n} t={w === 'phone' ? 'Continue with phone' : 'Continue with email'} on={() => sheet(<SignIn way={w} />)} />)}
       {!!more.length && <Two>{more.map((w) => <Btn key={w} t={{ apple: 'Apple', google: 'Google', facebook: 'Facebook' }[w]} on={() => openWith(w)} />)}</Two>}
-      {code ? <Small mid w={700}>Your invite is saved. Sign in to join the crew.</Small> : <Lk t="I have an invite code" on={() => sheet(<Code />)} />}
+      {code ? <Small mid w={700}>Your invite is saved. Sign in to {isHello(code) ? 'get started' : 'join the crew'}.</Small> : <Lk t="I have an invite code" on={() => sheet(<Code />)} />}
       <Small mid c={C.grey}>Vouch is for people 18 and over. Nothing is ever posted for you.</Small>
     </ScrollView>
   );

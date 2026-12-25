@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { act, toast } from '@/lib/api';
 import { signOut, useSession } from '@/lib/session';
+import { isHello } from '@/lib/words';
 import { Btn, C, Fl, In, Lk, Ops, Scr, Small, T, Tap } from '@/ui/kit';
 
 /** Day, month and year as a real date, or null. */
@@ -12,7 +13,7 @@ export function born(d: string, m: string, y: string) {
   return Y > 1900 && x.getUTCFullYear() === Y && x.getUTCMonth() === M - 1 && x.getUTCDate() === D ? `${Y}-${String(M).padStart(2, '0')}-${String(D).padStart(2, '0')}` : null;
 }
 export default function Basics() {
-  const { code } = useSession(), [dating, setDating] = useState(!code), [name, setName] = useState(''), [d, setD] = useState(''), [m, setM] = useState(''), [y, setY] = useState(''), [g, setG] = useState<string | null>(null), [show, setShow] = useState('Everyone');
+  const { code } = useSession(), [dating, setDating] = useState(!code || isHello(code)), [name, setName] = useState(''), [d, setD] = useState(''), [m, setM] = useState(''), [y, setY] = useState(''), [g, setG] = useState<string | null>(null), [show, setShow] = useState('Everyone');
   const save = async () => {
     if (!name.trim()) return toast('Add your first name');
     const b = born(d, m, y); if (!b) return toast('Check your date of birth');

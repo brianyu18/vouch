@@ -16,7 +16,8 @@ Revision 11, December 2026. This is what the app does now. [SPEC-v2](SPEC-v2.md)
 
 - **Kisses:** 25 a day for a dater and their crew together. The dater divides them, changes start the next day, and the dater can spend anything nobody has used. No limit with premium.
 - **Dates:** one a week for each head in the crew. The dater can hand one over.
-- **Crew:** three friends, or five with premium. A guest gets one session of three hours.
+- **Crew:** three friends, or five with premium. A guest gets one session of three hours. When premium ends, everyone already on the crew stays.
+- **Free premium:** on while a new dater sets up, then 30 days from going live, once per person. Seven days more for each new person someone brings who goes live, pitches or swipes, up to 26 a year. Only the inviter is rewarded. The numbers live in `app.settings`.
 - **Matches:** when both sides say yes, each dater sees a pick. Nothing is sent until they send it. The first line a friend wrote is theirs to change.
 - **Checking first:** the dater can hold a friend's picks for 12, 24 or 72 hours, or until they decide.
 - **Friends see** the deck, each other's swipes and how their own picks did. **They never see** the dater's chats, who kissed the dater, or the matches the dater made.

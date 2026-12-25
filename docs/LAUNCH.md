@@ -6,6 +6,7 @@ Steps marked **you** need an account, a payment or an agreement in your name.
 
 1. **you** Have a Supabase organization on the Pro plan, then make a project in it for Vouch, in the region closest to your first users. Vouch needs a project of its own, never one shared with another app.
 2. Load the server: `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy call-relay`. Commands run in order from `supabase/migrations`, and nothing in them touches any other project.
+   Vouch's project is `pksmphqworzyvuwwgqem`, in the KORGI organization.
 3. Match the sign-in settings to `supabase/config.jsonc`. In the dashboard, under Authentication:
    - Confirm email is **on**. Without it, someone could claim another person's address.
    - Email code: 6 digits, 10 minutes.
@@ -41,11 +42,28 @@ Calls stay switched off until they have a relay, because without one each phone 
 
 ## 5. Not in the app yet
 
-- **Buying premium and packs.** The page shows what each plan includes and says it isn't on sale. It needs store products and prices. Until then: `update app.profiles set premium_until = now() + interval '30 days' where id = '...'`.
+- **Buying premium and packs.** The page shows what each plan includes and says it isn't on sale. It needs store products and prices. Until then, everyone gets the free start below.
 - **Facebook friends.** Meta has to approve the permission, and it only ever shows friends who use Vouch too.
 - **Privacy policy, terms and support address.** Both stores ask for them, and so do people. They need a lawyer's eye, because Vouch handles contacts and dating.
 - **Photo checks.** Reports hide a profile, but nothing looks at photos before they go up. Apple and Google both expect some form of moderation in a dating app.
 - **Age checks.** People give a date of birth and can't change it later. Some US states ask app stores to pass on an age signal, and the app doesn't read it yet.
+
+## Free premium and invites
+
+- A new dater has premium while they set up and for 30 days from going live, once per person.
+- Everyone has their own invite link, under Settings. When someone new uses it, or joins a crew with a code, and then goes live, pitches or swipes, the inviter gets 7 days. Weeks add up, wait for people who aren't live yet, and stop at 26 a year.
+- The person who was invited is promised nothing for joining. App Review has said it accepts thanking the sender but not paying people to download, so keep it that way in ads too.
+- When premium ends, nobody is dropped from a crew of five. A new friend can't join until there are fewer than three.
+- To keep people from starting over for another free month, a scrambled form of each email and phone stays for a year after an account is deleted. The privacy policy has to say so.
+
+Change the numbers in the SQL editor. They take effect at once, for people who start after that:
+
+```sql
+update app.settings set value = 7 where name = 'start_days';   -- free start, in days. 0 turns it off
+update app.settings set value = 7 where name = 'invite_days';  -- per friend, in days. 0 turns it off
+```
+
+**Links that open for everyone.** Without a web address, an invite link only opens on phones that already have Vouch, and the message carries the code for everyone else. Once you have a domain: put the web build (`npx expo export -p web`) on it, set `EXPO_PUBLIC_LINK_BASE`, then add the domain to `ios.associatedDomains` and `android.intentFilters` in `app.json` with the two files Apple and Google ask for, so the link opens the app where it's installed.
 
 ## Looking after it
 

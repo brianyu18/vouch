@@ -19,6 +19,7 @@ export interface FeedItem {
   target?: Mini; on?: OnWhat | null; back?: boolean; mine?: any; votes?: Vote[]; matched?: boolean; yes?: string[]; need?: number; piece?: Piece; photo?: string;
   plan?: { match: string | null; at: string; check: string; place: string; told: string[]; state: 'set' | 'late' | 'home' };
 }
+export interface Mine { code: string; days: number; start: number; setup: boolean; until?: string | null; saved: number; joined: number; coming: number; full: boolean }
 export interface Crew { dater: string; name: string; photo?: string | null; live: boolean; premium: boolean; mine: boolean; max: number; heads: Head[]; unread: number; feed: FeedItem[]; held?: number; picks?: number }
 export interface Me {
   id: string; name: string; age: number; gender?: string | null; show_me: string; goal?: string | null; job?: string | null; smoking: string; drinking: string; drugs: string; lo: number; hi: number; miles: number; circle: 'First' | 'Only' | 'Any';

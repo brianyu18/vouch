@@ -17,6 +17,7 @@ const PEOPLE = {
 export async function seed(g) {
   const id = {}, api = (who, fn, body) => g.call(id[who], fn, body), num = {};
   let n = 100;
+  await g.q(`update app.settings set value=0 where name in ('start_days','invite_days')`); // on the free plan, so the Kiss jar and its limits show
   const person = async (k, gender, born, dating) => {
     num[k] = `1415555${String(++n).padStart(4, '0')}`;
     id[k] = (await g.q('insert into auth.users(email,phone,email_confirmed_at,phone_confirmed_at) values ($1,$2,now(),now()) returning id', [`${k}@example.test`, num[k]])).rows[0].id;
@@ -50,5 +51,6 @@ export async function seed(g) {
   await api('theo', 'swipe', { p_dater: id.theo, p_target: id.maya, p_act: 'kiss' });
   await api('sam', 'share_card', { p_dater: id.maya, p_target: id.priya, p_body: 'soup person. thoughts?' });
   for (const k of ['ben', 'sofia']) await api(k, 'swipe', { p_dater: id[k], p_target: id.maya, p_act: 'kiss' });
+  await g.q(`update app.settings set value=case name when 'start_days' then 30 else 7 end where name in ('start_days','invite_days')`);
   return id;
 }

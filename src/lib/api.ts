@@ -45,7 +45,7 @@ export async function act<T = any>(fn: string, args: Record<string, unknown> = {
 /* ---------- live updates ---------- */
 const TOUCHES: Record<string, string[]> = {
   crew: ['crew_state', 'home', 'results', 'deck', 'see_person', 'pool', 'pitches_in', 'matches_list', 'match_state'], held: ['held_list', 'crew_state', 'home'], match: ['picks', 'matches_list', 'home', 'crew_state', 'match_state', 'deck', 'likes'],
-  text: ['match_state', 'matches_list', 'picks', 'home'], results: ['results', 'home'], pitch: ['pitches_in', 'home'], invite: ['home'], askv: ['home'], vouch: ['my_vouches', 'home'], plan: ['match_state', 'crew_state'], ring: ['match_state', 'matches_list'], call: ['ring_state'],
+  text: ['match_state', 'matches_list', 'picks', 'home'], results: ['results', 'home'], pitch: ['pitches_in', 'home'], invite: ['home'], askv: ['home'], vouch: ['my_vouches', 'home'], plan: ['match_state', 'crew_state'], ring: ['match_state', 'matches_list'], call: ['ring_state'], premium: ['my_invite', 'home', 'crew_state', 'likes', 'insights'],
 };
 export function listen(uid: string) {
   const due = new Set<string>();
