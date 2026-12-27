@@ -2,16 +2,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { act } from './api';
 import { play, RTC } from './rtc';
+import { useHome } from './session';
 import { supabase } from './supabase';
 
-export const callsOn = process.env.EXPO_PUBLIC_CALLS === 'on' && !!RTC;
+/** Off until the server says calls are on. Until then nothing in the app mentions Ring. */
+export const useCalls = () => !!useHome().data?.calls && !!RTC;
 
 /** Connects the voices for one call. `first` is true on exactly one of the two phones, and that one makes the offer. */
 export function useVoice(ring: string, first: boolean, on: boolean) {
   const [state, setState] = useState<'wait' | 'on' | 'bad'>('wait'), [mute, setMute] = useState(false), mic = useRef<any>(null);
   useEffect(() => { mic.current?.getAudioTracks().forEach((t: any) => { t.enabled = !mute; }); }, [mute]);
   useEffect(() => {
-    if (!on || !callsOn) return;
+    if (!on || !RTC) return;
     let gone = false, pc: any, quiet: (() => void) | undefined; const early: any[] = [];
     const ch = supabase.channel(`call:${ring}`, { config: { private: true, broadcast: { self: false } } });
     const tell = (d: object) => ch.send({ type: 'broadcast', event: 'rtc', payload: d });

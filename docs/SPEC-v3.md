@@ -24,9 +24,9 @@ Revision 12, December 2026. This is what the app does now. [SPEC-v2](SPEC-v2.md)
 - **Matches:** when both sides say yes, each dater sees a pick. Nothing is sent until they send it. The first line a friend wrote is theirs to change.
 - **Checking first:** the dater can hold a friend's picks for 12, 24 or 72 hours, or until they decide.
 - **Friends see** the deck, each other's swipes and how their own picks did. **They never see** the dater's chats, who kissed the dater, or the matches the dater made.
-- **Ring:** one a month, or three with premium. It counts when the other person says yes. Ninety seconds, and longer only when both want it. Voice only, through a relay.
+- **Ring:** one a month, or three with premium. It counts when the other person says yes. Ninety seconds, and longer only when both want it. Voice only, through a relay. Nothing in the app mentions it until calls are switched on for the server.
 - **Free always:** seeing what's left, editing a profile, and friends' suggestions.
-- **Safety:** 18 and over in both roles. A report also blocks. Three reports hide a profile, two for "Under 18". A deleted account takes its photos, chats and matches with it.
+- **Safety:** 18 and over in both roles. A report also blocks. What a friend writes in the crew (chat, a line on a vote, a shared profile's note, a suggested edit, a good word) can be reported by the dater and the crew: it hides for whoever reported it, and nobody is blocked or told. Three reports hide a profile, two for "Under 18". A deleted account takes its photos, chats and matches with it.
 - **Privacy:** contacts and Instagram names are scrambled before they're kept. Location is rounded to about half a mile on the phone. Photos are private and open with links that expire.
 
 ## How it's built

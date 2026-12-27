@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import { act } from '@/lib/api';
 import type { CrewVote, Head } from '@/lib/types';
 import { ITEM, list } from '@/lib/words';
-import { Av, Btn, C, Dsp, Hand, Ic, In, Row, Small, T, useSheet } from './kit';
+import { Av, Btn, C, Dsp, Hand, Ib, Ic, In, Row, Small, T, useSheet } from './kit';
+import { ReportLine } from './report';
 
 const names = (v: CrewVote, yes: boolean, me: string) => { const a = v.votes.filter((x) => x.yes === yes); return [...a.filter((x) => x.who === me).map(() => 'You'), ...a.filter((x) => x.who !== me).map((x) => x.name)]; };
 /** "Alex and Sam say Item?" and "Jordan isn’t seeing it", in the same size, side by side. */
@@ -24,8 +25,11 @@ export function VoteFaces({ v, waiting = 0 }: { v: CrewVote; waiting?: number })
     </View>
   );
 }
-/** What each friend wrote, yes and no alike. */
-export const VoteLines = ({ v }: { v: CrewVote }) => <>{v.votes.filter((x) => x.line).map((x) => <Row key={x.who} style={{ alignSelf: 'stretch', gap: 8, backgroundColor: '#fff', borderRadius: 17, paddingVertical: 6, paddingLeft: 6, paddingRight: 12 }}><Av path={x.photo} name={x.name} z={26} /><Hand w={600} z={15.5} style={{ flex: 1 }}>{x.line}</Hand><Ic n={x.yes ? 'date' : 'x'} z={15} fill={x.yes ? C.pink : 'none'} /></Row>)}</>;
+/** What each friend wrote, yes and no alike. Anyone who can read a line can report it. */
+export function VoteLines({ v, me }: { v: CrewVote; me: string }) {
+  const sheet = useSheet();
+  return <>{v.votes.filter((x) => x.line).map((x) => <Row key={x.who} style={{ alignSelf: 'stretch', gap: 8, backgroundColor: '#fff', borderRadius: 17, paddingLeft: 6, paddingRight: x.who === me ? 12 : 0, minHeight: 44 }}><Av path={x.photo} name={x.name} z={26} /><Hand w={600} z={15.5} style={{ flex: 1, paddingVertical: 6 }}>{x.line}</Hand><Ic n={x.yes ? 'date' : 'x'} z={15} fill={x.yes ? C.pink : 'none'} />{x.who !== me && <Ib n="flag" c={C.grey} label={`Report ${x.name}’s line`} on={() => sheet(<ReportLine feed={v.id} who={x.who} name={x.name} line={x.line!} />)} />}</Row>)}</>;
+}
 
 /** On a profile or a pick: who on the crew agrees, who doesn’t, and why. */
 export function VoteBlock({ v, me }: { v?: CrewVote | null; me: string }) {
@@ -35,7 +39,7 @@ export function VoteBlock({ v, me }: { v?: CrewVote | null; me: string }) {
       <Dsp z={19} mid>{v.called ? 'The crew’s calling it' : 'What the crew thinks'}</Dsp>
       <VoteFaces v={v} />
       <View>{voteWords(v, me).map((t) => <T key={t} w={700} mid>{t}</T>)}</View>
-      <VoteLines v={v} />
+      <VoteLines v={v} me={me} />
     </View>
   );
 }

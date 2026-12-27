@@ -5,14 +5,14 @@ import Svg, { Circle } from 'react-native-svg';
 import { useServer } from '@/lib/api';
 import { useMe } from '@/lib/session';
 import type { Ring } from '@/lib/types';
-import { callsOn, here, useVoice } from '@/lib/voice';
+import { here, useCalls, useVoice } from '@/lib/voice';
 import { clock } from '@/lib/words';
 import { Av, back, Btn, C, Dsp, Load, Oops, Scr, Small, T, Two } from '@/ui/kit';
 
 export default function Call() {
-  const { id } = useLocalSearchParams<{ id: string }>(), me = useMe(), { data: r, error, refetch, dataUpdatedAt } = useServer<Ring>('ring_state', { p_ring: id }), [, tick] = useState(0);
-  const both = r?.here === 2, open = r?.state === 'yes', voice = useVoice(id, !!r && me.id < r.other, !!both && open);
-  useEffect(() => { if (!callsOn) return; here(id, 'join'); return () => { here(id, 'leave'); }; }, [id]);
+  const { id } = useLocalSearchParams<{ id: string }>(), me = useMe(), calls = useCalls(), { data: r, error, refetch, dataUpdatedAt } = useServer<Ring>('ring_state', { p_ring: id }), [, tick] = useState(0);
+  const both = r?.here === 2, open = r?.state === 'yes', voice = useVoice(id, !!r && me.id < r.other, calls && !!both && open);
+  useEffect(() => { if (!calls) return; here(id, 'join'); return () => { here(id, 'leave'); }; }, [id, calls]);
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 500), p = setInterval(() => refetch(), 5000); return () => { clearInterval(t); clearInterval(p); }; }, [refetch]);
   const left = r ? (r.started_at ? Math.max(0, r.secs - Math.floor((Date.now() - dataUpdatedAt) / 1000)) : 90) : 90, up = !!r?.started_at && !left && !r.both_keep;
   // twenty seconds to answer "keep talking?", then it ends by itself
@@ -23,7 +23,7 @@ export default function Call() {
   useEffect(() => { if (done) leave(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   if (error && !r) return <Scr title=""><Oops t={error.message} again={refetch} /></Scr>;
   if (!r || done) return <Scr><Load /></Scr>;
-  if (!callsOn) return <Scr title=""><Oops t="Voice calls aren’t switched on in this version yet." again={back} /></Scr>;
+  if (!calls) return <Scr title=""><Oops t="Voice calls aren’t switched on yet." again={back} /></Scr>;
   const hang = async () => { await here(id, r.started_at ? 'end' : 'leave'); leave(); };
   return (
     <View style={{ flex: 1, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>

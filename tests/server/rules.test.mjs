@@ -173,6 +173,35 @@ test('the vote never reaches the other person or their crew', async () => {
   await as('noa', 'remove_member', { p_swiper: U.p10 }); await join('noa', 'wren');
 });
 
+test('a line on a vote can be reported by the dater and the crew, and by nobody else', async () => {
+  const last = async (k) => (await as(k, 'crew_state', { p_dater: U.noa })).feed.filter((x) => x.kind === 'call').at(-1), f = await last('noa'), line = async (k) => (await last(k)).vote.votes.find((v) => v.name === 'Ana')?.line;
+  const rep = (k, who = 'ana') => as(k, 'report_line', { p_feed: f.id, p_who: U[who], p_reason: 'Mean or cruel', p_note: 'Not okay' }), gone = /isn’t there any more/;
+  // the other person, their crew and strangers get the same answer as for a line that doesn't exist
+  for (const k of ['p10', 'otto', 'p3']) await no(rep(k), gone);
+  await no(rep('ana'), gone); await no(rep('noa', 'eli'), gone);
+  assert.equal(await line('noa'), 'Too many marathons'); await rep('noa'); assert.equal(await line('noa'), null); assert.equal(await line('wren'), 'Too many marathons'); await no(rep('noa'), gone);
+  const r = (await q(`select who,about,for_dater,reason,note,line from app.reports where feed_id=$1`, [f.id])).rows; assert.deepEqual(r, [{ who: U.noa, about: U.ana, for_dater: U.noa, reason: 'Mean or cruel', note: 'Not okay', line: 'Too many marathons' }]);
+  // nobody is blocked or told, the vote still counts, and a new line shows again
+  assert.ok((await as('noa', 'crew_state', { p_dater: U.noa })).heads.find((h) => h.id === U.ana)); assert.equal((await last('noa')).vote.votes.find((v) => v.name === 'Ana').yes, false); assert.equal(await line('ana'), 'Too many marathons');
+  await as('ana', 'vote_call', { p_feed: f.id, p_yes: false, p_line: 'Runs a lot' }); assert.equal(await line('noa'), 'Runs a lot');
+  // lines are looked at by hand: three of them don't hide a dating profile
+  await rep('noa'); await rep('wren'); await rep('eli'); assert.equal((await q(`select hidden_at from app.profiles where id=$1`, [U.ana])).rows[0].hidden_at, null);
+  await q(`delete from app.reports where feed_id=$1`, [f.id]);
+});
+
+test('what a friend writes in the crew chat can be reported, and only by people who can read it', async () => {
+  const all = async (k) => (await as(k, 'crew_state', { p_dater: U.noa })).feed, find = async (k, id) => (await all(k)).find((x) => x.id === id), rep = (k, id, who = 'eli') => as(k, 'report_line', { p_feed: id, p_who: U[who], p_reason: 'Threatening' }), gone = /isn’t there any more/;
+  await as('eli', 'post', { p_dater: U.noa, p_body: 'Something awful' }); const m = (await all('noa')).at(-1); assert.equal(m.body, 'Something awful');
+  for (const k of ['p10', 'otto', 'p3', 'eli']) await no(rep(k, m.id), gone); await no(rep('noa', m.id, 'ana'), gone); await no(rep('noa', 999999), gone);
+  await rep('ana', m.id); let x = await find('ana', m.id); assert.deepEqual([x.hid, x.body], [true, null]); assert.equal((await as('ana', 'older', { p_dater: U.noa, p_before: null })).find((i) => i.id === m.id).body, null); await no(rep('ana', m.id), gone);
+  x = await find('noa', m.id); assert.deepEqual([x.hid, x.body], [undefined, 'Something awful']);
+  assert.deepEqual((await q('select about,for_dater,line from app.reports where feed_id=$1', [m.id])).rows, [{ about: U.eli, for_dater: U.noa, line: 'Something awful' }]);
+  // a suggested prompt keeps both halves of what was written
+  await as('eli', 'suggest_edit', { p_dater: U.noa, p_piece: null, p_question: 'Worst thing', p_text: 'Everything' }); const e = (await all('noa')).at(-1); assert.equal(e.kind, 'edit');
+  await rep('noa', e.id); x = await find('noa', e.id); assert.deepEqual([x.hid, x.body, x.data.q], [true, null, undefined]); assert.equal((await q('select line from app.reports where feed_id=$1', [e.id])).rows[0].line, 'Worst thing: Everything');
+  await as('noa', 'answer_edit', { p_feed: e.id, p_yes: false }); await q('delete from app.reports where feed_id is not null');
+});
+
 test('Item? twice agrees for free, Undo takes it back, a guest’s vote shows but doesn’t count, and the dater can take it back', async () => {
   const last = async () => (await as('noa', 'crew_state', { p_dater: U.noa })).feed.filter((x) => x.kind === 'call').at(-1);
   await as('noa', 'set_member', { p_swiper: U.ana, p_hold: false });
@@ -285,6 +314,11 @@ test('the date plan: only the friends who were told, and a nudge when it’s lat
   assert.equal((await as('alex', 'crew_state', { p_dater: U.maya })).feed.find((f) => f.kind === 'plan').plan.state, 'late');
   await as('alex', 'nudge', { p_dater: U.maya }); await no(as('sam', 'nudge', { p_dater: U.maya }), /Nothing to check/);
   await as('maya', 'home_safe', { p_match: U.m1 });
+});
+
+test('Ring stays off until calls are switched on, and comes back by itself', async () => {
+  assert.equal((await as('maya', 'home')).calls, false); await no(as('maya', 'ring_ask', { p_match: U.m1 }), /switched on/);
+  await set('calls', 1); assert.equal((await as('maya', 'home')).calls, true);
 });
 
 test('Ring: one a month, only counted when they say yes, 90 seconds unless both keep going', async () => {

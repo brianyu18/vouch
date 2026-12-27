@@ -71,6 +71,8 @@ step('the crew chat goes both ways, live', async () => {
   await m.type('Message the crew', 'okay be nice'); await m.tap('Send'); await m.see('okay be nice');
   if (!/\/f\/chat/.test(a.path())) await a.tap(/^Chat/); await a.see('okay be nice'); await a.type('Message the crew', 'no promises'); await a.tap('Send'); await m.see('no promises');
   await a.tap('Stickers'); await a.tap('told you'); await m.see('told you');
+  // Maya reports one message. the words go for Maya, stay for Alex, and the chat carries on
+  await m.tap('Alex: no promises'); await m.tap(/^Report this message/); await m.see('What’s wrong with this message?'); await m.tap('Something else'); await m.tap('Report this message'); await m.see('You reported this message'); await m.gone('no promises'); await a.see('no promises');
 });
 step('the friend swipes: a Kiss on one prompt with a first line, then Item? and a vote', async () => {
   const a = P.alex, m = P.maya;
@@ -101,6 +103,8 @@ step('they kiss back: a pick lands, only the dater decides, and the two talk', a
   await P.alex.tap(/^My picks/); await P.alex.see('It’s a match'); await P.alex.see('1 hit');
   // the pick Maya decides on shows who agrees and who doesn't
   const third = P.third.toLowerCase(); await api(third, 'swipe', { p_dater: U[third], p_target: U.maya, p_act: 'kiss' }); await m.tap('Back'); await m.tap('1 pick waiting'); await m.see('What the crew thinks'); await m.see('Sam says Item?'); await m.see('Alex isn’t seeing it'); await m.see('You’d be bored by June');
+  // reporting a line hides it for Maya and changes nothing else
+  await m.tap('Report Alex’s line'); await m.see('What’s wrong with this line?'); await m.tap('Mean or cruel'); await m.tap('Report this line'); await m.see('You won’t see that line again'); await m.gone('You’d be bored by June'); await m.see('Alex isn’t seeing it');
   assert.ok(!JSON.stringify([await api(third, 'picks'), await api(third, 'home'), await api(third, 'likes')]).includes('bored')); await m.tap('Dump'); await m.see('Nothing was sent'); await m.tap('Back'); await m.tap(/^Matches/); await m.tap(new RegExp(`^${P.first}\\.`)); await m.see('pull up a chair');
 });
 step('the date plan reaches the friend, and home safe does too', async () => {
@@ -111,7 +115,9 @@ step('the date plan reaches the friend, and home safe does too', async () => {
 });
 step('a Ring: asked, answered, 90 seconds, and longer only when both say so', async () => {
   const m = P.maya, k = P.first.toLowerCase(), o = P.other = await phone(k); await signIn(o, k); await o.see(/just you, for now/i); await o.tap(/^Matches/); await o.tap(/^Maya\./); await o.see('Tell me everything, twice'); await o.type('Message Maya', 'I did save you a chair'); await o.tap('Send');
-  await m.tap('Back'); await m.see('I did save you a chair'); await m.tap(`Ring ${P.first}`); await m.see('1 of 1 left this month'); await m.tap(`Ask ${P.first}`); await m.see('You asked to ring');
+  await m.tap('Back'); await m.see('I did save you a chair');
+  // no trace of it until the server says calls are on, then it’s there without a new build
+  assert.equal(m.can(`Ring ${P.first}`), false); await g.q(`update app.settings set value=1 where name='calls'`); await o.type('Message Maya', 'Call me sometime'); await o.tap('Send'); await m.see('Call me sometime'); await m.tap(`Ring ${P.first}`); await m.see('1 of 1 left this month'); await m.tap(`Ask ${P.first}`); await m.see('You asked to ring');
   await o.see('Maya wants to ring you'); await o.tap('Say yes'); await m.see(`${P.first} said yes`); await m.tap('Ring now'); await m.see(`Waiting for ${P.first} to pick up`); await o.tap('Ring now');
   await m.see('You’re talking'); await o.see('You’re talking'); await m.see(/1:2\d|1:30/); await m.tap('Mute'); assert.equal(m.mic.enabled, false); await m.tap('Unmute');
   await g.q(`update app.rings set started_at=now()-interval '91 seconds' where state='yes'`); await m.see('Keep talking?', 8000); await o.see('Keep talking?', 8000); await m.tap('Keep talking'); await m.see(`You said yes. Waiting for ${P.first}`); await o.tap('Keep talking'); await m.see('as long as you like'); await o.see('as long as you like');

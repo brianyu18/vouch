@@ -34,11 +34,13 @@ Supabase's built-in email only reaches people on your own Supabase team. Before 
 
 ## 4. Ring calls
 
-Calls stay switched off until they have a relay, because without one each phone would learn the other's network address.
+The app shows nothing about calls until they have a relay, because without one each phone would learn the other's network address.
 
 1. **you** Make a TURN key in Cloudflare Realtime.
 2. `npx supabase secrets set CALL_KEY_ID=... CALL_KEY_TOKEN=...`
-3. Set `EXPO_PUBLIC_CALLS=on` and rebuild.
+3. In the SQL editor: `update app.settings set value = 1 where name = 'calls';`
+
+The call button, the Ring notifications and the Ring rows on the premium page appear the next time the app refreshes. Set it back to 0 to hide them again. Neither needs a new build.
 
 ## 5. Not in the app yet
 
@@ -88,6 +90,12 @@ Three people reporting someone hides that person, and two are enough for "Under 
 ```sql
 -- waiting reports, newest first
 select r.created_at, r.reason, r.note, r.about, p.first_name, p.hidden_at from app.reports r join app.profiles p on p.id = r.about where r.handled_at is null order by r.created_at desc limit 50;
+-- only words written in a crew: a chat message or a line on a vote. these never hide anyone, so read them and decide
+select r.id, r.created_at, r.reason, r.note, r.line, r.about, r.feed_id from app.reports r where r.line is not null and r.handled_at is null order by r.created_at desc limit 50;
+-- take a chat message down for everyone
+update app.feed set gone = true where id = 0;
+-- take a line on a vote down for everyone
+update app.call_votes set line = null where feed_id = 0 and who = '...';
 -- you looked at it
 update app.reports set handled_at = now() where about = '...';
 -- it was a mistake: show them again

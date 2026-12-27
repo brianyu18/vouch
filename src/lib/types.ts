@@ -18,7 +18,7 @@ export interface Head {
 }
 export interface FeedItem {
   id: number; kind: 'msg' | 'stk' | 'ev' | 'card' | 'edit' | 'win' | 'sys' | 'vch' | 'call' | 'plan' | 'askk'; who: string | null; at: string; body?: string | null; state: string; data: Record<string, any>;
-  target?: Mini; on?: OnWhat | null; back?: boolean; mine?: any; votes?: Vote[]; matched?: boolean; vote?: CrewVote | null; piece?: Piece; photo?: string;
+  target?: Mini; on?: OnWhat | null; back?: boolean; hid?: boolean; mine?: any; votes?: Vote[]; matched?: boolean; vote?: CrewVote | null; piece?: Piece; photo?: string;
   plan?: { match: string | null; at: string; check: string; place: string; told: string[]; state: 'set' | 'late' | 'home' };
 }
 export interface Mine { code: string; days: number; start: number; setup: boolean; until?: string | null; saved: number; joined: number; coming: number; full: boolean }
@@ -29,7 +29,7 @@ export interface Me {
 }
 export interface CrewRow { dater: string; name: string; photo?: string | null; live: boolean; pitched: boolean; guest: boolean; ends_at?: string | null; kiss: number; all: number; date: number; unread: number; held: number; edits: number }
 export interface Home {
-  me: Me | null; closed?: boolean; crews: CrewRow[]; invites: { dater: string; name: string; photo?: string | null }[]; asks: { dater: string; dater_name: string; subject: string; name: string; photo?: string | null }[];
+  me: Me | null; closed?: boolean; calls?: boolean; crews: CrewRow[]; invites: { dater: string; name: string; photo?: string | null }[]; asks: { dater: string; dater_name: string; subject: string; name: string; photo?: string | null }[];
   removed: string[]; vouches_waiting: number; crew_size: number; crew_unread: number; new_picks: number; new_texts: number;
 }
 export interface Side { match: string; state: 'new' | 'hold' | 'dumped' | 'open'; by: string | null; by_name: string | null; act: Act; on?: OnWhat | null; opener?: string | null; shared: boolean; person: Mini; votes: Vote[]; vote?: CrewVote | null; web?: Web | null; last?: { mine: boolean; body: string; at: string } | null; unread?: boolean; ring?: boolean }

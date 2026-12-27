@@ -8,7 +8,8 @@ import { STICKERS } from '@/lib/prompts';
 import type { Act, Crew, FeedItem } from '@/lib/types';
 import { APP, day, DID, ITEM, list, onWhat, time } from '@/lib/words';
 import { crewColor } from './deck';
-import { Av, Btn, C, Dsp, Hand, Ib, Ic, In, Lips, Lk, Paper, Photo, Pola, rot, Row, shadow, Small, Stk, T, Tag, Tap, Tape, tint, Two, useSheet } from './kit';
+import { Av, Btn, C, Dsp, Hand, Ib, Ic, In, Lips, Lk, Ln, Paper, Photo, Pola, rot, Row, shadow, Small, Stk, T, Tag, Tap, Tape, tint, Two, useSheet } from './kit';
+import { ReportLine } from './report';
 import { VoteFaces, VoteLines, voteWords, waitingOn, Why } from './vote';
 
 export const Votes = ({ on }: { on: (a: Act) => unknown }) => <View style={{ flexDirection: 'row', gap: 7 }}>{([['pass', 'x', 'Pass'], ['date', 'date', ITEM], ['kiss', 'kiss', 'Kiss']] as const).map(([a, i, t]) => <Tap key={a} label={t} onPress={() => on(a)} style={{ flex: 1, minHeight: 46, borderWidth: 1.25, borderColor: a === 'date' ? C.ink : '#8b8b96', backgroundColor: a === 'date' ? C.lime : '#fff', borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }}><Ic n={i} z={18} fill={a === 'date' ? C.pink : 'none'} /><T w={800} z={14}>{t}</T></Tap>)}</View>;
@@ -19,13 +20,17 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
   const nm = (id?: string | null) => (id === me ? 'You' : crew.heads.find((h) => h.id === id)?.name || 'A friend who left'), who = nm(f.who);
   const tight = !!prev && prev.who === f.who && prev.kind === 'msg' && f.kind === 'msg', p = f.target;
   const wrap = (b: ReactNode) => <View style={{ flexDirection: 'row', gap: 7, alignItems: 'flex-end', justifyContent: mine ? 'flex-end' : 'flex-start', marginTop: tight ? -5 : 0 }}>{!mine && (tight ? <View style={{ width: 28 }} /> : <Av path={head?.photo} name={who} z={28} c={color} w={2} />)}<View style={{ maxWidth: f.kind === 'msg' ? '80%' : '90%' }}>{b}</View></View>;
+  // anything a friend wrote here can be reported. the words go for whoever reported them, and only for them
+  const report = () => sheet(<ReportLine is="message" feed={f.id} who={f.who!} name={who} line={f.body || f.data.q} />), flag = !mine && !!(f.body || f.data.q) && <Ib n="flag" c={C.grey} label={`Report what ${who} wrote`} on={report} style={{ marginVertical: -8, marginRight: -8 }} />;
+  const hid = <Small style={{ paddingVertical: 4 }}>You reported this message</Small>;
   const bubble = (t: string) => mine
     ? <LinearGradient colors={['#645bf5', '#8a5cf0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 19, borderBottomRightRadius: 5, paddingVertical: 8, paddingHorizontal: 13 }}><T z={15.5} c="#fff">{t}</T></LinearGradient>
-    : <View style={{ borderWidth: 1.25, borderColor: color, borderRadius: 19, borderBottomLeftRadius: 5, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: '#fff' }}>{!tight && <T w={700} z={13} c={color}>{who}</T>}<T z={15.5}>{t}</T></View>;
+    : <Tap label={`${who}: ${t}`} onPress={() => sheet(<MsgSheet {...{ who, t, report }} />)} style={{ borderWidth: 1.25, borderColor: color, borderRadius: 19, borderBottomLeftRadius: 5, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: '#fff' }}>{!tight && <T w={700} z={13} c={color}>{who}</T>}<T z={15.5}>{t}</T></Tap>;
   const open = () => p && router.push(`/person/${p.id}?for=${crew.dater}`);
   const pic = (h: number) => <Tap label={`Open ${p!.name}’s profile`} onPress={open}><Photo path={p!.photo} style={{ width: '100%', height: h, borderRadius: 8 }} /><View style={[{ position: 'absolute', left: 8, bottom: 9, backgroundColor: '#fff', borderRadius: 6, paddingVertical: 5, paddingHorizontal: 10 }, rot(-1.5)]}><T w={800} z={18}>{p!.name}, {p!.age}</T></View></Tap>;
 
   if (f.kind === 'sys') return <T mid z={13.5} c={C.grey}>{f.body}</T>;
+  if (f.hid && f.kind !== 'card') return wrap(hid);
   if (f.kind === 'msg') return wrap(bubble(f.body || ''));
   if (f.kind === 'stk') return wrap(<Stk z={112} fs={19} w={800} bg={mine ? C.lime : tint(color, 0.26)} style={rot(mine ? 7 : -7)}>{f.body || ''}</Stk>);
   if (f.kind === 'ev' && p) return wrap(
@@ -36,7 +41,7 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
     </Tap>);
   if (f.kind === 'card' && p) {
     const n = Math.max((f.votes || []).filter((v) => v.act === 'kiss').length, (f.votes || []).filter((v) => v.act === 'date').length);
-    return wrap(<View style={{ width: 262, gap: 6, alignItems: mine ? 'flex-end' : 'flex-start' }}>{bubble(f.body || '')}<View style={[{ width: '100%', borderWidth: 1.25, borderColor: C.line, borderRadius: 8, padding: 8, gap: 9, backgroundColor: '#fff' }, shadow]}>{pic(204)}{n > 1 && <Stk z={58} w={800} fs={18} style={[{ position: 'absolute', right: -6, top: -8 }, rot(10)]}>{`×${n}`}</Stk>}{!!p.q && <View style={{ backgroundColor: C.lilac, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 15 }}><T w={700} z={13.5} c="#3f3a86">{p.q}</T><Hand w={600} numberOfLines={3}>{p.a}</Hand></View>}
+    return wrap(<View style={{ width: 262, gap: 6, alignItems: mine ? 'flex-end' : 'flex-start' }}>{f.hid ? hid : bubble(f.body || '')}<View style={[{ width: '100%', borderWidth: 1.25, borderColor: C.line, borderRadius: 8, padding: 8, gap: 9, backgroundColor: '#fff' }, shadow]}>{pic(204)}{n > 1 && <Stk z={58} w={800} fs={18} style={[{ position: 'absolute', right: -6, top: -8 }, rot(10)]}>{`×${n}`}</Stk>}{!!p.q && <View style={{ backgroundColor: C.lilac, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 15 }}><T w={700} z={13.5} c="#3f3a86">{p.q}</T><Hand w={600} numberOfLines={3}>{p.a}</Hand></View>}
       {(f.votes || []).map((v) => <Row key={v.who} style={{ gap: 6 }}><Av path={crew.heads.find((h) => h.id === v.who)?.photo} name={nm(v.who)} z={24} /><T w={600} z={13.5}>{nm(v.who)} {v.act === 'date' ? `said ${ITEM}` : 'kissed'}</T></Row>)}
       {f.matched ? <Did t="Already a match" /> : f.mine ? (f.mine === 'pass' ? <Did t="You passed" /> : null) : f.vote && f.vote.mine !== null ? <Did t={f.vote.mine ? `You said ${ITEM}` : 'You’re not seeing it'} /> : !p.here ? <Did t={`Not on ${APP} right now`} /> : <Votes on={(a) => act('swipe', { p_dater: crew.dater, p_target: p.id, p_act: a, p_shown: true }, a === 'pass' ? `Passed on ${p.name}` : own ? `You ${DID[a]} ${p.name}` : (r) => r.agreed ? 'You agree. That one was free.' : a === 'kiss' ? `Kissed ${p.name} for ${crew.name}` : `${ITEM} on ${p.name} for ${crew.name}`)} />}</View></View>);
   }
@@ -47,16 +52,16 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
       {!!f.on && <Small mid c={C.ink}>{who} picked {onWhat(f.on)}</Small>}
       <VoteFaces v={v} waiting={left} />
       {!!v.votes.length && <View>{voteWords(v, me).map((t) => <T key={t} w={700} mid>{t}</T>)}</View>}
-      <VoteLines v={v} />
+      <VoteLines v={v} me={me} />
       {v.called && <Dsp z={20} mid>The crew’s calling it</Dsp>}
       {!v.live ? <T w={800} mid>{own ? 'You took this one back' : 'Taken back'}</T>
         : own ? <><Small mid c={C.ink}>It’s out as a like from you. You decide the rest.</Small>{!mine && <Lk t="Not my type" on={() => act('react', { p_feed: f.id, p_more: false }, (r) => (r.back ? `${who}’s ${ITEM} was taken back` : undefined))} />}</>
         : said ? <><Row style={{ gap: 0 }}><Lk t={line ? 'Change my line' : 'Add a line'} on={() => sheet(<Why v={v} yes={!!v.mine} line={line} dater={crew.name} name={p.name} />)} />{!mine && <Lk t="Change my vote" on={() => cast(!v.mine)} />}</Row><Small mid c={C.ink}>{crew.name} decides</Small></>
         : <><View style={{ alignSelf: 'stretch' }}><Two><Btn small t="Not seeing it" on={() => cast(false)} /><Btn small dark t={ITEM} on={() => cast(true)} /></Two></View><Small mid c={C.ink}>{crew.name} and the crew see your vote. {p.name} never does.</Small></>}</View>);
   }
-  if (f.kind === 'edit') return wrap(<Paper style={{ width: 266 }}><T w={700}>{who} {mine ? 'suggest' : 'suggests'} {f.data.q ? 'a new prompt' : 'an edit'}</T>{f.photo ? <Row><Photo path={f.piece?.path} style={{ width: 92, height: 104 }} /><Ic n="go" /><Photo path={f.photo} style={{ width: 92, height: 104 }} /></Row> : <><Small>{f.data.q || f.piece?.q}</Small><Hand>{f.body}</Hand></>}{f.state === 'open' ? (own ? <Two><Btn small pri t="Use it" on={() => act('answer_edit', { p_feed: f.id, p_yes: true }, 'Your profile is updated')} /><Btn small t="Keep mine" on={() => act('answer_edit', { p_feed: f.id, p_yes: false }, 'Kept yours')} /></Two> : <Did t={`Waiting for ${crew.name}`} />) : <Did t={f.state === 'yes' ? (own ? 'You used it' : `${crew.name} used it`) : own ? 'You kept yours' : `${crew.name} kept theirs`} />}</Paper>);
+  if (f.kind === 'edit') return wrap(<Paper style={{ width: 266 }}><Row><T w={700} style={{ flex: 1 }}>{who} {mine ? 'suggest' : 'suggests'} {f.data.q ? 'a new prompt' : 'an edit'}</T>{flag}</Row>{f.photo ? <Row><Photo path={f.piece?.path} style={{ width: 92, height: 104 }} /><Ic n="go" /><Photo path={f.photo} style={{ width: 92, height: 104 }} /></Row> : <><Small>{f.data.q || f.piece?.q}</Small><Hand>{f.body}</Hand></>}{f.state === 'open' ? (own ? <Two><Btn small pri t="Use it" on={() => act('answer_edit', { p_feed: f.id, p_yes: true }, 'Your profile is updated')} /><Btn small t="Keep mine" on={() => act('answer_edit', { p_feed: f.id, p_yes: false }, 'Kept yours')} /></Two> : <Did t={`Waiting for ${crew.name}`} />) : <Did t={f.state === 'yes' ? (own ? 'You used it' : `${crew.name} used it`) : own ? 'You kept yours' : `${crew.name} kept theirs`} />}</Paper>);
   if (f.kind === 'win' && p) return wrap(<View style={[{ width: 234, backgroundColor: C.lime, padding: 14, borderRadius: 4, gap: 6 }, rot(1.2)]}><Photo path={p.photo} style={{ height: 150, width: '100%' }} /><T w={800} z={19}>{f.data.by === crew.dater ? 'It’s a match' : `${f.data.by === me ? 'Your' : nm(f.data.by) + '’s'} pick worked`}</T><Hand>{p.name} and {crew.name} matched</Hand></View>);
-  if (f.kind === 'vch' && p) return wrap(<Paper bg={C.mint} style={{ width: 262 }}><T w={700}>{who} put in a good word for {p.id === me ? 'you' : p.name}</T><Tag bg="#fff" t={f.data.years ? `${f.data.rel}, ${String(f.data.years).toLowerCase()}` : f.data.rel} /><Hand>{f.body}</Hand></Paper>);
+  if (f.kind === 'vch' && p) return wrap(<Paper bg={C.mint} style={{ width: 262 }}><Row><T w={700} style={{ flex: 1 }}>{who} put in a good word for {p.id === me ? 'you' : p.name}</T>{flag}</Row><Tag bg="#fff" t={f.data.years ? `${f.data.rel}, ${String(f.data.years).toLowerCase()}` : f.data.rel} /><Hand>{f.body}</Hand></Paper>);
   if (f.kind === 'askk') return wrap(<Paper style={{ width: 262 }}><T w={700}>{mine ? 'You asked' : `${who} is asking`} for two more Kisses</T><Row style={{ gap: 0 }}><Lips c={color} z={40} /><Lips c={color} z={40} /></Row>{f.state === 'open' ? (own ? <Two><Btn small t="Not today" on={() => act('give_kisses', { p_feed: f.id, p_yes: false }, `${who} sees “not today”`)} /><Btn small pri t="Give two" on={() => act('give_kisses', { p_feed: f.id, p_yes: true }, (r) => `${who} has ${r.n} more`)} /></Two> : <Did t={`Waiting for ${crew.name}`} />) : <Did t={f.state === 'yes' ? `${own ? 'You' : crew.name} gave ${f.data.n}` : 'Not today'} />}</Paper>);
   if (f.kind === 'plan' && f.plan && p) {
     const l = f.plan, told = l.told.map((id) => (id === me ? 'you' : nm(id)));
@@ -65,6 +70,7 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
   }
   return null;
 }
+const MsgSheet = ({ who, t, report }: { who: string; t: string; report: () => void }) => <><Dsp z={22}>{who}</Dsp><T>{t}</T><Ln icon="flag" t="Report this message" sub="Hides it for you. The crew stays as it is." on={report} /></>;
 function EventSheet({ f, who, own, open }: { f: FeedItem; who: string; own: boolean; open: () => void }) {
   const sheet = useSheet(), p = f.target!;
   return <><Row><Av path={p.photo} name={p.name} z={64} /><View style={{ flex: 1 }}><Dsp z={22}>{p.name}, {p.age}</Dsp><Small>{who} {DID[f.data.act as Act]} {p.name} on {onWhat(f.on)}</Small></View></Row>

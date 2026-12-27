@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { act, call, refresh, useServer } from '@/lib/api';
-import { callsOn } from '@/lib/voice';
+import { useCalls } from '@/lib/voice';
 import { useHome } from '@/lib/session';
 import type { MatchState, Ring } from '@/lib/types';
 import { APP, day, DID, onWhat, s, time, until } from '@/lib/words';
@@ -13,12 +13,12 @@ import { Report } from '@/ui/report';
 import { When } from '@/ui/when';
 
 export default function Match() {
-  const { id } = useLocalSearchParams<{ id: string }>(), home = useHome().data!, me = home.me!, sheet = useSheet(), [x, setX] = useState('');
+  const { id } = useLocalSearchParams<{ id: string }>(), home = useHome().data!, me = home.me!, calls = useCalls(), sheet = useSheet(), [x, setX] = useState('');
   const { data: m, error, refetch } = useServer<MatchState>('match_state', { p_match: id }), last = m?.texts.at(-1)?.id;
   useEffect(() => { if (m?.state === 'open') call('read_match', { p_match: id }).then(() => refresh('matches_list', 'home')).catch(() => {}); }, [last, id, m?.state]);
   if (error && !m) return <Scr title=""><Oops t={error.message} again={refetch} /></Scr>;
   if (!m) return <Scr title=""><Load /></Scr>;
-  const p = m.person, by = m.by === me.id || !m.by_name ? 'You' : m.by_name, r = m.ring, solo = !home.crew_size;
+  const p = m.person, by = m.by === me.id || !m.by_name ? 'You' : m.by_name, r = calls && m.ring, solo = !home.crew_size;
   const send = async () => { const t = x.trim(); if (!t) return; setX(''); if (!(await act('send', { p_match: id, p_body: t }))) setX(t); };
   const menu = () => sheet(<><Dsp z={22}>{p.name}</Dsp><Ln icon="eye" t="See profile" on={() => { sheet(null); router.push(`/person/${p.id}?for=${me.id}`); }} />
     {!solo && !m.shared && <Ln top icon="smile" t="Tell the crew it worked" sub="Shares the match, never the chat" on={() => { sheet(null); act('share_win', { p_match: id }, 'Your crew knows'); }} />}
@@ -27,7 +27,7 @@ export default function Match() {
     <Ln top icon="flag" t="Report or block" on={() => sheet(<Report id={p.id} name={p.name} done={back} />)} /></>);
   return (
     <Scr scroll={false} title={undefined}>
-      <Row style={{ paddingHorizontal: 10, paddingVertical: 4, gap: 4 }}><Ib n="back" label="Back" on={back} /><Tap label={`${p.name}’s profile`} onPress={() => router.push(`/person/${p.id}?for=${me.id}`)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Av path={p.photo} name={p.name} z={38} /><Dsp z={21}>{p.name}</Dsp></Tap><Ib rd n="phone" label={`Ring ${p.name}`} on={() => sheet(<RingSheet id={id} m={m} />)} /><Ib n="dots" label="More" on={menu} /></Row>
+      <Row style={{ paddingHorizontal: 10, paddingVertical: 4, gap: 4 }}><Ib n="back" label="Back" on={back} /><Tap label={`${p.name}’s profile`} onPress={() => router.push(`/person/${p.id}?for=${me.id}`)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Av path={p.photo} name={p.name} z={38} /><Dsp z={21}>{p.name}</Dsp></Tap>{calls && <Ib rd n="phone" label={`Ring ${p.name}`} on={() => sheet(<RingSheet id={id} m={m} />)} />}<Ib n="dots" label="More" on={menu} /></Row>
       <Row style={{ gap: 7, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: '#f5f5f8' }}>{m.votes.slice(0, 3).map((v) => <Av key={v.who} path={v.photo} name={v.name} z={24} />)}<T w={600} z={13.5} style={{ flex: 1 }}>{by} {DID[m.act]} {p.name}{m.votes.length > 1 ? ` ×${m.votes.length}` : ''}, on {onWhat(m.on)}{m.vouch ? `. ${m.vouch.name} put in a good word.` : ''}</T></Row>
       <FlatList inverted style={{ flex: 1 }} contentContainerStyle={{ padding: 14, gap: 9 }} data={[...m.texts].reverse()} keyExtractor={(t) => String(t.id)} keyboardShouldPersistTaps="handled"
         ListHeaderComponent={r ? <RingCard r={r} name={p.name} /> : undefined}
@@ -39,7 +39,6 @@ export default function Match() {
 }
 function RingSheet({ id, m }: { id: string; m: MatchState }) {
   const sheet = useSheet(), n = m.person.name;
-  if (!callsOn) return <><Dsp z={22}>Ring {n}?</Dsp><T>Voice calls aren’t switched on in this version yet. They need the phone app, and a private line so nobody’s network address is shared.</T><Btn t="Okay" on={() => sheet(null)} /></>;
   return <><Dsp z={22}>Ring {n}?</Dsp><T>A 90-second voice call, inside {APP}. It only counts if they say yes, and the ask ends after 48 hours.</T><Row>{Array.from({ length: m.rings_all }, (_, i) => <Stk key={i} z={42} style={{ opacity: i < m.rings_left ? 1 : 0.3 }}><Ic n="phone" z={18} /></Stk>)}<T style={{ flex: 1 }}>{m.rings_left} of {m.rings_all} left this month</T></Row>{m.ring ? <Btn pri t={m.ring.mine ? 'Waiting for an answer' : 'Answer in the chat'} on={() => sheet(null)} /> : m.rings_left ? <Btn pri t={`Ask ${n}`} on={() => act('ring_ask', { p_match: id }, `Asked ${n}. They have 48 hours.`).then((r) => { if (r) sheet(null); })} /> : <Btn pri t="Get more Rings" on={() => { sheet(null); router.push('/premium'); }} />}</>;
 }
 function RingCard({ r, name }: { r: Ring; name: string }) {
