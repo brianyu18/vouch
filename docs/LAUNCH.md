@@ -1,12 +1,12 @@
-# Getting Vouch to people
+# Getting Item to people
 
 Steps marked **you** need an account, a payment or an agreement in your name.
 
 ## 1. The server
 
-1. **you** Have a Supabase organization on the Pro plan, then make a project in it for Vouch, in the region closest to your first users. Vouch needs a project of its own, never one shared with another app.
+1. **you** Have a Supabase organization on the Pro plan, then make a project in it for the app, in the region closest to your first users. It needs a project of its own, never one shared with another app.
 2. Load the server: `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy call-relay`. Commands run in order from `supabase/migrations`, and nothing in them touches any other project.
-   Vouch's project is `pksmphqworzyvuwwgqem`, in the KORGI organization.
+   The project is `pksmphqworzyvuwwgqem`, in the KORGI organization.
 3. Match the sign-in settings to `supabase/config.jsonc`. In the dashboard, under Authentication:
    - Confirm email is **on**. Without it, someone could claim another person's address.
    - Email code: 6 digits, 10 minutes.
@@ -28,7 +28,7 @@ Supabase's built-in email only reaches people on your own Supabase team. Before 
 ## 3. The app
 
 1. **you** Make an Expo account, then run `npx eas init`. It writes a project id into `app.json`, and notifications need that id.
-2. **you** Join the Apple Developer Program and Google Play. Decide on the final app id first: `app.json` says `app.vouch.crew`, and it can't change after release.
+2. **you** Join the Apple Developer Program and Google Play. Decide on the final app id first: `app.json` says `app.vouch.crew`, and it locks at the first upload. See [What locks](#what-locks).
 3. `npx eas build` makes the installable app. Add the Apple push key and the Firebase key when it asks.
 4. Test on real phones before anyone else gets it: photos, contacts, location, notifications and a Ring between two phones.
 
@@ -43,10 +43,26 @@ Calls stay switched off until they have a relay, because without one each phone 
 ## 5. Not in the app yet
 
 - **Buying premium and packs.** The page shows what each plan includes and says it isn't on sale. It needs store products and prices. Until then, everyone gets the free start below.
-- **Facebook friends.** Meta has to approve the permission, and it only ever shows friends who use Vouch too.
-- **Privacy policy, terms and support address.** Both stores ask for them, and so do people. They need a lawyer's eye, because Vouch handles contacts and dating.
+- **Facebook friends.** Meta has to approve the permission, and it only ever shows friends who use Item too.
+- **Privacy policy, terms and support address.** Both stores ask for them, and so do people. They need a lawyer's eye, because Item handles contacts and dating.
 - **Photo checks.** Reports hide a profile, but nothing looks at photos before they go up. Apple and Google both expect some form of moderation in a dating app.
 - **Age checks.** People give a date of birth and can't change it later. Some US states ask app stores to pass on an age signal, and the app doesn't read it yet.
+
+## What locks
+
+The name people see is Item. These still say `vouch`, and some can't change once the app goes to a store. Checked on Apple's, Google's and Expo's own pages on December 27, 2026.
+
+| What | Now | When it locks |
+|---|---|---|
+| iPhone app id, `ios.bundleIdentifier` | `app.vouch.crew` | At the first build uploaded to App Store Connect |
+| Android app id, `android.package` | `app.vouch.crew` | For good once it's used on Google Play, and people can see it in the Play Store address |
+| Apple's SKU, a private label | not made yet | When the app is added to App Store Connect |
+| Expo project name, `slug` | `vouch` | At `eas init`. Only you see it |
+| Link scheme, `scheme` | `vouch://` | No store locks it, but changing it later breaks links people already have |
+| Server project | `pksmphqworzyvuwwgqem` | Stays. Its address has no name in it, and its label in the dashboard can change any time |
+| The name itself, `name` | Item | Doesn't lock. It can change with any new version |
+
+So settle the name before the first upload, then change the two app ids, the slug and the scheme in one go. The scheme is also in the sign-in redirect addresses in step 1 and in `supabase/config.jsonc`.
 
 ## Free premium and invites
 
@@ -63,7 +79,7 @@ update app.settings set value = 7 where name = 'start_days';   -- free start, in
 update app.settings set value = 7 where name = 'invite_days';  -- per friend, in days. 0 turns it off
 ```
 
-**Links that open for everyone.** Without a web address, an invite link only opens on phones that already have Vouch, and the message carries the code for everyone else. Once you have a domain: put the web build (`npx expo export -p web`) on it, set `EXPO_PUBLIC_LINK_BASE`, then add the domain to `ios.associatedDomains` and `android.intentFilters` in `app.json` with the two files Apple and Google ask for, so the link opens the app where it's installed.
+**Links that open for everyone.** Without a web address, an invite link only opens on phones that already have Item, and the message carries the code for everyone else. Once you have a domain: put the web build (`npx expo export -p web`) on it, set `EXPO_PUBLIC_LINK_BASE`, then add the domain to `ios.associatedDomains` and `android.intentFilters` in `app.json` with the two files Apple and Google ask for, so the link opens the app where it's installed.
 
 ## Looking after it
 

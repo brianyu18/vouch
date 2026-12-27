@@ -1,4 +1,4 @@
-# Vouch, version 1.0
+# Item, version 1.0
 
 Revision 11, December 2026. This is what the app does now. [SPEC-v2](SPEC-v2.md) keeps the reasoning, and where the two differ, this one wins.
 

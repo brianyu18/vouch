@@ -1,4 +1,7 @@
-# Vouch
+# Item (was Vouch)
+
+The name people see is **Item**, kept in `APP` in `src/lib/words.ts`. The repo, app id, link scheme and
+server project still say `vouch`, and "to vouch" is a feature, not the name.
 
 A mobile dating app where **your trusted friends swipe with you and for you.**
 

@@ -284,8 +284,8 @@
 
       // Someone new gets the first of these, someone returning gets the second. Both carry the same six digits.
       "template": {
-        "confirmation": { "subject": "Your Vouch code", "content_path": "./supabase/templates/code.html" },
-        "magic_link": { "subject": "Your Vouch code", "content_path": "./supabase/templates/code.html" }
+        "confirmation": { "subject": "Your Item code", "content_path": "./supabase/templates/code.html" },
+        "magic_link": { "subject": "Your Item code", "content_path": "./supabase/templates/code.html" }
       },
 
       // Uncomment to customize notification email template

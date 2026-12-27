@@ -1,6 +1,8 @@
-# Vouch
+# Item
 
-Dating with a crew. Your friends swipe with you and for you, you decide, and only you chat. Friends can speak up for a match because Vouch looks for real people you both know.
+The app was called Vouch until December 2026. The repo, the app id, the link scheme and the code still say `vouch`, and to vouch for someone is still what friends do.
+
+Dating with a crew. Your friends swipe with you and for you, you decide, and only you chat. Friends can speak up for a match because Item looks for real people you both know.
 
 ## Try it on your own computer
 
@@ -19,7 +21,7 @@ EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_KEY=local n
 
 Sign in as `maya@example.test` with the code `123456`. Open a private window and sign in as `alex@example.test` to see both sides at once.
 
-To use a phone, run `npm run local -- --phone` and use the address it prints. Vouch uses voice calls and notifications, so the phone needs its own build (`npx expo run:ios` or `npx expo run:android`), not Expo Go.
+To use a phone, run `npm run local -- --phone` and use the address it prints. Item uses voice calls and notifications, so the phone needs its own build (`npx expo run:ios` or `npx expo run:android`), not Expo Go.
 
 ## What's where
 
@@ -31,7 +33,7 @@ To use a phone, run `npm run local -- --phone` and use the address it prints. Vo
 | `supabase/migrations` | The whole server: tables, rules, and the list of calls a phone may make |
 | `supabase/functions/call-relay` | The private line for Ring calls |
 | `tests` | The server's rules, a walk through the whole app, and the stand-in server |
-| `docs` | [What Vouch does](docs/SPEC-v3.md), [getting it to people](docs/LAUNCH.md), and the [older reasoning](docs/SPEC-v2.md) |
+| `docs` | [What Item does](docs/SPEC-v3.md), [getting it to people](docs/LAUNCH.md), and the [older reasoning](docs/SPEC-v2.md) |
 
 ## Checks
 
