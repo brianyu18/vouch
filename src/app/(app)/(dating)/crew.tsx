@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useServer } from '@/lib/api';
 import { useHome } from '@/lib/session';
 import type { Crew, Head, Side } from '@/lib/types';
-import { APP, day, s, time, until } from '@/lib/words';
+import { APP, day, ITEM, s, time, until } from '@/lib/words';
 import { CrewChat } from '@/ui/chat';
 import { Jar } from '@/ui/dial';
 import { Invite } from '@/ui/invite';
@@ -47,7 +47,7 @@ function Dash({ c, name, seg, chat }: { c: Crew; name: string; seg: React.ReactN
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Tap label="Kiss jar. Divide them" onPress={() => router.push('/dial')} style={[tile, { flex: 1, minHeight: 296, backgroundColor: C.lilac, alignItems: 'center' }, rot(0.7)]}><Dsp z={21} style={{ alignSelf: 'flex-start' }}>Kiss jar</Dsp><Jar heads={c.heads} premium={c.premium} /><T w={700} style={{ marginTop: 'auto', textDecorationLine: 'underline' }}>Divide them</T></Tap>
         <View style={{ flex: 1, gap: 14 }}>
-          <Tap label={`${dates} Dates left this week`} onPress={() => router.push('/dial')} style={[tile, { flex: 1, minHeight: 140, backgroundColor: C.peach }, rot(-1)]}><Tape /><T w={800} z={17}>{s(dates, 'Date')} left this week</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 10 }}>{Array.from({ length: hearts }, (_, i) => <View key={i} style={rot(i % 2 ? 9 : -8)}><Ic n="date" z={28} c={i < dates ? C.ink : '#a8877a'} fill={i < dates ? C.pink : 'none'} /></View>)}</View></Tap>
+          <Tap label={`${s(dates, `${ITEM} call`)} left this week`} onPress={() => router.push('/dial')} style={[tile, { flex: 1, minHeight: 140, backgroundColor: C.peach }, rot(-1)]}><Tape /><T w={800} z={17}>{s(dates, `${ITEM} call`)} left this week</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 10 }}>{Array.from({ length: hearts }, (_, i) => <View key={i} style={rot(i % 2 ? 9 : -8)}><Ic n="date" z={28} c={i < dates ? C.ink : '#a8877a'} fill={i < dates ? C.pink : 'none'} /></View>)}</View></Tap>
           <Tap label="On hold" onPress={() => router.push('/held')} style={[{ flex: 1, minHeight: 140, borderRadius: 5, padding: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#8b8b96' }, rot(0.8)]}><T w={800} z={17}>{held?.length ? `${held.length} on hold` : 'Nothing on hold'}</T><Small style={{ marginTop: 4 }} c={C.ink}>{held?.length ? `${held[0].by_name}’s pick goes out ${until(held[0].release_at) || 'when you say so'}` : friends.length ? 'Your crew’s picks go straight out' : ''}</Small>{!!held?.length && <View style={{ position: 'absolute', right: 10, bottom: 10 }}><Av path={held[0].target.photo} name={held[0].target.name} z={44} /></View>}</Tap>
         </View>
       </View>
@@ -69,9 +69,9 @@ function Solo({ c }: { c: Crew }) {
   const h = c.heads[0], sheet = useSheet();
   return (
     <Scr title="Just you, for now" noBack>
-      <Row><Box><T w={800} z={28}>{c.premium ? 'No limit' : h.kiss}</T><T w={600} z={14.5}>Kisses today</T></Box><Box><T w={800} z={28}>{h.date}</T><T w={600} z={14.5}>{h.date === 1 ? 'Date' : 'Dates'} this week</T></Box></Row>
+      <Row><Box><T w={800} z={28}>{c.premium ? 'No limit' : h.kiss}</T><T w={600} z={14.5}>Kisses today</T></Box><Box><T w={800} z={28}>{h.date}</T><T w={600} z={14.5}>{ITEM} {h.date === 1 ? 'call' : 'calls'} this week</T></Box></Row>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around', height: 140, alignItems: 'center' }}>{[C.lime, C.lilac, C.peach].map((b, i) => <Tap key={b} label="Invite a friend" onPress={() => sheet(<Invite />)}><Stk z={108} bg={b} style={rot([-6, 0, 8][i])}><Ic n="plus" /></Stk></Tap>)}</View>
-      <T z={16} mid>{APP} works on your own. With friends you get their eyes, their jokes and one more Date each.</T>
+      <T z={16} mid>{APP} works on your own. With friends you get their eyes, their jokes and one more {ITEM} call each.</T>
       <Btn pri t="Invite your crew" on={() => sheet(<Invite />)} /><Btn t="Keep swiping solo" on={() => router.navigate('/swipe')} />
     </Scr>
   );

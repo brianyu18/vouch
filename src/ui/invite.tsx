@@ -16,7 +16,7 @@ export function Invite({ guest }: { guest?: boolean }) {
   return (
     <>
       <Dsp z={22}>{guest ? 'A guest pass' : 'Pick your crew'}</Dsp>
-      <T>{guest ? 'Good for one session of three hours, for one person. It spends from your Kisses.' : 'Friends you’d trust with your phone. Each one adds a Date to your week.'}</T>
+      <T>{guest ? 'Good for one session of three hours, for one person. It spends from your Kisses.' : 'Friends you’d trust with your phone. Each one adds an Item? call to your week.'}</T>
       {!!data?.people.length && <View>{data.people.slice(0, 20).map((p) => <Ln key={p.id} name={p.name} face={p.photo} t={p.name} sub={{ contacts: `In your contacts, already on ${APP}`, ig: `You follow each other, already on ${APP}`, fb: `Facebook friend, already on ${APP}`, crew: 'You swipe for them' }[p.src as string]} end={p.state === 'active' ? <Tag t="On your crew" bg={C.lime} /> : p.state === 'invited' ? <Tag t="Asked" /> : <Btn small pri t="Ask" on={() => act('invite_friend', { p_to: p.id }, `Asked ${p.name}`)} />} />)}</View>}
       {code ? <>
         <View style={[{ backgroundColor: C.lilac, borderRadius: 4, padding: 16, alignItems: 'center', gap: 4 }, rot(-1)]}><Small c={C.ink}>Their code</Small><T w={800} z={32} selectable style={{ letterSpacing: 3 }}>{nice}</T><Small mid>Works once, for {guest ? 'a day' : 'two weeks'}</Small></View>

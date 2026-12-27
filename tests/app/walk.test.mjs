@@ -17,13 +17,13 @@ async function dater(k, gender, phoneNo, hello) {
   await api(k, 'go_live', { p_ids: ids });
 }
 async function signIn(p, k) { await p.see('Your friends swipe with you', 15000); await p.tap('Continue with email'); await p.type('you@example.com', `${k}@example.test`); await p.tap('Send my code'); await p.type('Six digits', '123456'); await p.tap('Continue'); }
-const top = (p) => /(Theo|Priya|Ben), \d+ \| Full profile/.exec(p.text())[1]; // the card on top, not the one waiting behind it
+const top = (p) => /(Theo|Priya|Ben|Luca), \d+ \| Full profile/.exec(p.text())[1]; // the card on top, not the one waiting behind it
 const born = async (p, name) => { await p.type('First name', name); await p.type('Day', '14'); await p.type('Month', '5'); await p.type('Year', '1997'); };
 
 before(async () => {
   g = await startGate({ port: 54399, dbPort: 55444 });
   await g.q(`update app.settings set value=0 where name in ('start_days','invite_days')`); // on again in the invite step
-  await dater('theo', 'Man', '14155550111', 'my one good pasta'); await dater('priya', 'Woman', '14155550112', 'the marathon I walked'); await dater('ben', 'Man', '14155550113', 'my plants, by name');
+  await dater('theo', 'Man', '14155550111', 'my one good pasta'); await dater('priya', 'Woman', '14155550112', 'the marathon I walked'); await dater('ben', 'Man', '14155550113', 'my plants, by name'); await dater('luca', 'Man', '14155550114', 'my sourdough, she’s called Doreen');
 });
 after(async () => { Object.values(P).forEach((p) => p.close?.()); await g.stop(); });
 // each step needs the one before it, so the first thing that breaks ends the walk
@@ -72,16 +72,24 @@ step('the crew chat goes both ways, live', async () => {
   if (!/\/f\/chat/.test(a.path())) await a.tap(/^Chat/); await a.see('okay be nice'); await a.type('Message the crew', 'no promises'); await a.tap('Send'); await m.see('no promises');
   await a.tap('Stickers'); await a.tap('told you'); await m.see('told you');
 });
-step('the friend swipes: a Kiss on one prompt with a first line, and a crew’s call', async () => {
+step('the friend swipes: a Kiss on one prompt with a first line, then Item? and a vote', async () => {
   const a = P.alex, m = P.maya;
   await a.tap('Swipe'); await a.see('Full profile'); const first = top(a); P.first = first;
   await a.tap(/^Ask me about:/); await a.see('Your swipe goes on “Ask me about”'); await a.tap('Add a message'); await a.type('Something Maya would say', 'Tell me everything'); await a.tap('Keep it');
   await a.tap('Kiss'); await a.see(`Kissed ${first} for Maya`); await m.see(`Alex kissed ${first}`); await a.see('4 of 5 Kisses left');
   await a.tap('Full profile'); await a.see('Nobody in common yet'); P.second = /for=/.test(a.path()) && a.path().split('/').pop().split('?')[0];
-  await a.tap('Ask the crew'); await a.see('Hey, check them out'); assert.equal(a.can('Make it a crew’s call'), false, 'a call needs a second friend'); await a.tap('Close');
+  await a.tap('Ask the crew'); await a.see('Hey, check them out'); assert.equal(a.can('Say Item? and let them vote'), false, 'a vote needs a second friend'); await a.tap('Close');
   await newUser('sam'); await api('sam', 'save_basics', { p_name: 'Sam', p_birthdate: '1995-01-02', p_dating: false }); await api('sam', 'join_crew', { p_code: (await api('maya', 'new_invite')).code, p_rel: 'Work' }); await m.see('Sam joined the crew');
-  await a.tap('Ask the crew'); await a.tap('Make it a crew’s call'); await a.see('Crew’s call'); await m.see('Crew’s call'); await m.see(/One more Kiss|Two Kisses/);
-  await m.tap('Stop it'); await m.see('Called off');
+  // Alex says Item?. it goes straight out, and Sam disagreeing shows to Maya by name
+  await a.tap('Ask the crew'); await a.tap('Say Item? and let them vote'); await a.see('You say Item?'); await m.see('Alex says Item?'); await m.see('It’s out as a like from you');
+  const vote = async (k) => (await api(k, 'crew_state', { p_dater: U.maya })).feed.filter((f) => f.kind === 'call').at(-1);
+  await api('sam', 'vote_call', { p_feed: (await vote('sam')).id, p_yes: false, p_line: 'We work together, trust me' }); await m.see('Sam isn’t seeing it'); await m.see('We work together, trust me'); await a.see('Sam isn’t seeing it');
+  await m.tap('Not my type'); await m.see('You took this one back'); await a.see('Taken back');
+  // Sam says it about someone else. Alex votes in the chat, adds why, changes their mind, and ends on a no
+  P.third = (await api('sam', 'deck', { p_dater: U.maya })).map((p) => p.name).find((n) => ![P.first].includes(n)); await api('sam', 'swipe', { p_dater: U.maya, p_target: U[P.third.toLowerCase()], p_act: 'date' });
+  await a.see(`Maya and the crew see your vote. ${P.third} never does.`); await a.tap('Item?'); await a.see('The crew’s calling it'); await m.see('Sam and Alex say Item?'); await a.tap('Change my vote'); await a.see('You aren’t seeing it');
+  await a.tap('Add a line'); await a.see('What’s not clicking?'); await a.type('Something kind and honest', 'You’d be bored by June'); await a.tap('Keep it'); await m.see('Alex isn’t seeing it'); await m.see('You’d be bored by June'); await m.gone('The crew’s calling it');
+  await g.q(`update app.budgets set spent=0 where dater=$1 and who=$2 and kind='date'`, [U.maya, U.alex]);
 });
 step('they kiss back: a pick lands, only the dater decides, and the two talk', async () => {
   const m = P.maya, k = P.first.toLowerCase();
@@ -91,6 +99,9 @@ step('they kiss back: a pick lands, only the dater decides, and the two talk', a
   const match = m.path().split('/').pop(); await api(k, 'send', { p_match: match, p_body: 'pull up a chair' }); await m.see('pull up a chair');
   await assert.rejects(api('alex', 'match_state', { p_match: match })); P.match = match;
   await P.alex.tap(/^My picks/); await P.alex.see('It’s a match'); await P.alex.see('1 hit');
+  // the pick Maya decides on shows who agrees and who doesn't
+  const third = P.third.toLowerCase(); await api(third, 'swipe', { p_dater: U[third], p_target: U.maya, p_act: 'kiss' }); await m.tap('Back'); await m.tap('1 pick waiting'); await m.see('What the crew thinks'); await m.see('Sam says Item?'); await m.see('Alex isn’t seeing it'); await m.see('You’d be bored by June');
+  assert.ok(!JSON.stringify([await api(third, 'picks'), await api(third, 'home'), await api(third, 'likes')]).includes('bored')); await m.tap('Dump'); await m.see('Nothing was sent'); await m.tap('Back'); await m.tap(/^Matches/); await m.tap(new RegExp(`^${P.first}\\.`)); await m.see('pull up a chair');
 });
 step('the date plan reaches the friend, and home safe does too', async () => {
   const m = P.maya, a = P.alex;
@@ -106,26 +117,26 @@ step('a Ring: asked, answered, 90 seconds, and longer only when both say so', as
   await g.q(`update app.rings set started_at=now()-interval '91 seconds' where state='yes'`); await m.see('Keep talking?', 8000); await o.see('Keep talking?', 8000); await m.tap('Keep talking'); await m.see(`You said yes. Waiting for ${P.first}`); await o.tap('Keep talking'); await m.see('as long as you like'); await o.see('as long as you like');
   await o.tap('Hang up'); await m.see('You talked. Nobody’s number was shared.'); assert.equal(m.mic.stopped, true); assert.equal(o.mic.stopped, true); await m.tap(`Ring ${P.first}`); await m.see('0 of 1 left'); await m.tap('Close');
 });
-step('dividing the Kisses, handing over a Date, checking picks first', async () => {
+step('dividing the Kisses, handing over an Item?, checking picks first', async () => {
   const m = P.maya, a = P.alex;
   await m.tap('Back'); if (!m.can('Dashboard')) await m.tap(/^Crew/); await m.tap('Dashboard'); await m.see('Kiss jar'); await m.tap('Crew chat'); await m.see('Message the crew'); await m.tap('Dashboard'); await m.tap('Kiss jar. Divide them'); await m.see('Drag a handle');
   await m.tap('More for Alex'); await m.tap('More for Alex'); await m.tap('Start tomorrow'); await m.see('Saved. It starts'); assert.equal((await api('maya', 'crew_state', { p_dater: U.maya })).heads.find((h) => h.id === U.alex).next, 7);
   await m.tap('Alex'); await m.see('Check picks before they go out'); await m.tap('Check picks first'); await m.see('If you don’t answer');
-  await a.tap('Swipe'); await a.see('Full profile'); const who = top(a); await a.tap(/^Date, 1 left/); await a.see('Maya checks this one first');
+  await a.tap('Swipe'); await a.see('Full profile'); const who = top(a); await a.tap(/^Item\?, 1 left/); await a.see('Maya checks this one first');
   await m.tap('Back'); await m.tap('On hold'); await m.see(`${who}, `); await m.see('Goes out in'); await m.tap('Approve'); await m.see('went out'); await m.see('all clear');
 });
 step('out of Kisses: ask for two more, and get them', async () => {
   const m = P.maya, a = P.alex; await g.q(`update app.budgets set spent=alloc where dater=$1 and who=$2 and kind='kiss'`, [U.maya, U.alex]); await a.w.dispatchEvent(new a.w.Event('focus')); await api('maya', 'post', { p_dater: U.maya, p_body: 'hm' });
   await a.see('You’re out of Kisses today'); await a.tap('Ask for more'); await a.see('You asked Maya'); await m.tap('Back'); await m.tap('Chat'); await m.see('Alex is asking for two more'); await m.tap('Give two'); await a.see(/2 of \d+ Kisses left/);
 });
-step('my page: edits, insights, suggestions from a friend, vouches', async () => {
+step('my page: edits, insights, suggestions from a friend, good words', async () => {
   const m = P.maya, a = P.alex;
   await m.tap('Me'); await m.see('Pitched by Alex'); await m.tap('Edit'); await m.see('Your ten pieces'); await m.tap(/^My kiln and I/); await m.type('Your answer', 'Are talking again'); await m.tap('Save'); await m.see('Are talking again');
   await m.tap('Back'); await m.tap('Insights'); await m.see(/A peek|No one has swiped/); await m.tap('Back');
   await a.tap(/^Friends/); await a.tap('Suggest an edit for Maya'); await a.see('Tap a piece of Maya’s profile'); await a.tap(/^My simple pleasures/); await a.type('How you’d put it', 'Being early, somehow'); await a.tap('Send to Maya'); await a.see('Sent to Maya');
   await m.tap(/^Crew/); await m.see('Alex suggests an edit'); await m.tap('Use it'); await m.see('You used it');
-  await a.tap('Vouch for Maya'); await a.tap('Friends'); await a.type('One true thing about them', 'Remembers every birthday'); await a.tap('Vouch for Maya'); await a.see('Maya sees it first');
-  await m.tap('Me'); await m.tap('Your vouches and who you know'); await m.see('Remembers every birthday'); await m.tap('Show it'); await m.see('Take Alex’s off'); await m.tap('Back'); await m.see('Remembers every birthday');
+  await a.tap('Put in a good word for Maya'); await a.tap('Friends'); await a.type('One true thing about them', 'Remembers every birthday'); await a.tap('Put in a good word'); await a.see('Maya sees it first');
+  await m.tap('Me'); await m.tap('Good words and who you know'); await m.see('Remembers every birthday'); await m.tap('Show it'); await m.see('Take Alex’s off'); await m.tap('Back'); await m.see('Remembers every birthday');
 });
 step('an invite link: a friend of a friend signs up with it, and the week arrives', async () => {
   await g.q(`update app.settings set value=case name when 'start_days' then 30 else 7 end where name in ('start_days','invite_days')`);
@@ -134,7 +145,7 @@ step('an invite link: a friend of a friend signs up with it, and the week arrive
   await n.see('Maya sent you'); await n.see('Maya gets a week of premium once you’re up and running'); await n.tap('Carry on'); await n.see('I’m looking for');
   U.nora = (await g.q(`select id from auth.users where email='nora@example.test'`)).rows[0].id; await api('maya', 'my_invite', {}); m.w.dispatchEvent(new m.w.Event('focus'));
   const ids = [(await photo('nora', 'a')).id]; for (const q of ['One', 'Two', 'Three']) ids.push((await api('nora', 'add_piece', { p_kind: 'prompt', p_question: q, p_answer: 'Yes' })).id); await api('nora', 'go_live', { p_ids: ids });
-  await m.see('1 friend got going', 8000); await m.see(/Your premium is free until/); await m.tap('Back'); await m.see(/Premium\W*Free until/); await m.tap(/^Premium/); await m.see(/Yours, free until/); await m.see('Invite a friend, get a week'); await m.tap('Back'); await m.tap('Back');
+  await m.see('3 friends got going', 8000); await m.see(/Your premium is free until/); await m.tap('Back'); await m.see(/Premium\W*Free until/); await m.tap(/^Premium/); await m.see(/Yours, free until/); await m.see('Invite a friend, get a week'); await m.tap('Back'); await m.tap('Back');
   await g.q(`update app.settings set value=0 where name in ('start_days','invite_days')`); await g.q('update app.profiles set premium_until=null where id=$1', [U.maya]);
 });
 step('settings hold: filters, notifications, pause, blocking', async () => {

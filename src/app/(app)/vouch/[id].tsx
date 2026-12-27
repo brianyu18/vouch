@@ -12,7 +12,7 @@ export default function VouchFor() {
     if (await act('vouch_for', { p_subject: id, p_rel: rel, p_years: years, p_line: line }, `${name} sees it first`)) back();
   };
   return (
-    <Scr title={`Vouch for ${name}`} foot={<><Btn pri t={`Vouch for ${name}`} on={go} /><Lk t="I’d rather not" on={() => { if (ask) act('skip_vouch', { p_dater: ask.dater, p_subject: id }); back(); }} /></>}>
+    <Scr title={`A good word for ${name}`} foot={<><Btn pri t="Put in a good word" on={go} /><Lk t="I’d rather not" on={() => { if (ask) act('skip_vouch', { p_dater: ask.dater, p_subject: id }); back(); }} /></>}>
       <Stk z={128} w={800} fs={22} style={[{ alignSelf: 'center' }, rot(-6)]}>{name}</Stk>
       {ask && ask.dater !== ask.subject && <Tip t={`${ask.dater_name} asked what you think of ${name}`} />}
       <Fl t="How do you know them?"><Ops all={RELS} v={rel as any} set={setRel} /></Fl>

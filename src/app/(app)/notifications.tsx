@@ -3,7 +3,7 @@ import { act } from '@/lib/api';
 import { startPush } from '@/lib/device';
 import { useMe } from '@/lib/session';
 import { C, Ln, Scr, Small, Sw } from '@/ui/kit';
-const ALL = [['chat', 'Crew chat', 'Messages from your friends'], ['swipes', 'Every crew swipe', 'Each Kiss and Date as it happens'], ['picks', 'New picks', 'Someone kissed back'], ['texts', 'Messages', 'From your matches'], ['rings', 'Rings', 'Someone wants to talk'], ['holds', 'On hold', 'One nudge before a pick goes out']];
+const ALL = [['chat', 'Crew chat', 'Messages from your friends'], ['swipes', 'Every crew swipe', 'Each Kiss and Item? as it happens'], ['picks', 'New picks', 'Someone kissed back'], ['texts', 'Messages', 'From your matches'], ['rings', 'Rings', 'Someone wants to talk'], ['holds', 'On hold', 'One nudge before a pick goes out']];
 export default function Notifications() {
   const q = useMe().quiet;
   const flip = async (k: string) => { const on = q.includes(k); if (on) startPush(true); await act('save_about', { p: { quiet: on ? q.filter((x) => x !== k) : [...q, k] } }); };

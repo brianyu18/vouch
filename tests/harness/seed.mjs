@@ -47,9 +47,13 @@ export async function seed(g) {
   await api('alex', 'vouch_for', { p_subject: id.theo, p_rel: 'Friends', p_years: '4 to 9 years', p_line: 'He drove four hours to help me move' });
   await api('theo', 'answer_vouch', { p_id: (await api('theo', 'my_vouches', {})).list[0].id, p_yes: true });
   await api('maya', 'post', { p_dater: id.maya, p_body: 'okay I’m live. be nice' }); await api('sam', 'post', { p_dater: id.maya, p_body: 'define nice' });
-  await api('alex', 'swipe', { p_dater: id.maya, p_target: id.theo, p_act: 'kiss', p_opener: 'Alex says you walked a marathon. Explain.' });
+  await api('alex', 'swipe', { p_dater: id.maya, p_target: id.theo, p_act: 'date', p_opener: 'Alex says you walked a marathon. Explain.' });
+  const vote = async (k, yes, line) => api(k, 'vote_call', { p_feed: (await api(k, 'crew_state', { p_dater: id.maya })).feed.filter((f) => f.kind === 'call').at(-1).id, p_yes: yes, p_line: line });
+  await vote('alex', true, 'They’d both cry at the same ad'); await vote('sam', true); await vote('jordan', false, 'Maya hates running. Just saying');
   await api('theo', 'swipe', { p_dater: id.theo, p_target: id.maya, p_act: 'kiss' });
   await api('sam', 'share_card', { p_dater: id.maya, p_target: id.priya, p_body: 'soup person. thoughts?' });
+  await api('sam', 'swipe', { p_dater: id.maya, p_target: id.nadia, p_act: 'date' }); await vote('sam', true, 'Loves a nap. So does Maya'); await vote('jordan', false, 'Works every weekend');  // Alex’s vote makes the call
+  await g.q(`update app.budgets set spent=0 where dater=$1 and kind='date' and who=$2`, [id.maya, id.alex]);
   for (const k of ['ben', 'sofia']) await api(k, 'swipe', { p_dater: id[k], p_target: id.maya, p_act: 'kiss' });
   await g.q(`update app.settings set value=case name when 'start_days' then 30 else 7 end where name in ('start_days','invite_days')`);
   return id;

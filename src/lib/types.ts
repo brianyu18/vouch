@@ -6,9 +6,11 @@ export interface Mini { id: string; name: string; age: number; job?: string | nu
 export interface Vouch { id: string; by: string; name: string; photo?: string | null; rel: string; years?: string | null; line: string; state?: 'waiting' | 'ok' }
 export interface Web { nodes: { id: string; name: string; photo?: string | null }[]; edges: { a: string; b: string; src: Src; rel?: string | null; years?: string | null }[]; vouches: Vouch[]; can_ask?: string | null }
 export interface Vote { who: string; name?: string; photo?: string | null; act: Act }
+/** The crew’s vote on an Item?. Only ever sent to the dater and their crew. */
+export interface CrewVote { id: number; by: string | null; live: boolean; called: boolean; need: number; mine: boolean | null; votes: { who: string; name: string; photo?: string | null; yes: boolean; line?: string | null }[] }
 export interface Person {
   id: string; name: string; age: number; job?: string | null; goal?: string | null; habits: Record<string, string>; miles?: number | null; pieces: Piece[]; web: Web | null;
-  i_know: boolean; asked: boolean; votes: Vote[]; mine?: Act | null; call: boolean; matched: boolean;
+  i_know: boolean; asked: boolean; votes: Vote[]; mine?: Act | null; vote?: CrewVote | null; matched: boolean;
 }
 export interface Head {
   id: string; name: string; photo?: string | null; color: number; guest?: boolean; ends_at?: string | null; kiss: number; all: number | null; date: number; next: number; slice: number;
@@ -16,7 +18,7 @@ export interface Head {
 }
 export interface FeedItem {
   id: number; kind: 'msg' | 'stk' | 'ev' | 'card' | 'edit' | 'win' | 'sys' | 'vch' | 'call' | 'plan' | 'askk'; who: string | null; at: string; body?: string | null; state: string; data: Record<string, any>;
-  target?: Mini; on?: OnWhat | null; back?: boolean; mine?: any; votes?: Vote[]; matched?: boolean; yes?: string[]; need?: number; piece?: Piece; photo?: string;
+  target?: Mini; on?: OnWhat | null; back?: boolean; mine?: any; votes?: Vote[]; matched?: boolean; vote?: CrewVote | null; piece?: Piece; photo?: string;
   plan?: { match: string | null; at: string; check: string; place: string; told: string[]; state: 'set' | 'late' | 'home' };
 }
 export interface Mine { code: string; days: number; start: number; setup: boolean; until?: string | null; saved: number; joined: number; coming: number; full: boolean }
@@ -30,6 +32,6 @@ export interface Home {
   me: Me | null; closed?: boolean; crews: CrewRow[]; invites: { dater: string; name: string; photo?: string | null }[]; asks: { dater: string; dater_name: string; subject: string; name: string; photo?: string | null }[];
   removed: string[]; vouches_waiting: number; crew_size: number; crew_unread: number; new_picks: number; new_texts: number;
 }
-export interface Side { match: string; state: 'new' | 'hold' | 'dumped' | 'open'; by: string | null; by_name: string | null; act: Act; on?: OnWhat | null; opener?: string | null; shared: boolean; person: Mini; votes: Vote[]; web?: Web | null; last?: { mine: boolean; body: string; at: string } | null; unread?: boolean; ring?: boolean }
+export interface Side { match: string; state: 'new' | 'hold' | 'dumped' | 'open'; by: string | null; by_name: string | null; act: Act; on?: OnWhat | null; opener?: string | null; shared: boolean; person: Mini; votes: Vote[]; vote?: CrewVote | null; web?: Web | null; last?: { mine: boolean; body: string; at: string } | null; unread?: boolean; ring?: boolean }
 export interface Ring { id: string; match: string; state: 'asked' | 'yes' | 'later' | 'no' | 'over' | 'done'; mine: boolean; later_at?: string | null; expires_at: string; started_at?: string | null; secs: number; here: number; i_keep: boolean; both_keep: boolean; other: string; name?: string; photo?: string | null }
 export interface MatchState extends Omit<Side, 'ring'> { vouch?: { name: string } | null; texts: { id: number; mine: boolean | null; body: string; at: string }[]; ring?: Ring | null; rings_left: number; rings_all: number; plan?: { at: string; check: string; place: string; told: string[]; state: 'set' | 'late' | 'home' } | null }

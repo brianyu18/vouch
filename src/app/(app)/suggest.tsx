@@ -18,7 +18,7 @@ export default function Suggest() {
     <Scr title="Suggest an edit">
       <Small>Tap a piece of {p.name}’s profile. They decide what changes.</Small>
       <Scrap name={p.name} age={p.age} pieces={live(p.pieces)} onTap={(x) => sheet(<Edit p={x} all={p.pieces} to={p} />)} />
-      {!p.i_vouched && <Ln icon="star" t={`Vouch for ${p.name}`} sub="Say how you know them, and one true thing" on={() => router.push(`/vouch/${p.id}?name=${encodeURIComponent(p.name)}`)} />}
+      {!p.i_vouched && <Ln icon="star" t={`Put in a good word for ${p.name}`} sub="Say how you know them, and one true thing" on={() => router.push(`/vouch/${p.id}?name=${encodeURIComponent(p.name)}`)} />}
       <Ln icon="plus" t="Suggest a new prompt" sub={`Pick one and write the answer for ${p.name}`} on={() => sheet(<NewPrompt used={p.pieces.map((x) => x.q || '')} to={p} />)} />
     </Scr>
   );

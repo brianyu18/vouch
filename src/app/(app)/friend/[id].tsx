@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { act, useServer } from '@/lib/api';
 import { useMe } from '@/lib/session';
 import type { Crew } from '@/lib/types';
-import { s } from '@/lib/words';
+import { ITEM, s } from '@/lib/words';
 import { back, Box, Btn, C, colorOf, Fl, Ic, Ink, Lk, Ln, Load, Nothing, Ops, Pola, rot, Row, Scr, Small, Stk, Sure, Sw, T, Tap, useSheet } from '@/ui/kit';
 
 export default function FriendPage() {
@@ -14,9 +14,9 @@ export default function FriendPage() {
   return (
     <Scr title={h.name}>
       <View style={{ paddingTop: 10 }}><Pola path={h.photo} cap={h.name} style={{ alignSelf: 'center' }} tape={colorOf(h.color)} />{!!m && <Stk style={[{ position: 'absolute', right: 22, bottom: 8 }, rot(8)]}>{`Swipes for ${s(m.swipes_for, 'person', 'people')}`}</Stk>}</View>
-      <Row><Box><T w={800} z={28}>{c.premium ? 'No limit' : h.kiss}</T><T w={600} z={14.5}>{c.premium ? 'on Kisses' : `of ${h.all ?? h.slice} Kisses left`}</T>{!c.premium && <Ink n={h.kiss} all={h.all || 1} c={colorOf(h.color)} />}</Box><Box><T w={800} z={28}>{h.date}</T><T w={600} z={14.5}>{h.date === 1 ? 'Date' : 'Dates'} left this week</T></Box></Row>
+      <Row><Box><T w={800} z={28}>{c.premium ? 'No limit' : h.kiss}</T><T w={600} z={14.5}>{c.premium ? 'on Kisses' : `of ${h.all ?? h.slice} Kisses left`}</T>{!c.premium && <Ink n={h.kiss} all={h.all || 1} c={colorOf(h.color)} />}</Box><Box><T w={800} z={28}>{h.date}</T><T w={600} z={14.5}>{ITEM} {h.date === 1 ? 'call' : 'calls'} left this week</T></Box></Row>
       <View style={{ borderWidth: 1.25, borderColor: C.line, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 2 }}>
-        <Ln t="Check picks before they go out" sub={h.hold ? 'You approve or dump each one' : `${h.name}’s Kisses and Dates go straight out`} end={<Sw on={!!h.hold} set={() => set({ p_hold: !h.hold })} label="Check picks first" />} />
+        <Ln t="Check picks before they go out" sub={h.hold ? 'You approve or dump each one' : `${h.name}’s Kisses and ${ITEM} calls go straight out`} end={<Sw on={!!h.hold} set={() => set({ p_hold: !h.hold })} label="Check picks first" />} />
         {h.hold && <View style={{ paddingBottom: 14 }}><Fl t="If you don’t answer, it goes out after"><Ops all={['12 hours', '24 hours', '72 hours', 'Never']} v={h.hours ? `${h.hours} hours` : 'Never'} set={(v) => set(v === 'Never' ? { p_never: true } : { p_hours: parseInt(v, 10) })} /></Fl></View>}
         <Ln top t={`Tell ${h.name} when a pick works`} sub="They only ever see their own matches" end={<Sw on={!h.mute} set={() => set({ p_mute: !h.mute })} label="Report matches" />} />
       </View>

@@ -82,7 +82,7 @@ export function NewPrompt({ used, to }: { used: string[]; to?: { id: string; nam
 export const VouchNote = ({ v, i = 0, me, color }: { v: Vouch; i?: number; me?: string; color?: string }) => (
   <View style={[{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 13, borderRadius: 24, borderBottomLeftRadius: 6, backgroundColor: tint(color || C.indigo) }, rot(i % 2 ? 0.8 : -0.8)]}>
     <Av path={v.photo} name={v.name} z={46} c={color || C.indigo} />
-    <View style={{ flex: 1, gap: 4 }}><T w={700} z={14}>{v.by === me ? 'You vouch' : `${v.name} vouches`}</T><Tag bg="#fff" t={v.years ? `${v.rel}, ${v.years.toLowerCase()}` : v.rel} /><Hand>{v.line}</Hand></View>
+    <View style={{ flex: 1, gap: 4 }}><T w={700} z={14}>{v.by === me ? 'Your good word' : `${v.name}’s good word`}</T><Tag bg="#fff" t={v.years ? `${v.rel}, ${v.years.toLowerCase()}` : v.rel} /><Hand>{v.line}</Hand></View>
   </View>
 );
 export function StringOf({ web, me }: { web: Web; me: string }) {
@@ -100,10 +100,10 @@ export function StringOf({ web, me }: { web: Web; me: string }) {
     </View>
   );
 }
-/** How the dater and this person connect, who vouches, and who could. */
+/** How the dater and this person connect, who put in a good word, and who could. */
 export function WebCard({ p, dater, me, colors = {} }: { p: Person; dater: { id: string; name: string }; me: string; colors?: Record<string, number> }) {
   const w = p.web, mine = dater.id === me;
-  if (!w) return <View style={[s.web, { backgroundColor: C.soft, borderColor: C.line, gap: 3 }]}><T w={800}>Nobody in common yet</T><Small>{p.name} isn’t connected to anyone {mine ? 'you know' : `${dater.name} knows`}, so no one can vouch.</Small></View>;
+  if (!w) return <View style={[s.web, { backgroundColor: C.soft, borderColor: C.line, gap: 3 }]}><T w={800}>Nobody in common yet</T><Small>{p.name} isn’t connected to anyone {mine ? 'you know' : `${dater.name} knows`}, so there are no good words yet.</Small></View>;
   const ask = w.nodes.find((n) => n.id === w.can_ask), done = ask && w.vouches.some((v) => v.by === ask.id);
   return (
     <View style={s.web}>
@@ -111,8 +111,8 @@ export function WebCard({ p, dater, me, colors = {} }: { p: Person; dater: { id:
       <StringOf web={w} me={me} />
       <View style={{ gap: 4 }}>{edgeWords(w, me).map((l) => <T key={l}>{'•  ' + l}</T>)}</View>
       {w.vouches.slice(0, 3).map((v, i) => <VouchNote key={v.id} v={v} i={i} me={me} color={colorOf(colors[v.by] ?? i)} />)}
-      {p.i_know ? <Btn pri t={`Vouch for ${p.name}`} on={() => router.push(`/vouch/${p.id}?name=${encodeURIComponent(p.name)}`)} />
-        : mine && ask && !done ? (p.asked ? <Small w={700}>You asked {ask.name}</Small> : <Btn t={`Ask ${ask.name} to vouch`} on={() => act('ask_vouch', { p_by: ask.id, p_subject: p.id }, `Asked ${ask.name}. Only they can see it.`)} />) : null}
+      {p.i_know ? <Btn pri t={`Put in a good word for ${p.name}`} on={() => router.push(`/vouch/${p.id}?name=${encodeURIComponent(p.name)}`)} />
+        : mine && ask && !done ? (p.asked ? <Small w={700}>You asked {ask.name}</Small> : <Btn t={`Ask ${ask.name} for a good word`} on={() => act('ask_vouch', { p_by: ask.id, p_subject: p.id }, `Asked ${ask.name}. Only they can see it.`)} />) : null}
       <Row style={{ gap: 6 }}><Ic n="link" z={16} c={C.grey} /><Small>Found through {srcWords(w)}</Small></Row>
     </View>
   );

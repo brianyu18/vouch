@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useServer } from '@/lib/api';
 import { useHome, useSession } from '@/lib/session';
 import type { Crew, CrewRow } from '@/lib/types';
+import { ITEM, s } from '@/lib/words';
 import { Av, Btn, colorOf, Dsp, Ib, Ink, Lk, Nothing, Row, Scr, Small, T } from './kit';
 
 /** The friend this person is swiping for right now. */
@@ -19,7 +20,7 @@ export function FriendTop({ c, crew, me, title }: { c: CrewRow; crew?: Crew; me:
   return (
     <View style={{ paddingHorizontal: 14, paddingTop: 6 }}>
       <Row><Av path={c.photo} name={c.name} z={40} /><Dsp z={20} style={{ flex: 1 }} numberOfLines={1}>{title || `For ${c.name}`}</Dsp><Ib rd n="crew" label="Switch friend" on={() => router.navigate('/friends')} /></Row>
-      {c.live && h && <><Row style={{ marginTop: 6 }}><T w={700} style={{ flex: 1 }}>{crew!.premium ? 'Kisses, no limit' : `${h.kiss} of ${h.all ?? h.slice} Kisses left`}</T><Small>{h.date} {h.date === 1 ? 'Date' : 'Dates'}</Small></Row>{!crew!.premium && <Ink n={h.kiss} all={h.all || 1} c={colorOf(h.color)} />}</>}
+      {c.live && h && <><Row style={{ marginTop: 6 }}><T w={700} style={{ flex: 1 }}>{crew!.premium ? 'Kisses, no limit' : `${h.kiss} of ${h.all ?? h.slice} Kisses left`}</T><Small>{s(h.date, `${ITEM} call`)}</Small></Row>{!crew!.premium && <Ink n={h.kiss} all={h.all || 1} c={colorOf(h.color)} />}</>}
     </View>
   );
 }

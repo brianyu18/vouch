@@ -1,6 +1,6 @@
 # Item
 
-The app was called Vouch until December 2026. The repo, the app id, the link scheme and the code still say `vouch`, and to vouch for someone is still what friends do.
+The app was called Vouch until December 2026. The repo, the app id, the link scheme and the code still say `vouch`, where a good word is a `vouch` and Item? is a `date`.
 
 Dating with a crew. Your friends swipe with you and for you, you decide, and only you chat. Friends can speak up for a match because Item looks for real people you both know.
 

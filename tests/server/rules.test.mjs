@@ -71,7 +71,7 @@ test('swipes: friends pay from their slice, the dater from anything unspent, and
   for (let i = 0; i < 5; i++) await as('alex', 'swipe', { p_dater: U.maya, p_target: U['p' + i], p_act: 'kiss' });
   await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p5, p_act: 'kiss' }), /out of Kisses/);
   await as('alex', 'swipe', { p_dater: U.maya, p_target: U.p5, p_act: 'date', p_piece: U.p5P[1] });
-  await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p6, p_act: 'date' }), /Your Date is spent/);
+  await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p6, p_act: 'date' }), /Your Item\? is spent/);
   await no(as('alex', 'swipe', { p_dater: U.maya, p_target: U.p0, p_act: 'kiss' }), /already swiped/);
   let r; for (let i = 6; i < 26; i++) r = await as('maya', 'swipe', { p_dater: U.maya, p_target: U['p' + i], p_act: 'kiss' });
   assert.ok(['Sam', 'Jordan'].includes(r.paid_by));
@@ -134,20 +134,70 @@ test('check picks first: held, approved, dumped, and sent on its own when time i
   assert.ok(!(await as('ana', 'results', { p_dater: U.noa })).some((r) => r.state === 'match'));
 });
 
-test('crew’s call: two Kisses send one, two passes end it, the dater can stop it', async () => {
-  const before = (await q(`select coalesce(sum(spent),0)::int s from app.budgets where dater=$1 and kind='kiss'`, [U.noa])).rows[0].s;
-  await as('eli', 'start_call', { p_dater: U.noa, p_target: U.p10 });
-  let f = (await as('ana', 'crew_state', { p_dater: U.noa })).feed.at(-1); assert.equal(f.state, 'open'); assert.equal(f.need, 2);
-  await as('ana', 'vote_call', { p_feed: f.id, p_yes: true });
-  f = (await as('ana', 'crew_state', { p_dater: U.noa })).feed.find((x) => x.id === f.id); assert.equal(f.state, 'sent');
-  assert.equal((await q(`select sum(spent)::int s from app.budgets where dater=$1 and kind='kiss'`, [U.noa])).rows[0].s, before + 1);
-  await as('noa', 'start_call', { p_dater: U.noa, p_target: U.p11 }); f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1);
-  await as('ana', 'vote_call', { p_feed: f.id, p_yes: false }); assert.equal((await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1).state, 'off');
-  await as('ana', 'start_call', { p_dater: U.noa, p_target: U.p12 }); f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.at(-1);
-  await as('noa', 'vote_call', { p_feed: f.id, p_yes: false }); await no(as('eli', 'vote_call', { p_feed: f.id, p_yes: true }), /over/);
-  await no(as('eli', 'swipe', { p_dater: U.noa, p_target: U.p12, p_act: 'kiss' }), /passed on them/);
+test('Item?: goes out as a like at once, costs one a week, and the crew votes on it for free', async () => {
+  await person('wren', { live: false }); await join('noa', 'wren');
   await as('p10', 'swipe', { p_dater: U.p10, p_target: U.noa, p_act: 'kiss' });
-  assert.ok((await as('noa', 'picks')).some((x) => x.person.id === U.p10 && x.votes.length === 2));
+  const chat = async (k) => (await as(k, 'crew_state', { p_dater: U.noa })).feed, last = async (k = 'noa') => (await chat(k)).filter((x) => x.kind === 'call').at(-1);
+  assert.equal((await head('noa', 'eli')).date, 1);
+  assert.equal((await as('eli', 'swipe', { p_dater: U.noa, p_target: U.p10, p_act: 'date', p_opener: 'Hi' })).vote, true);
+  assert.equal((await as('noa', 'picks')).filter((x) => x.person.id === U.p10).length, 1, 'the like doesn’t wait for the vote');
+  assert.equal((await head('noa', 'eli')).date, 0);
+  let f = await last('ana'); assert.deepEqual([f.vote.need, f.vote.called, f.vote.mine, f.vote.votes.length], [2, false, null, 1]);
+  assert.ok(!(await as('ana', 'deck', { p_dater: U.noa })).find((p) => p.id === U.p10));
+  // a no shows to the dater, by name, with its line, in the chat and on the pick
+  await as('ana', 'vote_call', { p_feed: f.id, p_yes: false, p_line: 'Too many marathons' });
+  f = await last(); assert.deepEqual(f.vote.votes.map((v) => [v.name, v.yes, v.line]), [['Eli', true, null], ['Ana', false, 'Too many marathons']]);
+  const pick = async () => (await as('noa', 'picks')).find((x) => x.person.id === U.p10); assert.deepEqual((await pick()).vote.votes.map((v) => v.yes), [true, false]); assert.equal((await pick()).vote.called, false);
+  // two of three is more than half. votes cost nothing.
+  const dates = await head('noa', 'wren'); await as('wren', 'vote_call', { p_feed: f.id, p_yes: true, p_line: 'Same laugh' }); assert.equal((await pick()).vote.called, true); assert.deepEqual(await head('noa', 'wren'), dates);
+  assert.equal((await as('noa', 'picks'))[0].person.id, U.p10, 'the crew’s call comes first');
+  // minds change
+  await as('wren', 'vote_call', { p_feed: f.id, p_yes: false }); f = await last(); assert.equal(f.vote.called, false); assert.equal(f.vote.votes.find((v) => v.name === 'Wren').line, null);
+  await as('wren', 'vote_call', { p_feed: f.id, p_yes: true });
+  await no(as('noa', 'vote_call', { p_feed: f.id, p_yes: true }), /You decide/); await no(as('eli', 'vote_call', { p_feed: f.id, p_yes: false }), /your idea/); await no(as('p3', 'vote_call', { p_feed: f.id, p_yes: true }), /not in this crew/);
+});
+
+test('the vote never reaches the other person or their crew', async () => {
+  await person('otto', { live: false }); await join('p10', 'otto');
+  const f = (await as('noa', 'crew_state', { p_dater: U.noa })).feed.filter((x) => x.kind === 'call').at(-1), m = (await as('noa', 'picks')).find((x) => x.person.id === U.p10).match;
+  await as('noa', 'send', { p_match: m, p_body: 'Hi there' });
+  const seen = async () => JSON.stringify([
+    await as('p10', 'picks'), await as('p10', 'matches_list'), await as('p10', 'match_state', { p_match: m }), await as('p10', 'likes'), await as('p10', 'activity'), await as('p10', 'home'), await as('p10', 'insights'), await as('p10', 'crew_state', { p_dater: U.p10 }), await as('p10', 'see_person', { p_dater: U.p10, p_target: U.noa }),
+    await as('otto', 'crew_state', { p_dater: U.p10 }), await as('otto', 'see_person', { p_dater: U.p10, p_target: U.noa }), await as('otto', 'results', { p_dater: U.p10 }), await as('otto', 'deck', { p_dater: U.p10 }), await as('otto', 'home')]);
+  const all = await seen(); for (const x of ['marathons', 'Same laugh', '"Eli"', '"Ana"', '"Wren"', U.eli, U.ana, U.wren, '"called":true']) assert.ok(!all.includes(x), x);
+  for (const k of ['p10', 'otto']) { await no(as(k, 'vote_call', { p_feed: f.id, p_yes: true }), /not in this crew/); await no(as(k, 'crew_state', { p_dater: U.noa }), /not in this crew/); await no(as(k, 'older', { p_dater: U.noa, p_before: null }), /not in this crew/); }
+  // someone who joins the crew later doesn't read what was said about them
+  await as('noa', 'remove_member', { p_swiper: U.wren }); await join('noa', 'p10');
+  const mine = JSON.stringify([await as('p10', 'crew_state', { p_dater: U.noa }), await as('p10', 'see_person', { p_dater: U.noa, p_target: U.p10 }).catch(() => null)]); assert.ok(!mine.includes('marathons'));
+  await no(as('p10', 'vote_call', { p_feed: f.id, p_yes: true }), /not available/); await no(as('ana', 'swipe', { p_dater: U.noa, p_target: U.p10, p_act: 'kiss' }), /not available/);
+  await as('noa', 'remove_member', { p_swiper: U.p10 }); await join('noa', 'wren');
+});
+
+test('Item? twice agrees for free, Undo takes it back, a guest’s vote shows but doesn’t count, and the dater can take it back', async () => {
+  const last = async () => (await as('noa', 'crew_state', { p_dater: U.noa })).feed.filter((x) => x.kind === 'call').at(-1);
+  await as('noa', 'set_member', { p_swiper: U.ana, p_hold: false });
+  await q(`update app.budgets set spent=0, alloc=1 where dater=$1 and kind='date'`, [U.noa]);
+  await as('ana', 'swipe', { p_dater: U.noa, p_target: U.p11, p_act: 'date' });
+  assert.equal((await as('wren', 'see_person', { p_dater: U.noa, p_target: U.p11 })).vote.by, U.ana);
+  assert.equal((await as('wren', 'swipe', { p_dater: U.noa, p_target: U.p11, p_act: 'date' })).agreed, true); assert.equal((await head('noa', 'wren')).date, 1); assert.equal((await last()).vote.called, true);
+  assert.equal((await as('wren', 'undo_swipe', { p_dater: U.noa })).id, U.p11); assert.equal((await last()).vote.called, false);
+  await q(`insert into app.crew(dater,swiper,state,color,guest,ends_at) values ($1,$2,'active',9,true,now()+interval '1 hour') on conflict (dater,swiper) do update set state='active', guest=true, ends_at=now()+interval '1 hour'`, [U.noa, U.otto]);
+  await as('otto', 'vote_call', { p_feed: (await last()).id, p_yes: true }); let f = await last(); assert.deepEqual([f.vote.votes.length, f.vote.called, f.vote.need], [2, false, 2], 'a bought vote can’t make the call');
+  await as('noa', 'react', { p_feed: f.id, p_more: false }); f = await last(); assert.equal(f.vote.live, false); await no(as('eli', 'vote_call', { p_feed: f.id, p_yes: true }), /over/);
+  await as('p11', 'swipe', { p_dater: U.p11, p_target: U.noa, p_act: 'kiss' }); assert.ok(!(await as('noa', 'picks')).some((x) => x.person.id === U.p11));
+  // the dater can put their own to the crew. swiped in private, it stays private.
+  await as('noa', 'swipe', { p_dater: U.noa, p_target: U.p14, p_act: 'date', p_shown: true }); f = await last(); assert.deepEqual([f.who, f.vote.votes.length], [U.noa, 0]);
+  await q(`update app.budgets set spent=0 where dater=$1 and kind='date'`, [U.noa]); const n = (await as('eli', 'crew_state', { p_dater: U.noa })).feed.length;
+  await as('noa', 'swipe', { p_dater: U.noa, p_target: U.p15, p_act: 'date' }); assert.equal((await as('eli', 'crew_state', { p_dater: U.noa })).feed.length, n);
+  // held first: the crew only hears, and votes, once the dater lets it out
+  await as('noa', 'set_member', { p_swiper: U.eli, p_hold: true }); await q(`update app.budgets set spent=0 where dater=$1 and kind='date'`, [U.noa]);
+  assert.deepEqual(await as('eli', 'swipe', { p_dater: U.noa, p_target: U.p16, p_act: 'date' }).then((r) => [r.held, r.vote]), [true, false]); assert.equal((await as('ana', 'crew_state', { p_dater: U.noa })).feed.length, n);
+  await as('noa', 'held_answer', { p_id: (await as('noa', 'held_list'))[0].id, p_yes: true }); f = await last(); assert.deepEqual([f.target.id, f.vote.live, f.who], [U.p16, true, U.eli]);
+  // five on the crew need three. the weekly number is a setting.
+  for (const k of ['crewa', 'crewb']) { await person(k, { live: false }); await q(`insert into app.crew(dater,swiper,state,color) values ($1,$2,'active',8)`, [U.noa, U[k]]); } assert.equal((await last()).vote.need, 3);
+  await q(`update app.settings set value=2 where name='strong_a_week'`); await q(`delete from app.budgets where dater=$1 and kind='date'`, [U.noa]); assert.equal((await head('noa', 'ana')).date, 2); await q(`update app.settings set value=1 where name='strong_a_week'`);
+  for (const k of ['crewa', 'crewb', 'otto', 'wren']) await as('noa', 'remove_member', { p_swiper: U[k] });
+  await as('noa', 'set_member', { p_swiper: U.eli, p_hold: false });
 });
 
 test('not my type takes the Kiss back before it lands', async () => {

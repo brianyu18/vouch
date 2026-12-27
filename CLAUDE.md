@@ -1,7 +1,7 @@
 # Item (was Vouch)
 
 The name people see is **Item**, kept in `APP` in `src/lib/words.ts`. The repo, app id, link scheme and
-server project still say `vouch`, and "to vouch" is a feature, not the name.
+server project still say `vouch`, and in the code a good word is a `vouch` and Item? is a `date`.
 
 A mobile dating app where **your trusted friends swipe with you and for you.**
 
@@ -11,7 +11,7 @@ subset of that pool; you pick the one that becomes your real profile, or reject 
 all and build your own. Then your friends go out and swipe on your behalf —
 alongside you. Matches come back to you, and only you, to review and chat.
 
-> **What the app does now: [`docs/SPEC-v3.md`](docs/SPEC-v3.md)** (revision 11). The
+> **What the app does now: [`docs/SPEC-v3.md`](docs/SPEC-v3.md)** (revision 12). The
 > reasoning behind it: [`docs/SPEC-v2.md`](docs/SPEC-v2.md). Read both before any build work. This file is the short current-context summary.
 >
 > The v1 concept (friends author a profile, **AI consolidates** it, "roll the dice"
@@ -27,8 +27,8 @@ alongside you. Matches come back to you, and only you, to review and chat.
   through ordinary edits (user edits and swiper suggestions, both free forever).
 - **Everyone swipes together** — the user swipes alongside their crew, not instead
   of them. Every swipe is labelled with who made it. Not a mode, just how it works.
-- **Date / Kiss / Pass** — swipe up = **Date, which IS the super like** (the original
-  "marry"): the gesture is core and never paywalled, but the *count* is rationed at
+- **Item? / Kiss / Pass** — swipe up = **Item?, which IS the super like** (it was Date, and
+  "marry" before that): the crew votes on it, and the dater sees who agrees and who doesn't. The gesture is core and never paywalled, but the *count* is rationed at
   **1 per crew head per week**. Right = Kiss, left = Pass. Tags visible only to the user.
 - **Swipe the thing, not just the person** — a swipe can attach to a specific prompt
   or photo *(Hinge structural steal)*
@@ -53,7 +53,7 @@ alongside you. Matches come back to you, and only you, to review and chat.
 The paid pillar is **crew size**: 3 swipers free → **5 on premium**, which is the
 **hard ceiling for every user at every price. There is no tier above premium.**
 
-| Tier | Permanent swipers | Crew | Weekly Dates *(1/head)* | Kisses |
+| Tier | Permanent swipers | Crew | Weekly Item? calls *(1/head)* | Kisses |
 |---|---|---|---|---|
 | Free, solo | 0 | 1 | 1 | daily cap |
 | Free | up to 3 | up to 4 | up to 4 | daily cap |
@@ -64,9 +64,9 @@ swiper** for a single session — the guest pass. Headcount is capped; surge is
 consumable. Selling a tenth permanent slot would sell a favour the buyer cannot
 collect on.
 
-Dates run at **1 per crew head/week** (so recruiting a swiper raises your signal
+Item? calls run at **1 per crew head/week** (so recruiting a swiper raises your signal
 budget — the invite incentive) and stop at 6, because headcount stops at 6. Extra
-Dates sell in packs; a guest spends from the existing pool rather than adding to it.
+ones sell in packs; a guest spends from the existing pool rather than adding to it.
 
 Approved pillars **A–E**: **Ring** — the 90-second call, "ring your crush" (a request
 to a match, receiver must accept, charged only on acceptance, audio, hard-timed with a
@@ -80,15 +80,15 @@ Both free forever. **Re-pitch does not exist** — the pitch happens once, at si
 
 ## Real relationships
 
-Friends vouch for people they really know. Links come from phone contacts and Instagram
+Friends put in a good word for people they really know. Links come from phone contacts and Instagram
 exports (both sides need each other) and shared crews. Facebook friends wait on Meta's
-approval. A vouch needs a link and the subject's yes. See `docs/SPEC-v3.md`.
+approval. A good word needs a link and the subject's yes. See `docs/SPEC-v3.md`.
 
 ## Design direction
 
 Group chat first, with taped polaroids, scalloped stickers and paper notes. Color-tile
 dashboard. Font **Gabarito**. White ground, ink text, lime and indigo, one color per crew
-member. No cropped or shaped photos. A Date is a **heart**, never a ring. Gestures lead,
+member. No cropped or shaped photos. Item? is a **heart**, never a ring. Gestures lead,
 buttons mirror them. Shared pieces live in `src/ui/kit.tsx`.
 
 ## Tech stack
