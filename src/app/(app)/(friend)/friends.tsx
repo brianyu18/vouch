@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { act, toast } from '@/lib/api';
 import { swipeFor, useHome, useSession } from '@/lib/session';
 import { APP, goodCode, ITEM, plainCode, RELS, s, until, YEARS } from '@/lib/words';
+import { ReportCrew } from '@/ui/report';
 import { Av, Btn, C, Dsp, Fl, Ib, In, Ink, Ln, Lk, Ops, Paper, Photo, Row, Scr, Seg, shadow, Small, Sure, T, Tag, Tap, Two, useSheet } from '@/ui/kit';
 
 export default function Friends() {
@@ -20,7 +21,7 @@ export default function Friends() {
       {home.removed.map((n) => <Small key={n}>You’re no longer in {n}’s crew. Your other crews and your profile haven’t changed.</Small>)}
       {!home.crews.length && !home.invites.length && <T z={16} mid style={{ padding: 20 }}>You’re not on anyone’s crew yet. When a friend sends you a code, enter it here.</T>}
       <Ln icon="plus" t="Join a friend’s crew" sub="With the code they sent you" on={() => sheet(<Code />)} />
-      {now && <><Ln icon="pen" t={now.live ? `Suggest an edit for ${now.name}` : `Pitch ${now.name}`} sub={now.live ? 'They decide what changes' : 'Pick the pieces that show them off'} on={() => router.push(now.live ? '/suggest' : '/pitch')} /><Lk red t={`Leave ${now.name}’s crew`} on={() => sheet(<Sure t={`Leave ${now.name}’s crew?`} sub="Your picks on hold won’t go out, and the crew chat closes for you. The crew is told you left." yes="Leave the crew" no="Stay" on={() => act('leave_crew', { p_dater: now.dater }, `You left ${now.name}’s crew`).then((r) => r && swipeFor(null))} />)} /></>}
+      {now && <><Ln icon="pen" t={now.live ? `Suggest an edit for ${now.name}` : `Pitch ${now.name}`} sub={now.live ? 'They decide what changes' : 'Pick the pieces that show them off'} on={() => router.push(now.live ? '/suggest' : '/pitch')} /><Lk red t={`Leave ${now.name}’s crew`} on={() => sheet(<Sure t={`Leave ${now.name}’s crew?`} sub="Your picks on hold won’t go out, and the crew chat closes for you. The crew is told you left." yes="Leave the crew" no="Stay" on={() => act('leave_crew', { p_dater: now.dater }, `You left ${now.name}’s crew`).then((r) => r && swipeFor(null))} />)} /><Lk t={`Report or block someone on ${now.name}’s crew`} on={() => sheet(<ReportCrew crew={now} me={me.id} />)} /></>}
       {!me.dating && <Btn icon="kiss" t="Start my own dating profile" on={() => router.push('/start-dating')} />}
     </Scr>
   );

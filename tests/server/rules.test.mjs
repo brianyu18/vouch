@@ -358,6 +358,30 @@ test('blocks and reports: gone both ways, and three reports hide a profile', asy
   await q(`update app.profiles set banned_at=now() where id=$1`, [U.eli]); await no(as('eli', 'deck', { p_dater: U.noa }), /closed/); await no(as('eli', 'post', { p_dater: U.noa, p_body: 'x' }), /closed/);
 });
 
+test('blocking inside a crew: the dater takes them off, a friend leaves, and two friends both stay but stop seeing each other', async () => {
+  await person('zelda'); for (const f of ['yuri', 'xena', 'wade']) { await person(f, { live: false }); await join('zelda', f); }
+  const crew = (k) => as(k, 'crew_state', { p_dater: U.zelda }), on = async () => (await crew('zelda')).heads.map((h) => h.name).sort(), says = async (k) => (await crew(k)).feed.map((f) => f.body).filter(Boolean), unread = async (k) => (await as(k, 'home')).crews[0].unread;
+  const target = (await as('yuri', 'deck', { p_dater: U.zelda }))[0].id;
+  await as('yuri', 'post', { p_dater: U.zelda, p_body: 'Something nasty' }); await as('yuri', 'swipe', { p_dater: U.zelda, p_target: target, p_act: 'kiss' });
+  const sees = async (k) => JSON.stringify((await as(k, 'see_person', { p_dater: U.zelda, p_target: target })).votes).includes('Yuri'); assert.equal(await sees('xena'), true); assert.ok(await unread('xena') > 0);
+  // two friends: nobody leaves, nobody is told, and only those two stop seeing each other
+  await as('xena', 'report', { p_other: U.yuri, p_reason: 'Rude or threatening', p_dater: U.zelda });
+  assert.deepEqual((await q('select who,for_dater from app.reports where about=$1', [U.yuri])).rows, [{ who: U.xena, for_dater: U.zelda }]);
+  assert.deepEqual(await on(), ['Wade', 'Xena', 'Yuri', 'Zelda']); assert.ok(!(await says('zelda')).some((b) => /left the crew/.test(b)));
+  assert.equal(await sees('xena'), false); assert.equal(await sees('wade'), true); assert.equal(await unread('xena'), 0); assert.ok(!(await says('xena')).includes('Something nasty')); for (const k of ['zelda', 'wade']) assert.ok((await says(k)).includes('Something nasty'));
+  await as('xena', 'post', { p_dater: U.zelda, p_body: 'Hello all' }); assert.ok(!(await says('yuri')).includes('Hello all')); assert.ok((await says('wade')).includes('Hello all'));
+  // no notification either: the only phones told are the ones that can read it
+  const token = (k) => `ExponentPushToken[${k.padEnd(16, 'x')}]`; for (const k of ['xena', 'wade', 'zelda']) { await as(k, 'save_push', { p_token: token(k) }); await as(k, 'save_about', { p: { quiet: [] } }); }
+  const told = async (go) => { const n = (await q('select count(*)::int n from net.sent')).rows[0].n; await go(); return (await q('select body from net.sent order by id offset $1', [n])).rows.map((r) => r.body.to).sort(); }, both = ['wade', 'zelda'].map(token);
+  assert.deepEqual(await told(() => as('yuri', 'post', { p_dater: U.zelda, p_body: 'And another thing' })), both);
+  assert.deepEqual(await told(async () => as('yuri', 'swipe', { p_dater: U.zelda, p_target: (await as('yuri', 'deck', { p_dater: U.zelda }))[0].id, p_act: 'date' })), both);
+  // the dater: off the crew, told without a reason, and an old invite can't bring them back
+  await as('zelda', 'block_person', { p_other: U.yuri }); assert.deepEqual(await on(), ['Wade', 'Xena', 'Zelda']); await no(crew('yuri'), /not in this crew/); assert.deepEqual((await as('yuri', 'home')).removed, ['Zelda']);
+  await q(`update app.crew set state='invited' where dater=$1 and swiper=$2`, [U.zelda, U.yuri]); await no(as('yuri', 'answer_invite', { p_dater: U.zelda, p_yes: true, p_rel: 'Friends', p_years: null }), /isn’t open/);
+  // a friend who blocks the dater leaves
+  await as('wade', 'block_person', { p_other: U.zelda }); assert.deepEqual(await on(), ['Xena', 'Zelda']); assert.deepEqual((await as('wade', 'home')).crews, []);
+});
+
 test('settings: switched-off notifications stay off, date plans always arrive, contacts can be hidden, blocks undone', async () => {
   const token = (who) => `ExponentPushToken[${who.padEnd(16, 'x')}]`, got = async (who) => (await q(`select body from net.sent where body->>'to'=$1 order by id`, [token(who)])).rows.map((r) => r.body);
   await person('quinn', { phone: '14155550777' }); await person('rosa', { live: false }); await join('quinn', 'rosa'); await person('sol', { phone: '14155550778' });

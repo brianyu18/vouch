@@ -163,6 +163,16 @@ step('settings hold: filters, notifications, pause, blocking', async () => {
   await m.tap(/^Matches/); await m.tap(new RegExp(`^${P.first}\\.`)); await m.tap('More'); await m.tap('Report or block'); await m.see('What happened?'); await m.tap(/^Just block/); await m.gone('Only you two can see this chat');
   await m.see('Your conversations will live here');
 });
+step('trouble inside the crew: a friend blocks a friend, the dater removes one, and a friend blocks the dater', async () => {
+  const a = P.alex, m = P.maya; await newUser('jo'); await api('jo', 'save_basics', { p_name: 'Jo', p_birthdate: '1996-03-08', p_tz: 'America/Los_Angeles', p_dating: false });
+  await api('jo', 'join_crew', { p_code: (await api('maya', 'new_invite')).code, p_rel: 'Friends' }); await api('jo', 'post', { p_dater: U.maya, p_body: 'nobody asked you' });
+  await a.tap('Back'); if (!a.can(/^Report or block someone/)) await a.tap('Switch friend'); await a.tap('Report or block someone on Maya’s crew'); await a.see('Who is it about?'); await a.tap(/^Jo$/); await a.see('You both stay on Maya’s crew'); await a.tap('Just block Jo'); await a.see('Blocked. You won’t see each other'); await a.gone('You both stay on Maya’s crew');
+  await a.tap('Report or block someone on Maya’s crew'); await a.see('Blocked. You can undo it'); await a.tap(/^Maya$/); await a.see('You leave Maya’s crew');
+  await m.tap(/^Crew/); await m.tap('Jo: nobody asked you'); await m.tap(/^Report or block Jo/); await m.see('Jo leaves your crew'); await m.tap('Rude or threatening'); await m.tap('Report and block'); await m.see('Jo left the crew'); await m.gone('nobody asked you');
+  await a.tap('Just block Maya'); await a.see('You’re not on anyone’s crew yet'); await m.see('Alex left the crew');
+  // changed their mind: undo the block, and a new code brings Alex back
+  await api('alex', 'unblock', { p_other: U.maya }); await api('alex', 'join_crew', { p_code: (await api('maya', 'new_invite')).code, p_rel: 'Friends' }); await a.see(/of \d+ Kisses/); await a.tap(/^Chat/); await a.see('Maya’s crew');
+});
 step('coming back later: still signed in, and signing out clears it', async () => {
   const again = await phone('maya again', { keep: P.maya.store() }); await again.see('Maya’s crew', 15000); P.again = again;
   const direct = P.direct = await phone('maya, straight to a page', { keep: P.maya.store(), at: '/dial' }); await direct.see('Drag a handle', 15000); assert.equal(direct.path(), '/dial');

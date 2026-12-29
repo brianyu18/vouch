@@ -9,7 +9,7 @@ import type { Act, Crew, FeedItem } from '@/lib/types';
 import { APP, day, DID, ITEM, list, onWhat, time } from '@/lib/words';
 import { crewColor } from './deck';
 import { Av, Btn, C, Dsp, Hand, Ib, Ic, In, Lips, Lk, Ln, Paper, Photo, Pola, rot, Row, shadow, Small, Stk, T, Tag, Tap, Tape, tint, Two, useSheet } from './kit';
-import { ReportLine } from './report';
+import { ReportFriend, ReportLine } from './report';
 import { VoteFaces, VoteLines, voteWords, waitingOn, Why } from './vote';
 
 export const Votes = ({ on }: { on: (a: Act) => unknown }) => <View style={{ flexDirection: 'row', gap: 7 }}>{([['pass', 'x', 'Pass'], ['date', 'date', ITEM], ['kiss', 'kiss', 'Kiss']] as const).map(([a, i, t]) => <Tap key={a} label={t} onPress={() => on(a)} style={{ flex: 1, minHeight: 46, borderWidth: 1.25, borderColor: a === 'date' ? C.ink : '#8b8b96', backgroundColor: a === 'date' ? C.lime : '#fff', borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }}><Ic n={i} z={18} fill={a === 'date' ? C.pink : 'none'} /><T w={800} z={14}>{t}</T></Tap>)}</View>;
@@ -25,7 +25,7 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
   const hid = <Small style={{ paddingVertical: 4 }}>You reported this message</Small>;
   const bubble = (t: string) => mine
     ? <LinearGradient colors={['#645bf5', '#8a5cf0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 19, borderBottomRightRadius: 5, paddingVertical: 8, paddingHorizontal: 13 }}><T z={15.5} c="#fff">{t}</T></LinearGradient>
-    : <Tap label={`${who}: ${t}`} onPress={() => sheet(<MsgSheet {...{ who, t, report }} />)} style={{ borderWidth: 1.25, borderColor: color, borderRadius: 19, borderBottomLeftRadius: 5, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: '#fff' }}>{!tight && <T w={700} z={13} c={color}>{who}</T>}<T z={15.5}>{t}</T></Tap>;
+    : <Tap label={`${who}: ${t}`} onPress={() => sheet(<MsgSheet {...{ who, t, report }} block={head && (() => sheet(<ReportFriend crew={crew} me={me} id={head.id} name={who} />))} />)} style={{ borderWidth: 1.25, borderColor: color, borderRadius: 19, borderBottomLeftRadius: 5, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: '#fff' }}>{!tight && <T w={700} z={13} c={color}>{who}</T>}<T z={15.5}>{t}</T></Tap>;
   const open = () => p && router.push(`/person/${p.id}?for=${crew.dater}`);
   const pic = (h: number) => <Tap label={`Open ${p!.name}’s profile`} onPress={open}><Photo path={p!.photo} style={{ width: '100%', height: h, borderRadius: 8 }} /><View style={[{ position: 'absolute', left: 8, bottom: 9, backgroundColor: '#fff', borderRadius: 6, paddingVertical: 5, paddingHorizontal: 10 }, rot(-1.5)]}><T w={800} z={18}>{p!.name}, {p!.age}</T></View></Tap>;
 
@@ -70,7 +70,7 @@ function Item({ f, prev, crew, me }: { f: FeedItem; prev?: FeedItem; crew: Crew;
   }
   return null;
 }
-const MsgSheet = ({ who, t, report }: { who: string; t: string; report: () => void }) => <><Dsp z={22}>{who}</Dsp><T>{t}</T><Ln icon="flag" t="Report this message" sub="Hides it for you. The crew stays as it is." on={report} /></>;
+const MsgSheet = ({ who, t, report, block }: { who: string; t: string; report: () => void; block?: () => void }) => <><Dsp z={22}>{who}</Dsp><T>{t}</T><Ln icon="flag" t="Report this message" sub="Hides it for you. The crew stays as it is." on={report} />{block && <Ln top icon="x" t={`Report or block ${who}`} sub="When it’s more than one message" on={block} />}</>;
 function EventSheet({ f, who, own, open }: { f: FeedItem; who: string; own: boolean; open: () => void }) {
   const sheet = useSheet(), p = f.target!;
   return <><Row><Av path={p.photo} name={p.name} z={64} /><View style={{ flex: 1 }}><Dsp z={22}>{p.name}, {p.age}</Dsp><Small>{who} {DID[f.data.act as Act]} {p.name} on {onWhat(f.on)}</Small></View></Row>

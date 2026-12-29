@@ -4,6 +4,7 @@ import { act, useServer } from '@/lib/api';
 import { useMe } from '@/lib/session';
 import type { Crew } from '@/lib/types';
 import { ITEM, s } from '@/lib/words';
+import { ReportFriend } from '@/ui/report';
 import { back, Box, Btn, C, colorOf, Fl, Ic, Ink, Lk, Ln, Load, Nothing, Ops, Pola, rot, Row, Scr, Small, Stk, Sure, Sw, T, Tap, useSheet } from '@/ui/kit';
 
 export default function FriendPage() {
@@ -23,6 +24,7 @@ export default function FriendPage() {
       <Tap label="Scorecard" onPress={() => router.push(m?.score ? '/activity' : '/premium')} style={{ borderWidth: 1.25, borderColor: C.line, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>{m?.score ? <><T w={800} z={28}>{m.score.hits} of {m.score.picks}</T><T w={600} style={{ flex: 1 }}>picks became matches</T></> : <><Ic n="lock" /><View style={{ flex: 1 }}><T w={700}>Scorecard</T><Small>See how often {h.name}’s picks work, with premium</Small></View></>}</Tap>
       <Ln icon="kiss" t={`Give ${h.name} more Kisses`} on={() => router.push('/dial')} />
       <Lk red t={`Remove ${h.name} from the crew`} on={() => sheet(<Sure t={`Remove ${h.name}?`} list={['They stop swiping for you right away.', 'Their picks on hold are dumped, not sent.', 'They leave the crew chat. Old messages stay.', 'Matches they made keep their name.']} sub={`${h.name} is told they were removed, without a reason.`} yes={`Remove ${h.name}`} no="Keep them" on={() => act('remove_member', { p_swiper: id }, `${h.name} no longer swipes for you`).then((r) => r && back())} />)} />
+      <Lk t={`Report or block ${h.name}`} on={() => sheet(<ReportFriend crew={c} me={me.id} id={id} name={h.name} done={back} />)} />
     </Scr>
   );
 }
