@@ -1,4 +1,7 @@
-# Vouch
+# Item (was Vouch)
+
+The name people see is **Item**, kept in `APP` in `src/lib/words.ts`. The repo, app id, link scheme and
+server project still say `vouch`, and in the code a good word is a `vouch` and Item? is a `date`.
 
 A mobile dating app where **your trusted friends swipe with you and for you.**
 
@@ -8,8 +11,8 @@ subset of that pool; you pick the one that becomes your real profile, or reject 
 all and build your own. Then your friends go out and swipe on your behalf —
 alongside you. Matches come back to you, and only you, to review and chat.
 
-> **Full product spec: [`docs/SPEC-v2.md`](docs/SPEC-v2.md)** (revision 9) — read it
-> before any build work. This file is the short current-context summary.
+> **What the app does now: [`docs/SPEC-v3.md`](docs/SPEC-v3.md)** (revision 12). The
+> reasoning behind it: [`docs/SPEC-v2.md`](docs/SPEC-v2.md). Read both before any build work. This file is the short current-context summary.
 >
 > The v1 concept (friends author a profile, **AI consolidates** it, "roll the dice"
 > regeneration) is **superseded**. It survives in git history at commit `06b8b89`.
@@ -24,8 +27,8 @@ alongside you. Matches come back to you, and only you, to review and chat.
   through ordinary edits (user edits and swiper suggestions, both free forever).
 - **Everyone swipes together** — the user swipes alongside their crew, not instead
   of them. Every swipe is labelled with who made it. Not a mode, just how it works.
-- **Date / Kiss / Pass** — swipe up = **Date, which IS the super like** (the original
-  "marry"): the gesture is core and never paywalled, but the *count* is rationed at
+- **Item? / Kiss / Pass** — swipe up = **Item?, which IS the super like** (it was Date, and
+  "marry" before that): the crew votes on it, and the dater sees who agrees and who doesn't. The gesture is core and never paywalled, but the *count* is rationed at
   **1 per crew head per week**. Right = Kiss, left = Pass. Tags visible only to the user.
 - **Swipe the thing, not just the person** — a swipe can attach to a specific prompt
   or photo *(Hinge structural steal)*
@@ -50,7 +53,7 @@ alongside you. Matches come back to you, and only you, to review and chat.
 The paid pillar is **crew size**: 3 swipers free → **5 on premium**, which is the
 **hard ceiling for every user at every price. There is no tier above premium.**
 
-| Tier | Permanent swipers | Crew | Weekly Dates *(1/head)* | Kisses |
+| Tier | Permanent swipers | Crew | Weekly Item? calls *(1/head)* | Kisses |
 |---|---|---|---|---|
 | Free, solo | 0 | 1 | 1 | daily cap |
 | Free | up to 3 | up to 4 | up to 4 | daily cap |
@@ -61,9 +64,9 @@ swiper** for a single session — the guest pass. Headcount is capped; surge is
 consumable. Selling a tenth permanent slot would sell a favour the buyer cannot
 collect on.
 
-Dates run at **1 per crew head/week** (so recruiting a swiper raises your signal
+Item? calls run at **1 per crew head/week** (so recruiting a swiper raises your signal
 budget — the invite incentive) and stop at 6, because headcount stops at 6. Extra
-Dates sell in packs; a guest spends from the existing pool rather than adding to it.
+ones sell in packs; a guest spends from the existing pool rather than adding to it.
 
 Approved pillars **A–E**: **Ring** — the 90-second call, "ring your crush" (a request
 to a match, receiver must accept, charged only on acceptance, audio, hard-timed with a
@@ -75,57 +78,44 @@ Kissed you" at launch, the call next.
 **Never premium:** the user editing their own profile, or swipers suggesting edits.
 Both free forever. **Re-pitch does not exist** — the pitch happens once, at signup.
 
-## Social graph — settled
+## Real relationships
 
-No major platform will supply a friend graph (Meta's `user_friends` returns only
-friends who already use your app; Snapchat refuses outright; Hinge had to abandon
-this exact feature when Meta cut it off). **Vouch builds its own graph from the swiper
-relationships**, with hashed contacts matching as an accelerant. See spec §9.
+Friends put in a good word for people they really know. Links come from phone contacts and Instagram
+exports (both sides need each other) and shared crews. Facebook friends wait on Meta's
+approval. A good word needs a link and the subject's yes. See `docs/SPEC-v3.md`.
 
 ## Design direction
 
-Simple **line art**. Clean, restrained, fluid. Profile, images and prompts first so a
-swiper can review at a glance. **Gestures lead; buttons mirror them quietly.** All
-swiper metadata rides in one reusable attribution chip. Reference: Hinge for
-structure. Vouch uses its own palette — no borrowed colour scheme.
+Group chat first, with taped polaroids, scalloped stickers and paper notes. Color-tile
+dashboard. Font **Gabarito**. White ground, ink text, lime and indigo, one color per crew
+member. No cropped or shaped photos. Item? is a **heart**, never a ring. Gestures lead,
+buttons mirror them. Shared pieces live in `src/ui/kit.tsx`.
 
-## Tech Stack
+## Tech stack
 
-- **Mobile:** React Native + Expo (iOS & Android from a single codebase)
-- **Backend/DB:** Supabase (PostgreSQL, Auth, Realtime, Storage) — Realtime carries
-  the group chat
-- **Payments (in-app):** RevenueCat · **(web, future):** Stripe
-- **Push Notifications:** Expo Notifications + Supabase Edge Functions
-- **Social Auth/Photos:** Instagram Graph API, Facebook Login SDK — auth and photo
-  import only, **not** a friend-graph source
-- **Claude API:** no longer part of the core loop as of v2
-
-## Project Structure
-
-```
-vouch/
-├── app/              # Expo Router screens
-├── components/       # Reusable UI components
-├── lib/              # Utilities, API clients, helpers
-├── supabase/         # Migrations, edge functions, seed data
-├── assets/           # Images, fonts
-├── constants/        # Theme, config
-└── docs/             # Specs — SPEC-v2.md is canonical
-```
+- **App:** Expo SDK 58, React Native, Expo Router (`src/app`), React Query, Reanimated
+- **Server:** Supabase. All tables sit in the private schema `app`. The phone only calls the
+  functions listed in `supabase/migrations/20261222055705_api.sql`
+- **Live updates:** one private channel per person that says what changed. The app then asks again
+- **Notifications:** Expo push, sent from the database
+- **Not yet:** store purchases (RevenueCat), Facebook friends. See `docs/LAUNCH.md`
 
 ## Conventions
 
-- TypeScript everywhere
-- Functional components with hooks
-- Expo Router for navigation (file-based routing)
-- Supabase client via shared singleton in `lib/`
-- All database changes via Supabase migrations in `supabase/migrations/`
-- Environment variables in `.env` (never committed)
-- **Version discipline:** new work in new files; don't overwrite prior *shipped* specs
+- TypeScript, function components, hooks
+- A rule belongs in the database, never only in the app
+- A new call: write it in `app`, check who's asking, add its name to the list in the api migration,
+  and add a test in `tests/server`
+- Once the hosted server exists, never edit a migration that has run. Add a new one
+- Words people read are short and plain. Don't guess anyone's pronouns
+- `.env` is never committed. Only the publishable key goes in the app
+- New specs go in new files
+
+## Checks
+
+`npm test`, `npm run test:app`, `npm run types`. `npm run local` runs everything on one computer.
 
 ## Status
 
-Spec-only (revision 9). **No application code has been written yet.** **No open
-questions remain** — the spec is declared sufficient for an MVP. Next: design mockups
-(5 × 3 screens: profile, swipe cards, dashboard/HUD) for approval, then a UI-first
-build.
+Version 1.0 is built and tested against a stand-in server. It hasn't run on a hosted server or a
+real phone yet. `docs/LAUNCH.md` has what's left.
