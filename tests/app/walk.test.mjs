@@ -16,6 +16,7 @@ async function dater(k, gender, phoneNo, hello) {
   const ids = [(await photo(k, 'a')).id]; for (const [q, a] of [['Ask me about', hello], ['A perfect Saturday', 'Long breakfast'], ['My warning label, by my friends', 'Will adopt your dog']]) ids.push((await api(k, 'add_piece', { p_kind: 'prompt', p_question: q, p_answer: a })).id);
   await api(k, 'go_live', { p_ids: ids });
 }
+const skip = async (p, title = 'Bring your friends') => { await p.see(title, 15000); await p.tap('Skip'); await p.gone(title); }; // the walkthrough
 async function signIn(p, k) { await p.see('Your friends swipe with you', 15000); await p.tap('Continue with email'); await p.type('you@example.com', `${k}@example.test`); await p.tap('Send my code'); await p.type('Six digits', '123456'); await p.tap('Continue'); }
 const top = (p) => /(Theo|Priya|Ben|Luca), \d+ \| Full profile/.exec(p.text())[1]; // the card on top, not the one waiting behind it
 const born = async (p, name) => { await p.type('First name', name); await p.type('Day', '14'); await p.type('Month', '5'); await p.type('Year', '1997'); };
@@ -30,8 +31,21 @@ after(async () => { Object.values(P).forEach((p) => p.close?.()); await g.stop()
 let broken = false;
 const step = (name, fn) => test(name, async (t) => { if (broken) return t.skip('an earlier step broke'); try { await fn(); } catch (e) { broken = true; console.error('BROKE', name, e.message.slice(0, 2600)); throw e; } });
 
-step('signing up: a wrong code, under 18, then a profile', async () => {
+step('the first launch plays the walkthrough: by itself, by hand, and again from Welcome', async () => {
   const p = P.maya = await phone('maya');
+  await p.see('Bring your friends', 15000); await p.see('They build your profile', 9000); // nobody touched it
+  await p.tap('Pause'); await p.wait(400); assert.ok(p.can('Play')); await p.tap('Next'); await p.see('Everyone swipes for you'); await p.tap('The one before'); await p.see('They build your profile'); await p.tap('Play'); assert.ok(p.can('Pause'));
+  for (const t of ['Everyone swipes for you', 'Friends call Item?', 'Share out the Kisses', 'Matches land with you']) { await p.tap('Next'); await p.see(t); }
+  await p.tap('See a friend’s side'); await p.see('You’re on the crew'); for (const t of ['Pitch your friend', 'Swipe for them', 'Swipe up for Item?', 'You get the credit']) { await p.tap('Next'); await p.see(t); }
+  await p.tap('Got it'); await p.see('Your friends swipe with you'); await p.gone('You get the credit'); assert.equal(p.path(), '/welcome');
+  await p.tap('See how Item works'); await p.see('Bring your friends'); await p.tap('Skip'); await p.gone('Bring your friends'); await p.see('Your friends swipe with you');
+  // once per phone: the next launch goes straight in
+  const q = await phone('maya, second launch', { keep: p.store() }); await q.see('Your friends swipe with you', 15000); await q.gone('Bring your friends'); q.close();
+  // a friend who opens a crew invite gets the friend's side first
+  const f = await phone('invited', { at: '/join/ABCD1234' }); await f.see('You’re on the crew', 15000); f.close();
+});
+step('signing up: a wrong code, under 18, then a profile', async () => {
+  const p = P.maya;
   await p.see('Your friends swipe with you', 15000); await p.tap('Continue with email'); await p.type('you@example.com', 'maya@example.test'); await p.tap('Send my code');
   await p.type('Six digits', '000000'); await p.tap('Continue'); await p.see('That code didn’t match'); await p.type('Six digits', '123456'); await p.tap('Continue');
   await p.see('The basics'); await p.gone('Enter your code'); await born(p, 'Maya'); await p.type('Year', String(new Date().getFullYear() - 16)); await p.tap('Woman'); await p.tap('Next'); await p.see(/18 and over/);
@@ -53,9 +67,10 @@ step('the pool: prompts by hand, photos from the phone, then a crew code', async
 });
 step('a friend joins with the code before they even have an account', async () => {
   const p = P.alex = await phone('alex');
-  await p.see('I have an invite code', 15000); await p.tap('I have an invite code'); await p.type('Invite code', P.code.toLowerCase()); await p.tap('Next'); await p.see('Your invite is saved');
+  await skip(p); await p.tap('I have an invite code'); await p.type('Invite code', P.code.toLowerCase()); await p.tap('Next'); await p.see('Your invite is saved');
   await signIn(p, 'alex'); await p.see('The basics'); await born(p, 'Alex'); await p.tap('Next');
   await p.see('Maya picked you'); await p.tap('I’m in'); await p.see('Say how you know Maya'); await p.tap('Friends'); await p.tap('4 to 9 years'); await p.tap('I’m in');
+  await skip(p, 'You’re on the crew'); // the friend's side, the first time it matters
   await p.see('Waiting for your pitch'); U.alex = (await g.q(`select id from auth.users where email='alex@example.test'`)).rows[0].id;
   await P.maya.see('Picking your pieces');
 });
@@ -114,7 +129,7 @@ step('the date plan reaches the friend, and home safe does too', async () => {
   await m.tap('I’m home safe'); await m.see('How’d it go?'); await a.see('Home safe');
 });
 step('a Ring: asked, answered, 90 seconds, and longer only when both say so', async () => {
-  const m = P.maya, k = P.first.toLowerCase(), o = P.other = await phone(k); await signIn(o, k); await o.see(/just you, for now/i); await o.tap(/^Matches/); await o.tap(/^Maya\./); await o.see('Tell me everything, twice'); await o.type('Message Maya', 'I did save you a chair'); await o.tap('Send');
+  const m = P.maya, k = P.first.toLowerCase(), o = P.other = await phone(k); await skip(o); await signIn(o, k); await o.see(/just you, for now/i); await o.tap(/^Matches/); await o.tap(/^Maya\./); await o.see('Tell me everything, twice'); await o.type('Message Maya', 'I did save you a chair'); await o.tap('Send');
   await m.tap('Back'); await m.see('I did save you a chair');
   // no trace of it until the server says calls are on, then it’s there without a new build
   assert.equal(m.can(`Ring ${P.first}`), false); await g.q(`update app.settings set value=1 where name='calls'`); await o.type('Message Maya', 'Call me sometime'); await o.tap('Send'); await m.see('Call me sometime'); await m.tap(`Ring ${P.first}`); await m.see('1 of 1 left this month'); await m.tap(`Ask ${P.first}`); await m.see('You asked to ring');
@@ -147,7 +162,7 @@ step('my page: edits, insights, suggestions from a friend, good words', async ()
 step('an invite link: a friend of a friend signs up with it, and the week arrives', async () => {
   await g.q(`update app.settings set value=case name when 'start_days' then 30 else 7 end where name in ('start_days','invite_days')`);
   const m = P.maya; await m.tap('Settings'); await m.tap(/^Invite a friend/); await m.see('Get a week of premium'); const code = /Your invite code\W*([A-Z0-9]{3}-[A-Z0-9]{4})/.exec(m.text())[1];
-  const n = P.nora = await phone('nora', { at: `/join/${code}` }); await n.see('Your invite is saved. Sign in to get started', 15000); await signIn(n, 'nora'); await n.see('The basics'); await n.see('Show me'); await born(n, 'Nora'); await n.tap('Woman'); await n.tap('Next');
+  const n = P.nora = await phone('nora', { at: `/join/${code}` }); await skip(n); await n.see('Your invite is saved. Sign in to get started', 15000); await signIn(n, 'nora'); await n.see('The basics'); await n.see('Show me'); await born(n, 'Nora'); await n.tap('Woman'); await n.tap('Next');
   await n.see('Maya sent you'); await n.see('Maya gets a week of premium once you’re up and running'); await n.tap('Carry on'); await n.see('I’m looking for');
   U.nora = (await g.q(`select id from auth.users where email='nora@example.test'`)).rows[0].id; await api('maya', 'my_invite', {}); m.w.dispatchEvent(new m.w.Event('focus'));
   const ids = [(await photo('nora', 'a')).id]; for (const q of ['One', 'Two', 'Three']) ids.push((await api('nora', 'add_piece', { p_kind: 'prompt', p_question: q, p_answer: 'Yes' })).id); await api('nora', 'go_live', { p_ids: ids });

@@ -40,6 +40,7 @@ function Routes() {
       <Stack.Protected guard={!!uid && !me}><Stack.Screen name="basics" /></Stack.Protected>
       <Stack.Protected guard={me}><Stack.Screen name="(app)" options={{ animation: 'fade' }} /></Stack.Protected>
       <Stack.Screen name="join/[code]" />
+      <Stack.Screen name="guide" options={{ animation: 'fade' }} />
     </Stack>
   );
 }

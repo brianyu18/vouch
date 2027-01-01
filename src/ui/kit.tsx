@@ -49,20 +49,21 @@ export function Stk({ children, z = 104, bg = C.lime, fs = 17, w = 500, style }:
 export const Tape = ({ c = 'rgba(227,245,106,.94)', w = 76, r = -3 }: { c?: string; w?: number; r?: number }) => <View pointerEvents="none" style={[{ position: 'absolute', top: -9, alignSelf: 'center', width: w, height: 19, backgroundColor: c, zIndex: 2 }, rot(r)]} />;
 
 /* ---------- photos ---------- */
-export function Photo({ path, style, blur, label }: { path?: string | null; style?: any; blur?: number; label?: string }) {
+/** `src` is a picture that ships with the app, in place of one from the server. */
+export function Photo({ path, src, style, blur, label }: { path?: string | null; src?: number; style?: any; blur?: number; label?: string }) {
   const uri = usePhoto(path);
-  return <Image source={uri ? { uri, cacheKey: path || undefined } : null} style={[{ backgroundColor: '#dddde3' }, style]} contentFit="cover" contentPosition="top" transition={160} blurRadius={blur} accessibilityLabel={label} accessible={!!label} />;
+  return <Image source={src || (uri ? { uri, cacheKey: path || undefined } : null)} style={[{ backgroundColor: '#dddde3' }, style]} contentFit="cover" contentPosition="top" transition={160} blurRadius={blur} accessibilityLabel={label} accessible={!!label} />;
 }
-export function Av({ path, name, z = 32, c, w = 2.5 }: { path?: string | null; name?: string | null; z?: number; c?: string; w?: number }) {
+export function Av({ path, src, name, z = 32, c, w = 2.5 }: { path?: string | null; src?: number; name?: string | null; z?: number; c?: string; w?: number }) {
   const ring = { width: z, height: z, borderRadius: z / 2, borderWidth: c ? w : 0, borderColor: c };
-  return path ? <Photo path={path} style={ring} /> : <View style={[ring, { backgroundColor: C.lilac, alignItems: 'center', justifyContent: 'center' }]}><T w={800} z={z * 0.42}>{(name || '?')[0]}</T></View>;
+  return path || src ? <Photo path={path} src={src} style={ring} /> : <View style={[ring, { backgroundColor: C.lilac, alignItems: 'center', justifyContent: 'center' }]}><T w={800} z={z * 0.42}>{(name || '?')[0]}</T></View>;
 }
 /** A taped instant photo: the one photo shape in the app. */
-export function Pola({ path, cap, w = 176, r = -2, style, tape, ratio = 1.06, onPress, armed, label }: { path?: string | null; cap?: ReactNode; w?: number | `${number}%`; r?: number; style?: StyleProp<ViewStyle>; tape?: string | null; ratio?: number; onPress?: () => void; armed?: boolean; label?: string }) {
+export function Pola({ path, src, cap, w = 176, r = -2, style, tape, ratio = 1.06, onPress, armed, label }: { path?: string | null; src?: number; cap?: ReactNode; w?: number | `${number}%`; r?: number; style?: StyleProp<ViewStyle>; tape?: string | null; ratio?: number; onPress?: () => void; armed?: boolean; label?: string }) {
   return (
     <Tap onPress={onPress} label={label} style={[{ width: w, backgroundColor: '#fff', borderWidth: 1, borderColor: '#dcdce4', borderRadius: 3, padding: 8, paddingBottom: 0 }, shadow, rot(r), armed && s.armed, style]}>
       {tape !== null && <Tape c={tape} />}
-      <Photo path={path} style={{ width: '100%', aspectRatio: 1 / ratio }} />
+      <Photo path={path} src={src} style={{ width: '100%', aspectRatio: 1 / ratio }} />
       <View style={{ minHeight: 34, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 }}>{typeof cap === 'string' ? <Hand mid z={17}>{cap}</Hand> : cap}</View>
     </Tap>
   );

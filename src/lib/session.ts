@@ -9,18 +9,22 @@ import { create } from './store';
 import { supabase } from './supabase';
 import type { Home } from './types';
 
-export const useSession = create<{ ready: boolean; uid: string | null; friend: string | null; code: string | null }>({ ready: false, uid: null, friend: null, code: null });
+export const useSession = create<{ ready: boolean; uid: string | null; friend: string | null; code: string | null; seen: string[] }>({ ready: false, uid: null, friend: null, code: null, seen: [] });
 export const useHome = () => { const { uid } = useSession(); return useServer<Home>(uid ? 'home' : null); };
 /** For screens that only show once someone is signed in and set up. */
 export const useMe = () => useHome().data!.me!;
 export const swipeFor = (id: string | null) => { useSession.set({ friend: id }); AsyncStorage.setItem('friend', id || '').catch(() => {}); };
 export const keepCode = (code: string | null) => { useSession.set({ code }); (code ? AsyncStorage.setItem('code', code) : AsyncStorage.removeItem('code')).catch(() => {}); };
 
+/** Which walkthroughs this phone has played: 'dating', 'crew' or both. */
+export const sawGuide = (who: string) => { const seen = [...new Set([...useSession.get().seen, who])]; useSession.set({ seen }); AsyncStorage.setItem('guide', seen.join()).catch(() => {}); };
+
 export function useSessionStart() {
   const { uid } = useSession();
   useEffect(() => {
-    AsyncStorage.multiGet(['friend', 'code']).then((v) => useSession.set((s) => ({ friend: s.friend || v[0][1] || null, code: s.code || v[1][1] || null }))).catch(() => {});
-    supabase.auth.getSession().then(({ data }) => useSession.set({ ready: true, uid: data.session?.user.id || null })).catch(() => useSession.set({ ready: true }));
+    const kept = AsyncStorage.multiGet(['friend', 'code', 'guide']).then((v) => useSession.set((s) => ({ friend: s.friend || v[0][1] || null, code: s.code || v[1][1] || null, seen: [...s.seen, ...(v[2][1] || '').split(',').filter(Boolean)] }))).catch(() => useSession.set({ seen: ['dating', 'crew'] }));
+    // what this phone remembers comes first, so a first launch opens on the walkthrough and a second one doesn't
+    Promise.all([supabase.auth.getSession(), kept]).then(([{ data }]) => useSession.set({ ready: true, uid: data.session?.user.id || null })).catch(() => useSession.set({ ready: true }));
     const { data } = supabase.auth.onAuthStateChange((e, s) => { if (e === 'SIGNED_OUT') queries.clear(); if (e !== 'INITIAL_SESSION') useSession.set({ ready: true, uid: s?.user.id || null }); });
     return () => data.subscription.unsubscribe();
   }, []);

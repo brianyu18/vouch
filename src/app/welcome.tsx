@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { toast } from '@/lib/api';
 import { e164 } from '@/lib/device';
 import { checkCode, keepCode, openWith, sendCode, useSession, WAYS } from '@/lib/session';
@@ -40,6 +41,7 @@ export default function Welcome() {
       {main.map((w, n) => <Btn key={w} pri={!n} t={w === 'phone' ? 'Continue with phone' : 'Continue with email'} on={() => sheet(<SignIn way={w} />)} />)}
       {!!more.length && <Two>{more.map((w) => <Btn key={w} t={{ apple: 'Apple', google: 'Google', facebook: 'Facebook' }[w]} on={() => openWith(w)} />)}</Two>}
       {code ? <Small mid w={700}>Your invite is saved. Sign in to {isHello(code) ? 'get started' : 'join the crew'}.</Small> : <Lk t="I have an invite code" on={() => sheet(<Code />)} />}
+      <Lk t={`See how ${APP} works`} on={() => router.push('/guide')} />
       <Small mid c={C.grey}>{APP} is for people 18 and over. Nothing is ever posted for you.</Small>
     </ScrollView>
   );

@@ -11,6 +11,7 @@ export const PATHS = {
   crew:'<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.800-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 5.300a3.300 3.300 0 010 6.400M18.500 14.500c1.900.9 3 2.900 3 5.500"/>',
   me:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.300 3.300-7 7.500-7s7.500 2.700 7.500 7"/>',
   pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M9 5l7 7-7 7"/>',
+  play:'<path d="M7.500 5l11.500 7-11.500 7z"/>', pause:'<path d="M8.500 5.500v13M15.500 5.500v13"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>', check:'<path d="M5 12.500l4.500 4.500L19 7"/>',
   gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>',
   dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>',
