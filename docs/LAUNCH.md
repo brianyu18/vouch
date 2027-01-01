@@ -27,6 +27,8 @@ Supabase's built-in email only reaches people on your own Supabase team. Before 
 
 ## 3. The app
 
+Everything the two stores ask for, with the words, forms, picture sizes and costs, is in [STORES.md](STORES.md).
+
 1. **you** Make an Expo account, then run `npx eas init`. It writes a project id into `app.json`, and notifications need that id.
 2. **you** Join the Apple Developer Program and Google Play. Decide on the final app id first: `app.json` says `app.vouch.crew`, and it can't change after release.
 3. `npx eas build` makes the installable app. Add the Apple push key and the Firebase key when it asks.
